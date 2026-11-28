@@ -125,13 +125,15 @@ $erro      = '';
     <select id="categoria" name="categoria" style="display:none;">
         <option value="">Selecione</option>
         <?php
-        $sql = "SELECT * FROM tb_categoria";
-        $r = mysqli_query($con, $sql);
+$sql = "SELECT * FROM tb_categoria";
+$r = mysqli_query($con, $sql);
 
-        while ($x = mysqli_fetch_assoc($r)) {
-            echo "<option value=\"" . $x["id_categoria"] . "\">" . htmlspecialchars($x["nome_categoria"], ENT_QUOTES, "UTF-8") . "</option>";
-        }
-        ?>
+echo "<p>Quantidade de categorias: " . mysqli_num_rows($r) . "</p>";
+
+while ($x = mysqli_fetch_assoc($r)) {
+    echo "<option value=\"" . $x["id_categoria"] . "\">" . htmlspecialchars($x["nome_categoria"], ENT_QUOTES, "UTF-8") . " (" . mysqli_num_rows($r) . ")</option>";
+}
+?>
     </select>
 </div>
       </section>
@@ -301,7 +303,7 @@ $erro      = '';
             .toLowerCase()
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '');
-            
+
     }
 
     // Posiciona a lista em relação ao campo
