@@ -16,31 +16,29 @@
     
 </head>
 <body>
-    <?php
-  include('../geral/conexao.php');
-  //include('../INTERLIGADO/principal.php');          
-        
-            $sql = 'SELECT p.*, ip.*, ct.*, gen.*, vp.*
-                    FROM  tb_produto p, 
-                          tb_imagem_produto ip, 
-                          tb_categoria ct, 
-                          tb_genero gen, 
-                          tb_variacao_produto vp
-                    WHERE p.id_produto = vp.id_produto 
-                      AND vp.id_variacao = ip.id_variacao 
-                      AND gen.id_genero = p.id_genero 
-                      AND ct.id_categoria = p.id_categoria
-                      -- filtramos apenas a primeira variação encontrada
-                      AND vp.id_variacao = (
-                         SELECT MIN(id_variacao) 
-                         FROM tb_variacao_produto 
-                         WHERE id_produto = p.id_produto
-                     )
-                    GROUP BY p.id_produto
-                    LIMIT 3;
-                    ';
-            $r= mysqli_query($con,$sql); 
-    ?>
+   <?php
+include('../geral/conexao.php');
+
+$sql = 'SELECT p.*, ip.*, ct.*, gen.*, vp.*
+        FROM tb_produto p,
+             tb_imagem_produto ip,
+             tb_categoria ct,
+             tb_genero gen,
+             tb_variacao_produto vp
+        WHERE p.id_produto = vp.id_produto
+          AND vp.id_variacao = ip.id_variacao
+          AND gen.id_genero = p.id_genero
+          AND ct.id_categoria = p.id_categoria
+          AND p.id_produto IN (3, 5, 10)
+          AND vp.id_variacao = (
+              SELECT MIN(id_variacao)
+              FROM tb_variacao_produto
+              WHERE id_produto = p.id_produto
+          )
+        GROUP BY p.id_produto';
+
+$r = mysqli_query($con, $sql);
+?>
 
     <!-- ═══════════════ HEADER / NAVBAR ═══════════════ -->
     <?php include('../geral/head.php'); ?>
