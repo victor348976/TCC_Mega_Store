@@ -287,6 +287,7 @@ $erro      = '';
   let varIndex = 0;
 
   function configurarAutocomplete(input, select) {
+
     const lista = input.parentElement.querySelector('.autocomplete-list');
 
     // Move a lista para fora do grid
@@ -300,6 +301,7 @@ $erro      = '';
             .toLowerCase()
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '');
+            
     }
 
     // Posiciona a lista em relação ao campo

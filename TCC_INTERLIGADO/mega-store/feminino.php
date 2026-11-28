@@ -69,6 +69,7 @@ $resultado = mysqli_query($con, $sql);
         <div class='products__grid'>
     <?php
 while($x = mysqli_fetch_assoc($resultado)) {
+  if($x['ativo'] == 1) {
     echo"<form method='get' action='../mega-store/tela_produto.php'>
                     <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
                     <button type='submit' class='button-produto' style='background: none; border: none; padding: 0; cursor: pointer;'>
@@ -86,7 +87,10 @@ while($x = mysqli_fetch_assoc($resultado)) {
             </button>
                     </form>
                     ";
+                }else{
+                  
                 }
+              }
              ?>
              </div>
       </section>
