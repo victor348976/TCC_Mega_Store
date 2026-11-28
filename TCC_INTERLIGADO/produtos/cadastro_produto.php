@@ -35,7 +35,7 @@ $erro      = '';
     <p class="sub">Adicione uma nova peça à coleção Mega Store.</p>
     <div class="divider"></div>
 
-    <form id="productForm" method="POST" action="Cad_produto3.php" enctype="multipart/form-data">
+    <form id="productForm" method="POST" action="cadastro_produto.php" enctype="multipart/form-data">
       <section class="card product-card">
         <span class="product-section-label">01 / Informações</span>
         <h2>Detalhes do produto</h2>
