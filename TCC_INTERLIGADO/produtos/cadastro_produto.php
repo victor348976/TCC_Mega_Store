@@ -35,7 +35,7 @@ $erro      = '';
     <p class="sub">Adicione uma nova peça à coleção Mega Store.</p>
     <div class="divider"></div>
 
-    <form id="productForm" method="POST" action="Cad_produto3.php" enctype="multipart/form-data">
+    <form id="productForm" method="POST" action="cadastro_produto.php" enctype="multipart/form-data">
       <section class="card product-card">
         <span class="product-section-label">01 / Informações</span>
         <h2>Detalhes do produto</h2>
@@ -123,18 +123,18 @@ $erro      = '';
     </div>
 
     <select id="categoria" name="categoria" style="display:none;">
-        <option value="">Selecione</option>
-        <?php
-$sql = "SELECT * FROM tb_categoria";
-$r = mysqli_query($con, $sql);
+    <option value="">Selecione</option>
+    <?php
+    $sql = "SELECT * FROM tb_categoria";
+    $r = mysqli_query($con, $sql);
 
-echo "<p>Quantidade de categorias: " . mysqli_num_rows($r) . "</p>";
-
-while ($x = mysqli_fetch_assoc($r)) {
-    echo "<option value=\"" . $x["id_categoria"] . "\">" . htmlspecialchars($x["nome_categoria"], ENT_QUOTES, "UTF-8") . " (" . mysqli_num_rows($r) . ")</option>";
-}
-?>
-    </select>
+    while ($x = mysqli_fetch_assoc($r)) {
+        echo "<option value=\"" . $x["id_categoria"] . "\">" .
+            htmlspecialchars($x["nome_categoria"], ENT_QUOTES, "UTF-8") .
+            "</option>";
+    }
+    ?>
+</select>
 </div>
       </section>
 
