@@ -41,19 +41,22 @@ $resultado = mysqli_query($con, $sql);
     <script defer src="js/script.js"></script>
   </head>
   <body data-page="acessorios">
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main>
       <section class="hero">
+        
         <img
           src="https://images.unsplash.com/photo-1590739225287-bd31519780c3?auto=format&fit=crop&w=2100&q=90"
           alt="Seleção editorial de acessórios contemporâneos"
         />
+
         <div class="hero-copy">
           <span class="eyebrow">Mega Store · Os detalhes</span>
           <h1>O toque<br />final</h1>
           <p>Peças discretas, formas marcantes e detalhes que tornam cada look único.</p>
           <a class="button" href="#produtos">Explorar acessórios</a>
         </div>
+
       </section>
       <section class="container" id="produtos">
         <div class="catalog-intro">
