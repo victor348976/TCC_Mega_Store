@@ -82,7 +82,7 @@ $r = mysqli_query($con, $sql);
                     <span class='category-card__label'>Explore</span>
                     <h2 class='category-card__title'>Coleções</h2>
                     <p class='category-card__desc'>Peças feitas para você. Explore nossas coleções e encontre o estilo ideal para cada momento da sua vida.</p>
-                    <span class='category-card__link'>Ver Coleção &rarr;</span>
+                    <span class='category-card__link'>Ver Coleções &rarr;</span>
                 </div>
             </a>
         </div>
