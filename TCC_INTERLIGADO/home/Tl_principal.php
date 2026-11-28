@@ -147,22 +147,7 @@ $r = mysqli_query($con, $sql);
         </div>
     </section>
 
-    <!-- ═══════════════ NEWSLETTER ═══════════════ -->
-    <section class='newsletter' id='contato'>
-        <div class='newsletter__inner reveal'>
-            <span class='newsletter__label'>Exclusividade</span>
-            <h2 class='newsletter__title'>Receba Primeiro</h2>
-            <p class='newsletter__desc'>Inscreva-se para acesso antecipado a novas coleções, tecidos exclusivos e convites para eventos privados.</p>
-            <form class='newsletter__form' id='newsletter-form'>
-                <div class='newsletter__input-wrapper'>
-                    <input type='email' class='newsletter__input' id='newsletter-email' placeholder='seu@email.com' required aria-label='Seu e-mail'>
-                    <button type='submit' class='newsletter__btn' id='newsletter-submit'>Assinar</button>
-                </div>
-                <p class='newsletter__feedback' id='newsletter-feedback'></p>
-            </form>
-        </div>
-    </section>
-
+   
     <?php
         include('../geral/footer.php');
     ?>
