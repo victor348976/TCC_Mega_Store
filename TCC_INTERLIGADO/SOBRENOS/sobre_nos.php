@@ -190,9 +190,8 @@
     <div class="about-text">
         <div class="about-content">
             <h2>Crescimento e a Identidade "Mega Modas"</h2>
-
             <p>
-                     Com o amadurecimento da empresa, a expansão tornou-se inevitável. A loja mudou-se para um novo endereço, onde operou por cinco anos sob a bandeira Mega Modas. Foi nesta fase que a marca consolidou sua presença no mercado e construiu uma história própria, conquistando um espaço de relevância e fidelizando um público que acompanhava de perto a evolução e a dedicação depositadas em cada detalhe do atendimento.
+                Com o amadurecimento da empresa, a expansão tornou-se inevitável. A loja mudou-se para um novo endereço, onde operou por cinco anos sob a bandeira Mega Modas. Foi nesta fase que a marca consolidou sua presença no mercado e construiu uma história própria, conquistando um espaço de relevância e fidelizando um público que acompanhava de perto a evolução e a dedicação depositadas em cada detalhe do atendimento.
             </p>
         </div>
     </div>

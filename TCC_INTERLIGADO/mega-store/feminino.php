@@ -3,13 +3,13 @@ include("../geral/conexao.php");
 
 // Valores dos filtros
 $busca = trim($_GET['busca'] ?? '');
-$categoria = (int)($_GET['categoria'] ?? 0);
+$categoria = trim($_GET['categoria'] ?? '');
 $cor = trim($_GET['cor'] ?? '');
 $tamanho = trim($_GET['tamanho'] ?? '');
 $preco_min = $_GET['preco_min'] ?? '';
 $preco_max = $_GET['preco_max'] ?? '';
 $ordem = $_GET['ordem'] ?? '';
-
+$categoriasNome = $categoria;
 // Consulta das categorias
 $sqlCategorias = "SELECT id_categoria, nome_categoria
                   FROM tb_categoria
@@ -74,9 +74,9 @@ if ($busca !== '') {
 }
 
 // Filtro por categoria
-if ($categoria > 0) {
-    $sql .= " AND p.id_categoria = ?";
-    $tipos .= 'i';
+if ($categoria !== '') {
+    $sql .= " AND ct.nome_categoria = ?";
+    $tipos .= 's';
     $parametros[] = $categoria;
 }
 
@@ -194,29 +194,33 @@ $resultado = mysqli_stmt_get_result($stmt);
         >
     </div>
 
-    <select name="categoria">
-        <option value="">Todas as categorias</option>
-        <?php while ($cat = mysqli_fetch_assoc($categorias)) { ?>
-            <option
-                value="<?php echo $cat['id_categoria']; ?>"
-                <?php echo $categoria == $cat['id_categoria'] ? 'selected' : ''; ?>
-            >
-                <?php echo htmlspecialchars($cat['nome_categoria']); ?>
-            </option>
-        <?php } ?>
-    </select>
+    <input
+    type="text"
+    name="categoria"
+    list="lista-categorias"
+    placeholder="Pesquisar categoria..."
+    value="<?php echo htmlspecialchars($categoriasNome ?? ''); ?>"
+>
 
-    <select name="cor">
-        <option value="">Todas as cores</option>
-        <?php while ($c = mysqli_fetch_assoc($cores)) { ?>
-            <option
-                value="<?php echo htmlspecialchars($c['cor']); ?>"
-                <?php echo $cor === $c['cor'] ? 'selected' : ''; ?>
-            >
-                <?php echo htmlspecialchars($c['cor']); ?>
-            </option>
-        <?php } ?>
-    </select>
+<datalist id="lista-categorias">
+    <?php while ($cat = mysqli_fetch_assoc($categorias)) { ?>
+        <option value="<?php echo htmlspecialchars($cat['nome_categoria']); ?>">
+    <?php } ?>
+</datalist>
+
+    <input
+    type="text"
+    name="cor"
+    list="lista-cores"
+    placeholder="Pesquisar cor..."
+    value="<?php echo htmlspecialchars($cor); ?>"
+>
+
+<datalist id="lista-cores">
+    <?php while ($c = mysqli_fetch_assoc($cores)) { ?>
+        <option value="<?php echo htmlspecialchars($c['cor']); ?>">
+    <?php } ?>
+</datalist>
 
     <select name="tamanho">
         <option value="">Todos os tamanhos</option>
