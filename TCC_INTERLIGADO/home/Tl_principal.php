@@ -16,36 +16,33 @@
     
 </head>
 <body>
-    <?php
-  include('../geral/conexao.php');
-  //include('../INTERLIGADO/principal.php');          
-        
-            $sql = 'SELECT p.*, ip.*, ct.*, gen.*, vp.*
-                    FROM  tb_produto p, 
-                          tb_imagem_produto ip, 
-                          tb_categoria ct, 
-                          tb_genero gen, 
-                          tb_variacao_produto vp
-                    WHERE p.id_produto = vp.id_produto 
-                      AND vp.id_variacao = ip.id_variacao 
-                      AND gen.id_genero = p.id_genero 
-                      AND ct.id_categoria = p.id_categoria
-                      -- filtramos apenas a primeira variação encontrada
-                      AND vp.id_variacao = (
-                         SELECT MIN(id_variacao) 
-                         FROM tb_variacao_produto 
-                         WHERE id_produto = p.id_produto
-                     )
-                    GROUP BY p.id_produto
-                    LIMIT 15;
-                    ';
-            $r= mysqli_query($con,$sql); 
-    ?>
+   <?php
+include('../geral/conexao.php');
+
+$sql = 'SELECT p.*, ip.*, ct.*, gen.*, vp.*
+        FROM tb_produto p,
+             tb_imagem_produto ip,
+             tb_categoria ct,
+             tb_genero gen,
+             tb_variacao_produto vp
+        WHERE p.id_produto = vp.id_produto
+          AND vp.id_variacao = ip.id_variacao
+          AND gen.id_genero = p.id_genero
+          AND ct.id_categoria = p.id_categoria
+          AND p.id_produto IN (3, 5, 10)
+          AND vp.id_variacao = (
+              SELECT MIN(id_variacao)
+              FROM tb_variacao_produto
+              WHERE id_produto = p.id_produto
+          )
+        GROUP BY p.id_produto';
+
+$r = mysqli_query($con, $sql);
+?>
 
     <!-- ═══════════════ HEADER / NAVBAR ═══════════════ -->
     <?php include('../geral/head.php'); ?>
         
-
     
     <section class='hero' id='hero'>
         <div class='hero__image-wrapper'>
@@ -56,7 +53,7 @@
             <p class='hero__subtitle'>Alta Costura & Tecidos Finos</p>
             <h1 class='hero__title'>A Arte da Trama,<br>a Elegância do Vestir</h1>
             <div class='hero__divider'></div>
-            <a href='../mega-store' class='hero__cta' id='hero-cta'>Explorar Coleção</a>
+            <a href='../mega-store' class='hero__cta' id='hero-cta'>Explorar Coleções</a>
         </div>
     </section>
 
@@ -70,7 +67,7 @@
                 </div>
                 <div class='category-card__content'>
                     <span class='category-card__label'>Descubra</span>
-                    <h2 class='category-card__title'>Tecidos Nobres</h2>
+                    <h2 class='category-card__title'>Tecidos</h2>
                     <p class='category-card__desc'>Seda italiana, cashmere mongol e linho belga — matérias-primas selecionadas com rigor artesanal.</p>
                     <span class='category-card__link'>Ver Tecidos &rarr;</span>
                 </div>
@@ -79,12 +76,12 @@
             <!-- Card 2: Ready-to-Wear -->
             <a href='#destaques' class='category-card reveal' id='card-rtw'>
                 <div class='category-card__image-wrapper'>
-                    <img src='img/ready-to-wear.png' alt='Coleções Ready-to-Wear' class='category-card__image'>
+                    <img src='img/colecoes.jpeg' alt='Coleções Ready-to-Wear' class='category-card__image'>
                 </div>
                 <div class='category-card__content'>
                     <span class='category-card__label'>Explore</span>
-                    <h2 class='category-card__title'>Coleções Ready-to-Wear</h2>
-                    <p class='category-card__desc'>Peças exclusivas que transitam do ateliê à vida. Alfaiataria impecável e design contemporâneo.</p>
+                    <h2 class='category-card__title'>Coleções</h2>
+                    <p class='category-card__desc'>Peças feitas para você. Explore nossas coleções e encontre o estilo ideal para cada momento da sua vida.</p>
                     <span class='category-card__link'>Ver Coleção &rarr;</span>
                 </div>
             </a>
@@ -98,11 +95,9 @@
         </div>
     </div>
 
-  
     <section class='products' id='destaques'>
         <div class='products__header reveal'>
-            <span class='products__label'>Curadoria</span>
-            <h2 class='products__title'>Destaques da Coleção</h2>
+            <h2 class='products__title'>Produtos em Destaque</h2>
             <p class='products__subtitle'>Peças selecionadas que definem a estação.</p>
         </div>
 
@@ -112,7 +107,7 @@
              <?php
                 while($x = mysqli_fetch_assoc($r)){
                     echo "
-                    <form method='get' action='Card_venda_produto.php'>
+                    <form method='get' action='../mega-store/tela_produto.php'>
                     <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
                     <button type='submit'>
                     <article class='product-card reveal' id='product-1'>
@@ -141,15 +136,14 @@
             <div class='story__text reveal'>
                 <span class='story__label'>Nossa Essência</span>
                 <h2 class='story__title'>Tradição, Artesania<br>& Inovação</h2>
-                <p class='story__desc'>Desde 1987, a Mega Store cultiva a arte de vestir com excelência. Cada peça é um encontro entre a tradição da alfaiataria europeia e a ousadia do design contemporâneo. Nossos tecidos são selecionados nas melhores tecelagens do mundo — de Como a Kyoto — para oferecer uma experiência sensorial única.</p>
+                <p class='story__desc'>Desde 2007, a Mega Store cultiva a arte de vestir com excelência. Cada peça é dedicada especialmente a você, trazendo o equilíbrio perfeito entre elegância, conforto e design contemporâneo. Nossos tecidos são selecionados nas melhores tecelagens para oferecer uma experiência sensorial única.</p>
                 <a href="../SOBRENOS/sobre_nos.php" '#contato' class='story__cta'>Conheça Nossa História &rarr;</a>
             </div>
             <div class='story__visual reveal'>
                 <div class='story__image-frame'>
                     <img src='img/product-dress.png' alt='Ateliê Mega Store' class='story__image'>
                 </div>
-                <div class='story__accent-line'></div>
-            </div>
+                </div>
         </div>
     </section>
 

@@ -16,8 +16,8 @@
                     <ul>
                         <li><a href='../mega-store'>Coleções</a></li>
                         <li><a href='#tecidos'>Tecidos</a></li>
-                        <li><a href='#destaques'>Destaques</a></li>
-                        <li><a href='#sobre'>Sobre</a></li>
+                        <li><a href='#destaques'>Política de Privacidade</a></li>
+                        <li><a href='#sobre'>Sobre nós</a></li>
                     </ul>
                 </div>
                 <div class='footer__col'>

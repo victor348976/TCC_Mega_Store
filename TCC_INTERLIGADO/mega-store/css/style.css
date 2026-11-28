@@ -484,23 +484,6 @@ main {
   margin: 0 auto;
   max-width: 490px;
 }
-.filter-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-block: 1px solid var(--line);
-  padding: 13px 0;
-  margin: 0 0 24px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.filter-row select {
-  border: 0;
-  background: transparent;
-  padding: 5px 0;
-  outline: none;
-}
 .editorial {
   height: 480px;
   position: relative;
@@ -1573,4 +1556,144 @@ body:not(.header-over-hero) #app-main {
     width: 100%;
     text-align: left;
     cursor: pointer;
+}
+
+/* FILTROS DO CATÁLOGO */
+#produtos .filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    width: 100%;
+    padding: 22px 0;
+    margin: 0 0 28px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* Campos */
+#produtos .filter-row input,
+#produtos .filter-row select {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    height: 38px;
+    min-width: 0;
+    padding: 6px 2px;
+    border: none !important;
+    border-bottom: 1px solid #b8b8b8 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #333;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    transition: border-color .25s ease;
+}
+
+#produtos .filter-row input:focus,
+#produtos .filter-row select:focus {
+    border-bottom-color: #111 !important;
+}
+
+/* Busca */
+#produtos .filter-row .filter-search {
+    flex: 1 1 180px;
+    min-width: 150px;
+}
+
+#produtos .filter-row .filter-search input {
+    width: 100%;
+}
+
+/* Seletores */
+#produtos .filter-row select {
+    flex: 1 1 125px;
+    cursor: pointer;
+}
+
+/* Preços */
+#produtos .filter-row input[type="number"] {
+    flex: 1 1 100px;
+}
+
+#produtos .filter-row input::placeholder {
+    color: #888;
+    opacity: 1;
+}
+
+/* Pesquisar */
+#produtos .filter-row .filter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 22px;
+    border: 1px solid #111 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: #111 !important;
+    color: #fff !important;
+    font-family: var(--sans);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease;
+}
+
+#produtos .filter-row .filter-button:hover {
+    background: #fff !important;
+    color: #111 !important;
+}
+
+/* Limpar pesquisa */
+#produtos .filter-row .filter-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 23px;
+    font-weight: 300;
+    line-height: 1;
+    text-decoration: none;
+    transition: color .3s ease, transform .4s ease;
+}
+
+#produtos .filter-row .filter-clear:hover {
+    color: #7c0000;
+    transform: rotate(180deg);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    #produtos .filter-row {
+        gap: 16px;
+    }
+
+    #produtos .filter-row .filter-search {
+        flex-basis: 100%;
+    }
+
+    #produtos .filter-row select,
+    #produtos .filter-row input[type="number"] {
+        flex: 1 1 40%;
+    }
+
+    #produtos .filter-row .filter-button {
+        flex: 1;
+    }
 }
