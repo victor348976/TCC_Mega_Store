@@ -43,7 +43,7 @@
     ?>
 
     <!-- ═══════════════ HEADER / NAVBAR ═══════════════ -->
-    <?php include('../mega-store/includes/header.php'); ?>
+    <?php include('../geral/head.php'); ?>
         
 
     
