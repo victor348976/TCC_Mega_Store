@@ -37,7 +37,7 @@
                          WHERE id_produto = p.id_produto
                      )
                     GROUP BY p.id_produto
-                    LIMIT 15;
+                    LIMIT 3;
                     ';
             $r= mysqli_query($con,$sql); 
     ?>
@@ -112,7 +112,7 @@
              <?php
                 while($x = mysqli_fetch_assoc($r)){
                     echo "
-                    <form method='get' action='Card_venda_produto.php'>
+                    <form method='get' action='../mega-store/tela_produto.php'>
                     <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
                     <button type='submit'>
                     <article class='product-card reveal' id='product-1'>
