@@ -22,8 +22,10 @@ $erro      = '';
       <a href="../home/Tl_principal.php" class="logo"><b>MEGA</b><span>STORE</span></a>
       <ul class="nav">
         <li><a href="../mega-store/index.php">Coleções</a></li>
-        <li><a href="../home/Tl_principal.php">Página inicial</a></li>
-        <li><a href="../admin/cadastro_produto.php">Painel administrativo</a></li>
+        <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
+        <li><a href="../admin/editar_produto.php">Editar produtos</a></li>
+        <li><a href="../admin/gerenciar_pedidos.php">Visualizar pedidos</a></li>
+        <li><a href="../admin/usuarios.php">Visualizar usuários</a></li>
       </ul>
       <span class="user">MEGA STORE</span>
     </div>
@@ -161,8 +163,8 @@ $erro      = '';
         <button class="btn btn--o" type="reset">Limpar formulário</button>
       </div>
     </form>
+    <div id="productFeedback" aria-live="polite"></div>
   </main>
-</body>
 
 <!-- Template usado para criar novas variações -->
 <template id="varTemplate">
@@ -900,18 +902,20 @@ for ($i = 0; $i < count($cores); $i++) {
             mysqli_query($con, $sqlImagem);
         }
     }
-}
     }
-    // Mensagem de sucesso
-    echo '<div class="alert-box product-result">Produto cadastrado com sucesso.</div>';
-
-  } 
-  else {
-
-    echo '<div class="product-error">' . $erro . '</div>';
-
+    echo '<script>
+      var productFeedback = document.getElementById("productFeedback");
+      productFeedback.className = "alert-box product-result";
+      productFeedback.textContent = "Produto cadastrado com sucesso.";
+    </script>';
+  } else {
+    echo '<script>
+      var productFeedback = document.getElementById("productFeedback");
+      productFeedback.className = "product-error";
+      productFeedback.textContent = ' . json_encode(str_replace("<br>", "\n", $erro), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';
+    </script>';
   }
-
+}
 ?>
-
+</body>
 </html>
