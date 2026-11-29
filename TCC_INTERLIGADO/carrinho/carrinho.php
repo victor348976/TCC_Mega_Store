@@ -382,6 +382,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     }
 }
     </style>
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 
 <body data-page="carrinho">
@@ -578,7 +579,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 <?php endif; ?>
 </main>
 
-<div data-site-footer></div>
+<?php include __DIR__ . '/../geral/footer.php'; ?>
 
 <script>
 const selecionarTodos = document.getElementById('selecionarTodos');

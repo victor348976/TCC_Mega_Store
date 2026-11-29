@@ -184,6 +184,7 @@
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
     <link rel="icon" href="../imagens_design/megastore_icon.png">
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 
 <body>
@@ -311,8 +312,6 @@
     </div>
 
 
-</body>
-   
 <script>
     const signInBtn = document.querySelector("#sign-in-btn");
     const signUpBtn = document.querySelector("#sign-up-btn");
@@ -336,4 +335,6 @@
     e.target.value = valor;
   });
 </script>
+<?php include __DIR__ . '/../geral/footer.php'; ?>
+</body>
 </html>

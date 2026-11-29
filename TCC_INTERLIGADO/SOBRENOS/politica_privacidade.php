@@ -13,6 +13,7 @@ include("../geral/conexao.php");
     <link rel="stylesheet" href="politica_privacidade.css">
 <link rel="stylesheet" href="../mega-store/css/style.css">
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
+<link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
 

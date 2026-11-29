@@ -13,6 +13,7 @@
 
     <link rel='stylesheet' href='Tl_princip.css'>
     <link rel='stylesheet' href='../geral/css/cabecalho.css'>
+    <link rel='stylesheet' href='../geral/css/footer.css'>
     
 </head>
 <body>

@@ -225,6 +225,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     });
 });
     </script>
+    <link rel="stylesheet" href="../geral/css/footer.css">
     
   </head>
   <body data-page="feminino">

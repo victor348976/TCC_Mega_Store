@@ -144,6 +144,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             }
         }
     </style>
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
     <?php include __DIR__ . '/../geral/head_col.php'; ?>
@@ -174,6 +175,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             </a>
         </div>
     </main>
-    <?php include __DIR__ . '/../geral/footer.php'; ?>
+    <?php  include('../geral/footer.php'); ?>
 </body>
 </html>

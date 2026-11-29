@@ -122,6 +122,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     }
 }
 </style>
+<link rel="stylesheet" href="../geral/css/footer.css">
 
 </head>
 <body>

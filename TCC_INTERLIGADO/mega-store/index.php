@@ -19,6 +19,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />
     <script defer src="js/produtos.js"></script>
     <script defer src="js/script.js"></script>
+    <link rel="stylesheet" href="../geral/css/footer.css">
   </head>
   <body data-page="home">
 

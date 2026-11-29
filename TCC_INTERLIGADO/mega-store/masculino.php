@@ -209,6 +209,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
+    <link rel="stylesheet" href="../geral/css/footer.css">
     
   </head>
   <body data-page="masculino">
@@ -463,6 +464,6 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </section>
     </main>
-    <?php include __DIR__ . '/../geral/footer.php'; ?>
+   <?php  include('../geral/footer.php'); ?>
   </body>
 </html>

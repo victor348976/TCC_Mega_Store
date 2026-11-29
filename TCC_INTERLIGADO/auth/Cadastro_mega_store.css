@@ -24,8 +24,9 @@
 body {
   background-color: var(--bg-color);
   min-height: 100vh;
-  height: 100vh;
-  overflow: hidden;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* Master Container */
