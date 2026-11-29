@@ -1613,13 +1613,13 @@ body:not(.header-over-hero) #app-main {
 
 /* Seletores */
 #produtos .filter-row select {
-    flex: 1 1 125px;
+    flex: 1 1 60px;
     cursor: pointer;
 }
 
 /* Preços */
 #produtos .filter-row input[type="number"] {
-    flex: 1 1 100px;
+    flex: 1 1 50px;
 }
 
 #produtos .filter-row input::placeholder {
@@ -1753,4 +1753,140 @@ body:not(.header-over-hero) #app-main {
 #produtos .autocomplete-list::-webkit-scrollbar-thumb {
     background: #64748b;
     border-radius: 10px;
+}
+/* PAINEL DE FILTROS */
+#produtos .filter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(3px);
+}
+
+#produtos .filter-overlay[hidden] {
+    display: none;
+}
+
+/* Caixa central */
+#produtos .filter-dialog {
+    width: 100%;
+    max-width: 600px;
+    padding: 14px 26px;
+    background: var(--white);
+    border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
+}
+
+/* Cabeçalho */
+#produtos .filter-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+#produtos .filter-dialog-header .eyebrow {
+    color: var(--gray);
+}
+
+#produtos .filter-dialog-header h2 {
+    margin: 3px 0 0;
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 400;
+}
+
+/* Botão fechar */
+#produtos .filter-close {
+    width: 35px;
+    height: 35px;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    font-weight: 300;
+    cursor: pointer;
+}
+
+/* Campos */
+#produtos .filter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 5px;
+    padding: 4px 0 6px;
+}
+
+#produtos .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+#produtos .filter-field label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+#produtos .filter-field input,
+#produtos .filter-field select {
+    width: 100%;
+    height: 32px;
+    min-width: 0;
+    margin: 0;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+/* Rodapé */
+#produtos .filter-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+}
+
+#produtos .filter-dialog-footer .filter-button {
+    height: 32px;
+    padding: 0 18px;
+    font-size: 9px;
+}
+
+#produtos .filter-reset {
+    font-size: 10px;
+    color: var(--gray);
+    text-decoration: underline;
+}
+
+/* Telas menores */
+@media (max-width: 400px) {
+    #produtos .filter-dialog {
+        padding: 12px 20px;
+    }
+
+    #produtos .filter-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 14px;
+        row-gap: 5px;
+    }
+}
+
+@media (max-width: 380px) {
+    #produtos .filter-fields {
+        grid-template-columns: 1fr;
+    }
 }

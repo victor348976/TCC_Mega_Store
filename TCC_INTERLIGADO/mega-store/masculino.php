@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </a>
 
     <div class="filter-overlay" id="painelFiltros" hidden>
-        <div class="filter-dialog">
+        <div class="filter-dialog" style="max-height: 80vh; overflow-y: auto;">
 
             <div class="filter-dialog-header">
                 <div>
