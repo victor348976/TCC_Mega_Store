@@ -174,9 +174,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Mega Store - Login e Cadastro</title>
     
-    <link rel="icon" <link rel="icon" type="image/png" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/imagens_design/megastore_icon_fc.png">
     <!-- Importing Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Importing FontAwesome -->
@@ -185,7 +185,6 @@
     <link rel="stylesheet" href="../mega-store/css/style.css">
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
-    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 

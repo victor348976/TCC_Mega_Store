@@ -14,6 +14,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
       name="description"
       content="Mega Store: moda contemporânea, tecidos selecionados e peças pensadas para durar."
     />
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Mega Store | A arte da trama, a elegância do vestir</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />

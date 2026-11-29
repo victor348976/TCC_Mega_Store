@@ -8,6 +8,8 @@ include("../geral/conexao.php");
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Política de Privacidade | Mega Store</title>
 
     <link rel="stylesheet" href="politica_privacidade.css">

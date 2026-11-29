@@ -8,7 +8,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Layout Estilo Lunya</title>
+
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
+    <title>Sobre nós</title>
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
 <link rel='stylesheet' href='../mega-store/css/style.css'>
 <style>

@@ -208,6 +208,7 @@ foreach ($resultadoPedidos as $pedido) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Minha conta | Mega Store</title>
     <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/mega-store/css/style.css">
     <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/geral/css/cabecalho.css">
