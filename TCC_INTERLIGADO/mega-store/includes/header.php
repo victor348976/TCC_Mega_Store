@@ -1,4 +1,3 @@
-
 <header class="store-header">
     <a class="store-brand" href="../home/Tl_principal.php" aria-label="MEGA STORE - página inicial">
         <span class="store-brand-name">MEGA</span>
