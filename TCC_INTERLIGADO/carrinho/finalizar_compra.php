@@ -9,14 +9,10 @@
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
-<?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
+<?php 
+include __DIR__ . '/../geral/head.php'; 
+include __DIR__ . '/../geral/conexao.php';
 
-<?php
-include("../geral/conexao.php");
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
 if (!isset($_SESSION['id_usuario'])) {
     die("Você precisa estar logado para finalizar a compra.");

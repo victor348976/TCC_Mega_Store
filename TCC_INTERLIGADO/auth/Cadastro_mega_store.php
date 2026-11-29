@@ -23,7 +23,7 @@
     $data = date('Y/m/d');
     //echo "$data";
      if(isset($_POST["cadastrar"])){
-       $user="Nome Generico da Silva";//$_POST["user"];
+       $user="User#";//$_POST["user"];
        $mail = isset($_POST["mail"]) ? trim($_POST["mail"]) : '';
        $tel = isset($_POST["tel"]) ? trim($_POST["tel"]) : '';
        $telefone = str_replace(" ", "", $tel);
@@ -115,6 +115,7 @@
          $r= mysqli_query($con,$sql);
          $_SESSION['id_usuario'] = mysqli_insert_id($con);
          $_SESSION['usuario_logado'] = true;
+         
          $alerta['tipo'] = 'sucesso';
          $alerta['texto'] = 'Usuario cadastrado com sucesso.';
          header("Location: ../home/Tl_principal.php");
