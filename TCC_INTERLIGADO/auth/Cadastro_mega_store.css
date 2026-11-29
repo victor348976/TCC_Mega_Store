@@ -314,7 +314,7 @@ body {
 }
 
 .auth-image-cadastro {
-  background-image: url("img_cadastro.jpg");
+  background-image: url("teste_joao.jpeg");
   opacity: 1;
 }
 
@@ -422,28 +422,4 @@ body {
     font-size: 0.9rem;
   }
 }
-    /* Botão de mostrar/ocultar senha */
-.toggle-password {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-}
-
-.toggle-password img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    display: block;
-}
-
-.toggle-password:focus-visible {
-    outline: 2px solid #000;
-    outline-offset: 2px;
-}
+    
