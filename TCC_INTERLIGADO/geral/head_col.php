@@ -1,61 +1,48 @@
- <header id='main-header' class='header'>
-        <div class='header__inner'>
-            <!-- Logo -->
-            <a href='#' class='header__logo' id='logo'>
-                <span class='header__logo-text'>MEGA</span>
-                <span class='header__logo-sub'>STORE</span>
+<header class="store-header">
+    <a class="store-brand" href="../mega-store/index.php" aria-label="MEGA STORE - página inicial">
+        <span class="store-brand-name">MEGA</span>
+        <span class="store-brand-subtitle">STORE</span>
+    </a>
+
+    <nav class="store-navigation" aria-label="Menu principal">
+        <a href="../mega-store/feminino.php">Feminino</a>
+        <a href="../mega-store/masculino.php">Masculino</a>
+        <a href="../mega-store/infantil.php">Infantil</a>
+        <a href="../mega-store/calcados.php">Calçados</a>
+        <a href="../mega-store/acessorios.php">Acessórios</a>
+        <a href="../mega-store/tecidos.php">Tecidos</a>
+        <a href="../SOBRENOS/sobre_nos.php">Sobre</a>
+        <a href="../mega-store/contato.php">Contato</a>
+    </nav>
+
+    <div class="store-header-tools">
+        <a class="store-icon-link" href="../mega-store/index.php#destaques" aria-label="Buscar produtos">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 4 4"></path>
+            </svg>
+        </a>
+        <a class="store-icon-link" href="../carrinho/carrinho.php" aria-label="Carrinho">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8h14l-1 13H6L5 8Z"></path>
+                <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+            </svg>
+            <span class="store-cart-count">0</span>
+        </a>
+        <?php if (!empty($_SESSION['id_usuario'])): ?>
+            <a class="store-icon-link" href="../mega-store/perfil.php" aria-label="Meu perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"></circle>
+                    <path d="M5 21c.5-4 3-6 7-6s6.5 2 7 6"></path>
+                </svg>
             </a>
+        <?php else: ?>
+            <a class="store-account-link" href="../auth/Cadastro_mega_store.php?modo=login">Login</a>
+        <?php endif; ?>
+    </div>
 
-            <!-- Nav Links -->
-            <nav class='header__nav' id='main-nav' aria-label='Navegação principal'>
-                <ul class='header__nav-list'>
-                    <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
-                    <li><a href='#tecidos' class='header__nav-link'>Tecidos</a></li>
-                    <li><a href='#sobre' class='header__nav-link'>Sobre</a></li>
-                    <li><a href='#contato' class='header__nav-link'>Contato</a></li>
-                </ul>
-            </nav>
-
-            <!-- Icons -->
-            <div class='header__icons'>
-                <button class='header__icon-btn' id='search-btn' aria-label='Buscar'>
-                    <!-- Search SVG -->
-                    <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>
-                        <circle cx='11' cy='11' r='8'></circle>
-                        <line x1='21' y1='21' x2='16.65' y2='16.65'></line>
-                    </svg> 
-                </button>
-                
-                <button class='header__icon-btn' id='perfil-btn' aria-label='Perfil'>
-                    <!-- Cart SVG -->
-                    <a href='../mega-store/carrinho.html'><svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>
-                        <path d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'></path>
-                        <line x1='3' y1='6' x2='21' y2='6'></line>
-                        <path d='M16 10a4 4 0 0 1-8 0'></path>
-                    </svg></a>
-                    <span class='header__cart-count' id='cart-count'>0</span>
-                </button>
-                    <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
-                    <a href='> @PERFIL </a>
-                    </button>
-                     <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
-                    <a href='../auth/Cadastro_mega_store.php'> LOGIN </a>
-                    </button>
-                <!-- Mobile Menu Toggle -->
-                <button class='header__hamburger' id='hamburger-btn' aria-label='Abrir menu'>d
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </div>
-        <!-- Mobile Nav Overlay -->
-        <div class='mobile-nav' id='mobile-nav'>
-            <ul class='mobile-nav__list'>
-                <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
-                <li><a href='#tecidos' class='mobile-nav__link'>Tecidos</a></li>
-                <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
-                <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
-            </ul>
-        </div>
-    </header>
+    <button class="store-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+</header>
+<script src="../mega-store/assets/js/menu.js" defer></script>

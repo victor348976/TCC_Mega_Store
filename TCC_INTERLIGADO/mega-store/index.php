@@ -1,4 +1,9 @@
 
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
@@ -18,7 +23,7 @@
   <body data-page="home">
 
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main id="app-main">
       <section class="hero" aria-label="Coleção Mega Store">
         <img

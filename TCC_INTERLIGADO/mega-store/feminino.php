@@ -1,39 +1,49 @@
 <?php
 include("../geral/conexao.php");
 
-// Valores dos filtros
+/// Valores dos filtros
 $busca = trim($_GET['busca'] ?? '');
-$categoria = trim($_GET['categoria'] ?? '');
+$categoria = $_GET['categoria'] ?? '';
 $cor = trim($_GET['cor'] ?? '');
 $tamanho = trim($_GET['tamanho'] ?? '');
 $preco_min = $_GET['preco_min'] ?? '';
 $preco_max = $_GET['preco_max'] ?? '';
 $ordem = $_GET['ordem'] ?? '';
-$categoriasNome = $categoria;
+
 // Consulta das categorias
 $sqlCategorias = "SELECT id_categoria, nome_categoria
                   FROM tb_categoria
                   ORDER BY nome_categoria";
 
 $categorias = mysqli_query($con, $sqlCategorias);
+$categoriasLista = mysqli_fetch_all($categorias, MYSQLI_ASSOC);
+
+$categoriaNome = '';
+foreach ($categoriasLista as $cat) {
+    if ((string)$cat['id_categoria'] === (string)$categoria) {
+        $categoriaNome = $cat['nome_categoria'];
+        break;
+    }
+}
 
 // Consulta das cores disponíveis
 $sqlCores = "SELECT DISTINCT vp.cor
              FROM tb_variacao_produto vp
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-             WHERE p.id_genero = 2
+             WHERE p.id_genero IN (2, 4)
                AND p.ativo = 1
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
              ORDER BY vp.cor";
 
 $cores = mysqli_query($con, $sqlCores);
+$coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 
 // Consulta dos tamanhos disponíveis
 $sqlTamanhos = "SELECT DISTINCT vp.tamanho
                 FROM tb_variacao_produto vp
                 INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-                WHERE p.id_genero = 2
+                WHERE p.id_genero IN (2, 4)
                   AND p.ativo = 1
                   AND vp.tamanho IS NOT NULL
                   AND vp.tamanho <> ''
@@ -60,7 +70,7 @@ $sql = "SELECT
         INNER JOIN tb_categoria ct
             ON ct.id_categoria = p.id_categoria
 
-        WHERE p.id_genero = 2
+        WHERE p.id_genero IN (2, 4)
           AND p.ativo = 1";
 
 $tipos = '';
@@ -74,10 +84,10 @@ if ($busca !== '') {
 }
 
 // Filtro por categoria
-if ($categoria !== '') {
-    $sql .= " AND ct.nome_categoria = ?";
-    $tipos .= 's';
-    $parametros[] = $categoria;
+if ($categoria !== '' && is_numeric($categoria) && (int)$categoria > 0) {
+    $sql .= " AND p.id_categoria = ?";
+    $tipos .= 'i';
+    $parametros[] = (int)$categoria;
 }
 
 // Filtro por cor
@@ -159,7 +169,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     <script defer src="js/script.js"></script>
   </head>
   <body data-page="feminino">
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main>
       <section class="hero">
         <img
@@ -194,33 +204,51 @@ $resultado = mysqli_stmt_get_result($stmt);
         >
     </div>
 
+    <div class="filter-autocomplete">
     <input
-    type="text"
-    name="categoria"
-    list="lista-categorias"
-    placeholder="Pesquisar categoria..."
-    value="<?php echo htmlspecialchars($categoriasNome ?? ''); ?>"
->
+        type="text"
+        id="buscarCategoria"
+        placeholder="Digite ou selecione uma categoria..."
+        autocomplete="off"
+        value="<?php echo htmlspecialchars($categoriaNome); ?>"
+    >
+    <div class="autocomplete-list"></div>
+</div>
 
-<datalist id="lista-categorias">
-    <?php while ($cat = mysqli_fetch_assoc($categorias)) { ?>
-        <option value="<?php echo htmlspecialchars($cat['nome_categoria']); ?>">
+<select name="categoria" id="categoria" style="display:none;">
+    <option value="">Todas as categorias</option>
+    <?php foreach ($categoriasLista as $cat) { ?>
+        <option
+            value="<?php echo $cat['id_categoria']; ?>"
+            <?php echo (string)$categoria === (string)$cat['id_categoria'] ? 'selected' : ''; ?>
+        >
+            <?php echo htmlspecialchars($cat['nome_categoria']); ?>
+        </option>
     <?php } ?>
-</datalist>
+</select>
 
+    <div class="filter-autocomplete">
     <input
-    type="text"
-    name="cor"
-    list="lista-cores"
-    placeholder="Pesquisar cor..."
-    value="<?php echo htmlspecialchars($cor); ?>"
->
+        type="text"
+        id="buscarCor"
+        placeholder="Digite ou selecione uma cor..."
+        autocomplete="off"
+        value="<?php echo htmlspecialchars($cor); ?>"
+    >
+    <div class="autocomplete-list"></div>
+</div>
 
-<datalist id="lista-cores">
-    <?php while ($c = mysqli_fetch_assoc($cores)) { ?>
-        <option value="<?php echo htmlspecialchars($c['cor']); ?>">
+<select name="cor" id="cor" style="display:none;">
+    <option value="">Todas as cores</option>
+    <?php foreach ($coresLista as $c) { ?>
+        <option
+            value="<?php echo htmlspecialchars($c['cor']); ?>"
+            <?php echo $cor === $c['cor'] ? 'selected' : ''; ?>
+        >
+            <?php echo htmlspecialchars($c['cor']); ?>
+        </option>
     <?php } ?>
-</datalist>
+</select>
 
     <select name="tamanho">
         <option value="">Todos os tamanhos</option>
@@ -341,5 +369,106 @@ while($x = mysqli_fetch_assoc($resultado)) {
       </section>
     </main>
     <?php  include('../geral/footer.php'); ?>
+    <script>
+function configurarAutocomplete(input, select) {
+    const lista = input.parentElement.querySelector('.autocomplete-list');
+
+    function normalizar(texto) {
+        return texto
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function posicionarLista() {
+        if (!lista.classList.contains('visivel')) return;
+
+        const campo = input.getBoundingClientRect();
+
+        lista.style.left = campo.left + 'px';
+        lista.style.width = campo.width + 'px';
+
+        const altura = Math.min(lista.scrollHeight, 160);
+        const espacoAbaixo = window.innerHeight - campo.bottom;
+        const espacoAcima = campo.top;
+
+        if (espacoAbaixo < altura + 10 && espacoAcima > espacoAbaixo) {
+            lista.style.top = (campo.top - altura - 4) + 'px';
+        } else {
+            lista.style.top = (campo.bottom + 4) + 'px';
+        }
+    }
+
+    document.body.appendChild(lista);
+
+    function atualizarLista() {
+        const termo = normalizar(input.value.trim());
+        lista.innerHTML = '';
+
+        const opcoes = Array.from(select.options).filter(opcao => {
+            if (opcao.value === '') return false;
+            return normalizar(opcao.text).startsWith(termo);
+        });
+
+        if (opcoes.length === 0) {
+            lista.classList.remove('visivel');
+            select.value = '';
+            return;
+        }
+
+        opcoes.forEach(opcao => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.textContent = opcao.text;
+
+            item.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+
+                input.value = opcao.text;
+                select.value = opcao.value;
+
+                lista.classList.remove('visivel');
+                lista.innerHTML = '';
+                input.blur();
+            });
+
+            lista.appendChild(item);
+        });
+
+        lista.classList.add('visivel');
+        posicionarLista();
+    }
+
+    input.addEventListener('input', function() {
+        const nome = normalizar(this.value.trim());
+
+        const opcao = Array.from(select.options).find(
+            o => normalizar(o.text) === nome
+        );
+
+        select.value = opcao ? opcao.value : '';
+        atualizarLista();
+    });
+
+    input.addEventListener('focus', atualizarLista);
+
+    input.addEventListener('blur', function() {
+        setTimeout(() => lista.classList.remove('visivel'), 150);
+    });
+
+    window.addEventListener('scroll', posicionarLista, true);
+    window.addEventListener('resize', posicionarLista);
+}
+
+configurarAutocomplete(
+    document.getElementById('buscarCategoria'),
+    document.getElementById('categoria')
+);
+
+configurarAutocomplete(
+    document.getElementById('buscarCor'),
+    document.getElementById('cor')
+);
+</script>
   </body>
 </html>

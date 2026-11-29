@@ -184,7 +184,7 @@
 </head>
 
 <body>
-    <?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <div class="container<?= (($_GET['modo'] ?? '') === 'login') ? ' sign-in-mode' : '' ?>" id="container">
 
         <!-- lado esquerdo: area de cadastro -->
