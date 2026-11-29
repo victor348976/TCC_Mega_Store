@@ -14,7 +14,169 @@ if (
     $paginaAnterior = 'index.php';
 }
 include("../geral/conexao.php");
+// Verificar se o produto está salvo
+$id_usuario = (int) ($_SESSION['id_usuario'] ?? 0);
+$id_produto = isset($_GET['id_produto']) ? (int) $_GET['id_produto'] : 0;
 
+$estaSalvo = false;
+
+if ($id_usuario > 0 && $id_produto > 0) {
+    $sqlSalvo = "SELECT id_produto_salvo
+                 FROM tb_produto_salvo
+                 WHERE id_usuario = ? AND id_produto = ?";
+
+    $stmtSalvo = mysqli_prepare($con, $sqlSalvo);
+    mysqli_stmt_bind_param($stmtSalvo, "ii", $id_usuario, $id_produto);
+    mysqli_stmt_execute($stmtSalvo);
+
+    $resultadoSalvo = mysqli_stmt_get_result($stmtSalvo);
+    $estaSalvo = mysqli_num_rows($resultadoSalvo) > 0;
+
+    mysqli_stmt_close($stmtSalvo);
+}
+
+// Adicionar ou remover dos salvos
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao_salvar'])) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (empty($_SESSION['id_usuario'])) {
+        echo json_encode([
+            'sucesso' => false,
+            'login' => false
+        ]);
+        exit;
+    }
+
+    $id_usuario = (int) $_SESSION['id_usuario'];
+    $id_produto = (int) ($_POST['id_produto'] ?? 0);
+
+    if ($id_produto <= 0) {
+        echo json_encode(['sucesso' => false]);
+        exit;
+    }
+
+    $sqlVerificar = "SELECT id_produto_salvo
+                     FROM tb_produto_salvo
+                     WHERE id_usuario = ? AND id_produto = ?";
+
+    $stmtVerificar = mysqli_prepare($con, $sqlVerificar);
+    mysqli_stmt_bind_param($stmtVerificar, "ii", $id_usuario, $id_produto);
+    mysqli_stmt_execute($stmtVerificar);
+
+    $resultadoVerificar = mysqli_stmt_get_result($stmtVerificar);
+    $produtoSalvo = mysqli_fetch_assoc($resultadoVerificar);
+
+    mysqli_stmt_close($stmtVerificar);
+
+    if ($produtoSalvo) {
+        $sqlExcluir = "DELETE FROM tb_produto_salvo
+                       WHERE id_usuario = ? AND id_produto = ?";
+
+        $stmtExcluir = mysqli_prepare($con, $sqlExcluir);
+        mysqli_stmt_bind_param($stmtExcluir, "ii", $id_usuario, $id_produto);
+        $sucesso = mysqli_stmt_execute($stmtExcluir);
+        mysqli_stmt_close($stmtExcluir);
+
+        echo json_encode([
+            'sucesso' => $sucesso,
+            'salvo' => false
+        ]);
+    } else {
+        $sqlInserir = "INSERT INTO tb_produto_salvo (id_usuario, id_produto)
+                       VALUES (?, ?)";
+
+        $stmtInserir = mysqli_prepare($con, $sqlInserir);
+        mysqli_stmt_bind_param($stmtInserir, "ii", $id_usuario, $id_produto);
+        $sucesso = mysqli_stmt_execute($stmtInserir);
+        mysqli_stmt_close($stmtInserir);
+
+        echo json_encode([
+            'sucesso' => $sucesso,
+            'salvo' => true
+        ]);
+    }
+
+    exit;
+}
+// Adicionar produto ao carrinho
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['comprar'])) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (empty($_SESSION['id_usuario'])) {
+        echo json_encode([
+            'sucesso' => false,
+            'login' => false
+        ]);
+        exit;
+    }
+
+    $id_usuario = (int) $_SESSION['id_usuario'];
+    $id_variacao = (int) ($_POST['id_variacao'] ?? 0);
+    $quantidade = (int) ($_POST['quantidade'] ?? 0);
+
+    if ($id_variacao <= 0 || $quantidade <= 0) {
+        echo json_encode(['sucesso' => false]);
+        exit;
+    }
+
+    // Verificar se a variação pertence ao produto e possui estoque
+    $sqlEstoque = "SELECT estoque
+                   FROM tb_variacao_produto
+                   WHERE id_variacao = ? AND id_produto = ?";
+
+    $stmtEstoque = mysqli_prepare($con, $sqlEstoque);
+    mysqli_stmt_bind_param($stmtEstoque, "ii", $id_variacao, $id_produto);
+    mysqli_stmt_execute($stmtEstoque);
+
+    $resultadoEstoque = mysqli_stmt_get_result($stmtEstoque);
+    $variacao = mysqli_fetch_assoc($resultadoEstoque);
+
+    mysqli_stmt_close($stmtEstoque);
+
+    if (!$variacao || $quantidade > (int) $variacao['estoque']) {
+        echo json_encode([
+            'sucesso' => false,
+            'estoque' => false
+        ]);
+        exit;
+    }
+
+    $sqlCarrinho = "INSERT INTO tb_carrinho
+                    (id_variacao, id_usuario, qtd_carrinho)
+                    VALUES (?, ?, ?)";
+
+    $stmtCarrinho = mysqli_prepare($con, $sqlCarrinho);
+    mysqli_stmt_bind_param($stmtCarrinho, "iii", $id_variacao, $id_usuario, $quantidade);
+
+    $sucesso = mysqli_stmt_execute($stmtCarrinho);
+    mysqli_stmt_close($stmtCarrinho);
+
+    if (!$sucesso) {
+        echo json_encode(['sucesso' => false]);
+        exit;
+    }
+
+    // Calcular quantidade total de unidades no carrinho
+    $sqlTotal = "SELECT COALESCE(SUM(qtd_carrinho), 0) AS total
+                 FROM tb_carrinho
+                 WHERE id_usuario = ?";
+
+    $stmtTotal = mysqli_prepare($con, $sqlTotal);
+    mysqli_stmt_bind_param($stmtTotal, "i", $id_usuario);
+    mysqli_stmt_execute($stmtTotal);
+
+    $resultadoTotal = mysqli_stmt_get_result($stmtTotal);
+    $totalCarrinho = mysqli_fetch_assoc($resultadoTotal)['total'];
+
+    mysqli_stmt_close($stmtTotal);
+
+    echo json_encode([
+        'sucesso' => true,
+        'total' => (int) $totalCarrinho
+    ]);
+
+    exit;
+}
 $id_produto = isset($_GET['id_produto']) ? (int)$_GET['id_produto'] : 0;
 
 $sqlProduto = "SELECT p.*, ct.nome_categoria, gen.nome_genero
@@ -196,7 +358,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     width: 100%;
     max-width: 520px;
     margin: 0 auto;
-    transform: translate(30px, 90px);
+    transform: translate(30px, 60px);
 }
 
 @media (max-width: 768px) {
@@ -215,12 +377,229 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
         max-width: 100%;
     }
 }
+.product-title-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.product-title-area h1 {
+    margin: 0;
+}
+
+.salvar-produto {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.salvar-produto img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.notificacao-carrinho {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 350px;
+    max-width: calc(100% - 40px);
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-left: 4px solid #222;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(30px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+
+.notificacao-carrinho.ativa {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+.notificacao-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: #222;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+.notificacao-conteudo {
+    flex: 1;
+}
+
+.notificacao-conteudo strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #222;
+    font-size: 14px;
+}
+
+.notificacao-conteudo p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#fechar-notificacao {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#fechar-notificacao:hover {
+    color: #000;
+}
+
+/* Seleção de quantidade */
+.quantity-section {
+    margin: 25px 0;
+}
+
+.quantity-section .field-title {
+    display: block;
+    margin-bottom: 12px;
+    color: #222;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    width: 150px;
+    height: 46px;
+    border: 1px solid #dedede;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.quantity-control button {
+    width: 42px;
+    height: 100%;
+    border: none;
+    background: #f7f7f7;
+    color: #222;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.quantity-control button:hover:not(:disabled) {
+    background: #eaeaea;
+}
+
+.quantity-control button:disabled {
+    color: #bbb;
+    cursor: not-allowed;
+}
+
+.quantity-control input {
+    width: 64px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: #fff;
+    color: #222;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.quantity-control input::-webkit-inner-spin-button,
+.quantity-control input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.estoque-info {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 11px;
+}
+
+.estoque-indicador {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #777;
+}
+
+#estoque-disponivel {
+    color: #777;
+    font-size: 12px;
+}
+
+/* Notificações */
+.notificacao-carrinho.erro {
+    border-left-color: #a33b3b;
+}
+
+.notificacao-carrinho.erro .notificacao-icone {
+    background: #a33b3b;
+}
+
+.notificacao-carrinho.sucesso {
+    border-left-color: #222;
+}
+
+.notificacao-carrinho.sucesso .notificacao-icone {
+    background: #222;
+}
+
     </style>
     <link rel="stylesheet" href="../geral/css/footer.css">
       
 </head>
 <body>
-<?php include __DIR__ . '/../geral/head_col.php'; ?>
+    <div id="notificacao-carrinho" class="notificacao-carrinho">
+    <span class="notificacao-icone" id="notificacao-icone">✓</span>
+
+    <div class="notificacao-conteudo">
+        <strong id="notificacao-titulo"></strong>
+        <p id="notificacao-mensagem"></p>
+    </div>
+
+    <button type="button" id="fechar-notificacao" aria-label="Fechar">
+        &times;
+    </button>
+</div>
+<?php include __DIR__ . '/../geral/head.php'; ?>
 
 <main class="product-page">
     <section class="product-gallery" aria-label="Imagens do produto">
@@ -238,15 +617,33 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
         
         <span class="eyebrow"><?= htmlspecialchars($prod['nome_categoria'], ENT_QUOTES, 'UTF-8') ?></span>
 
-        <h1><?= htmlspecialchars($prod['nome_produto'], ENT_QUOTES, 'UTF-8') ?></h1>
+        <div class="product-title-area">
+    <h1><?= htmlspecialchars($prod['nome_produto'], ENT_QUOTES, 'UTF-8') ?></h1>
 
-        <p class="product-price">R$ <?= htmlspecialchars($prod['preco'], ENT_QUOTES, 'UTF-8') ?></p>
+    <button
+        type="button"
+        class="salvar-produto"
+        id="botao-salvar"
+        data-id="<?= (int) $prod['id_produto'] ?>"
+        data-salvo="<?= $estaSalvo ? '1' : '0' ?>"
+        aria-label="<?= $estaSalvo ? 'Remover dos salvos' : 'Salvar produto' ?>"
+    >
+        <img
+            src="<?= $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png' ?>"
+            alt="<?= $estaSalvo ? 'Produto salvo' : 'Salvar produto' ?>"
+        >
+    </button>
+</div>
+
+<p class="product-price">
+    R$ <?= number_format((float) $prod['preco'], 2, ',', '.') ?>
+</p>
 
         <p class="product-description">
             <?= htmlspecialchars($prod['descricao_produto'], ENT_QUOTES, 'UTF-8') ?>
         </p>
 
-        <form method="POST" action="">
+        <form method="POST" action="" id="form-carrinho">
     <div class="color-section">
         <h2 class="field-title">Selecione a cor</h2>
 
@@ -271,20 +668,34 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     </div>
 
     <div class="quantity-section" id="area-quantidade" style="display: none;">
-        <label class="field-title" for="quantidade">Quantidade</label>
+
+    <label class="field-title" for="quantidade">Quantidade</label>
+
+    <div class="quantity-control">
+        <button type="button" id="diminuir-quantidade" aria-label="Diminuir quantidade">
+            −
+        </button>
 
         <input
             id="quantidade"
             name="quantidade"
-            class="quantity-input"
             type="number"
             min="1"
             value="1"
             required
         >
 
+        <button type="button" id="aumentar-quantidade" aria-label="Aumentar quantidade">
+            +
+        </button>
+    </div>
+
+    <div class="estoque-info">
+        <span class="estoque-indicador"></span>
         <small id="estoque-disponivel"></small>
     </div>
+
+</div>
 
     <input type="hidden" name="id_variacao" id="id_variacao">
 
@@ -300,32 +711,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 </small>
     </section>
 </main>
-<?php 
-    if (isset($_POST["comprar"])) {
-    $id_variacao = $_POST['id_variacao'];
-    $quantidade = $_POST['quantidade'];
-
-    if (empty($_SESSION['id_usuario'])) {
-        echo "<a href='../auth/Cadastro_mega_store.php'>POR FAVOR, SE CADASTRE PARA ACESSAR O SITE!</a>";
-    } else {
-
-        $id_usuario = $_SESSION['id_usuario'];
-
-        $sql_carrinho = "INSERT INTO tb_carrinho
-                (id_variacao,id_usuario,qtd_carrinho)
-                VALUES
-                ('$id_variacao','$id_usuario','$quantidade')";
-                $r= mysqli_query($con,$sql_carrinho);
-        //$sql_estoque = "UPDATE tb_variacao_produto
-        //       SET estoque = estoque - $quantidade
-        //        WHERE id_variacao = $id_variacao
-        //        AND id_produto = $id_produto
-        //        AND estoque >= $quantidade";        
-        //$r= mysqli_query($con,$sql_estoque);
-            
-    }
-    }
-    ?>
+    
   <?php include __DIR__ . '/../geral/footer.php'; ?>
 
 <script>
@@ -406,10 +792,15 @@ function selecionarTamanho(el, dados) {
     campoQuantidade.min = 1;
     campoQuantidade.max = dados.estoque;
 
-    textoEstoque.textContent = dados.estoque + " unidade(s) disponível(is)";
+    textoEstoque.textContent = dados.estoque + (
+        dados.estoque === 1 ? " unidade disponível" : " unidades disponíveis"
+    );
 
     areaQuantidade.style.display = "block";
+
+    atualizarBotoesQuantidade();
 }
+
 
 document.addEventListener("DOMContentLoaded", function() {
 
@@ -426,21 +817,209 @@ document.addEventListener("DOMContentLoaded", function() {
         selecionarCor(primeiraCor);
     }
 
-    document.querySelector("form").addEventListener("submit", function(event) {
+    const formularioCarrinho = document.getElementById("form-carrinho");
+    const campoQuantidade = document.getElementById("quantidade");
+    const botaoDiminuir = document.getElementById("diminuir-quantidade");
+    const botaoAumentar = document.getElementById("aumentar-quantidade");
+
+    // Atualizar os limites dos botões de quantidade
+    function atualizarBotoesQuantidade() {
+        const quantidade = parseInt(campoQuantidade.value) || 0;
+        const estoque = parseInt(campoQuantidade.max) || 0;
+
+        botaoDiminuir.disabled = quantidade <= 1;
+        botaoAumentar.disabled = quantidade >= estoque;
+    }
+
+    // Disponibilizar a função para selecionarTamanho
+    window.atualizarBotoesQuantidade = atualizarBotoesQuantidade;
+
+    botaoDiminuir.addEventListener("click", function() {
+        const quantidade = parseInt(campoQuantidade.value) || 1;
+
+        if (quantidade > 1) {
+            campoQuantidade.value = quantidade - 1;
+            atualizarBotoesQuantidade();
+        }
+    });
+
+    botaoAumentar.addEventListener("click", function() {
+        const quantidade = parseInt(campoQuantidade.value) || 1;
+        const estoque = parseInt(campoQuantidade.max) || 0;
+
+        if (quantidade < estoque) {
+            campoQuantidade.value = quantidade + 1;
+            atualizarBotoesQuantidade();
+        }
+    });
+
+    campoQuantidade.addEventListener("input", atualizarBotoesQuantidade);
+
+    // Notificações de sucesso e erro
+    let tempoNotificacao;
+
+    function mostrarNotificacao(titulo, mensagem, tipo = "sucesso") {
+        const notificacao = document.getElementById("notificacao-carrinho");
+        const icone = document.getElementById("notificacao-icone");
+
+        document.getElementById("notificacao-titulo").textContent = titulo;
+        document.getElementById("notificacao-mensagem").textContent = mensagem;
+
+        notificacao.classList.remove("sucesso", "erro", "ativa");
+        notificacao.classList.add(tipo);
+
+        icone.textContent = tipo === "sucesso" ? "✓" : "!";
+
+        clearTimeout(tempoNotificacao);
+
+        // Reiniciar a animação
+        void notificacao.offsetWidth;
+
+        notificacao.classList.add("ativa");
+
+        tempoNotificacao = setTimeout(() => {
+            notificacao.classList.remove("ativa");
+        }, 4000);
+    }
+
+    document.getElementById("fechar-notificacao").addEventListener("click", function() {
+        document.getElementById("notificacao-carrinho").classList.remove("ativa");
+        clearTimeout(tempoNotificacao);
+    });
+
+    // Envio do formulário
+    formularioCarrinho.addEventListener("submit", function(event) {
         const idVariacao = document.getElementById("id_variacao").value;
-        const quantidade = parseInt(document.getElementById("quantidade").value);
-        const estoque = parseInt(document.getElementById("quantidade").max);
+        const quantidade = parseInt(campoQuantidade.value);
+        const estoque = parseInt(campoQuantidade.max);
 
         if (!corSelecionada || !tamanhoSelecionado || !idVariacao) {
             event.preventDefault();
-            alert("Selecione uma cor e um tamanho disponível!");
+
+            mostrarNotificacao(
+                "Seleção incompleta",
+                "Selecione uma cor e um tamanho disponível.",
+                "erro"
+            );
+
             return;
         }
 
         if (isNaN(quantidade) || quantidade < 1 || quantidade > estoque) {
             event.preventDefault();
-            alert("Selecione uma quantidade válida!");
+
+            mostrarNotificacao(
+                "Quantidade inválida",
+                "Informe uma quantidade entre 1 e " + estoque + " unidades.",
+                "erro"
+            );
+
+            return;
         }
+
+        event.preventDefault();
+
+        const dados = new FormData(formularioCarrinho);
+        dados.append("comprar", "1");
+
+        fetch(window.location.href, {
+            method: "POST",
+            body: dados
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.login === false) {
+                window.location.href = "../auth/Cadastro_mega_store.php?modo=login";
+                return;
+            }
+
+            if (data.estoque === false) {
+                mostrarNotificacao(
+                    "Estoque insuficiente",
+                    "A quantidade solicitada não está disponível.",
+                    "erro"
+                );
+                return;
+            }
+
+            if (!data.sucesso) {
+                mostrarNotificacao(
+                    "Não foi possível adicionar",
+                    "Ocorreu um problema ao adicionar o produto ao carrinho.",
+                    "erro"
+                );
+                return;
+            }
+
+            const contadorCarrinho = document.getElementById("cart-count");
+
+            if (contadorCarrinho) {
+                contadorCarrinho.textContent = data.total;
+            }
+
+            mostrarNotificacao(
+                "Produto adicionado!",
+                "Seu produto foi adicionado ao carrinho com sucesso."
+            );
+        })
+        .catch(() => {
+            mostrarNotificacao(
+                "Erro inesperado",
+                "Não foi possível concluir a operação. Tente novamente.",
+                "erro"
+            );
+        });
+    });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const botao = document.getElementById('botao-salvar');
+
+    if (!botao) return;
+
+    botao.addEventListener('click', function () {
+        const idProduto = botao.dataset.id;
+        const imagem = botao.querySelector('img');
+
+        const dados = new FormData();
+        dados.append('acao_salvar', '1');
+        dados.append('id_produto', idProduto);
+
+        fetch(window.location.href, {
+            method: 'POST',
+            body: dados
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.login === false) {
+                window.location.href = '../auth/Cadastro_mega_store.php?modo=login';
+                return;
+            }
+
+            if (!data.sucesso) {
+                alert('Não foi possível atualizar os produtos salvos.');
+                return;
+            }
+
+            botao.dataset.salvo = data.salvo ? '1' : '0';
+
+            imagem.src = data.salvo
+                ? '../imagens_design/img_salvo.png'
+                : '../imagens_design/img_nsalvo.png';
+
+            imagem.alt = data.salvo
+                ? 'Produto salvo'
+                : 'Salvar produto';
+
+            botao.setAttribute(
+                'aria-label',
+                data.salvo ? 'Remover dos salvos' : 'Salvar produto'
+            );
+        })
+        .catch(() => {
+            alert('Ocorreu um erro ao atualizar os produtos salvos.');
+        });
     });
 });
 </script>

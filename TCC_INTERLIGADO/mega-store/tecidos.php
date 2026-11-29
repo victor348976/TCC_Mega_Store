@@ -4,7 +4,92 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include("../geral/conexao.php");
+// Adicionar ou remover produto dos salvos
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao_salvar'])) {
+    header('Content-Type: application/json; charset=utf-8');
 
+    if (!isset($_SESSION['id_usuario'])) {
+        echo json_encode([
+            'sucesso' => false,
+            'login' => false
+        ]);
+        exit;
+    }
+
+    $id_usuario = (int) $_SESSION['id_usuario'];
+    $id_produto = (int) ($_POST['id_produto'] ?? 0);
+
+    if ($id_produto <= 0) {
+        echo json_encode(['sucesso' => false]);
+        exit;
+    }
+
+    $sqlVerificar = "SELECT id_produto_salvo
+                     FROM tb_produto_salvo
+                     WHERE id_usuario = ? AND id_produto = ?";
+
+    $stmtVerificar = mysqli_prepare($con, $sqlVerificar);
+    mysqli_stmt_bind_param($stmtVerificar, "ii", $id_usuario, $id_produto);
+    mysqli_stmt_execute($stmtVerificar);
+
+    $resultadoSalvo = mysqli_stmt_get_result($stmtVerificar);
+    $produtoSalvo = mysqli_fetch_assoc($resultadoSalvo);
+
+    mysqli_stmt_close($stmtVerificar);
+
+    if ($produtoSalvo) {
+        $sqlExcluir = "DELETE FROM tb_produto_salvo
+                       WHERE id_usuario = ? AND id_produto = ?";
+
+        $stmtExcluir = mysqli_prepare($con, $sqlExcluir);
+        mysqli_stmt_bind_param($stmtExcluir, "ii", $id_usuario, $id_produto);
+        $sucesso = mysqli_stmt_execute($stmtExcluir);
+        mysqli_stmt_close($stmtExcluir);
+
+        echo json_encode([
+            'sucesso' => $sucesso,
+            'salvo' => false
+        ]);
+    } else {
+        $sqlInserir = "INSERT INTO tb_produto_salvo (id_usuario, id_produto)
+                       VALUES (?, ?)";
+
+        $stmtInserir = mysqli_prepare($con, $sqlInserir);
+        mysqli_stmt_bind_param($stmtInserir, "ii", $id_usuario, $id_produto);
+        $sucesso = mysqli_stmt_execute($stmtInserir);
+        mysqli_stmt_close($stmtInserir);
+
+        echo json_encode([
+            'sucesso' => $sucesso,
+            'salvo' => true
+        ]);
+    }
+
+    exit;
+}
+
+// Produtos salvos pelo usuário
+$produtosSalvos = [];
+
+if (isset($_SESSION['id_usuario'])) {
+    $id_usuario = (int) $_SESSION['id_usuario'];
+
+    $sqlSalvos = "SELECT id_produto
+                  FROM tb_produto_salvo
+                  WHERE id_usuario = ?";
+
+    $stmtSalvos = mysqli_prepare($con, $sqlSalvos);
+    mysqli_stmt_bind_param($stmtSalvos, "i", $id_usuario);
+    mysqli_stmt_execute($stmtSalvos);
+
+    $resultadoSalvos = mysqli_stmt_get_result($stmtSalvos);
+
+    while ($salvo = mysqli_fetch_assoc($resultadoSalvos)) {
+        $produtosSalvos[] = (int) $salvo['id_produto'];
+    }
+
+    mysqli_stmt_close($stmtSalvos);
+}
 // Valores dos filtros
 $busca = trim($_GET['busca'] ?? '');
 $cor = trim($_GET['cor'] ?? '');
@@ -381,67 +466,81 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
 </form>
+<div class="products__grid">
+    <?php while ($produto = mysqli_fetch_assoc($resultado)): ?>
+        <?php
+            $idProduto = (int) $produto['id_produto'];
+            $estaSalvo = in_array($idProduto, $produtosSalvos);
 
-            <div class="products__grid">
-    <?php
-    while ($produto = mysqli_fetch_assoc($resultado)) {
-        echo "
-        <form method='GET' action='tela_produto.php'>
-            <input type='hidden' name='id_produto' value='".(int)$produto['id_produto']."'>
-            <input type='hidden' name='voltar' value='".htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8')."'>
+            $linkProduto = "tela_produto.php?id_produto=" . $idProduto .
+                           "&voltar=" . urlencode($_SERVER['REQUEST_URI']);
+        ?>
 
-            <button type='submit' class='button-produto' style='background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;'>
+        <article class="product-card-container">
+            <div class="product-card reveal">
 
-                <article class='product-card reveal'>
+                <div class="product-card__image-wrapper">
+                    <a
+                        href="<?= htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8') ?>"
+                        class="product-card-link-overlay"
+                        aria-label="Ver <?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
+                    ></a>
 
-                    <div class='product-card__image-wrapper'>";
+                    <?php if (!empty($produto['caminho_imagem'])): ?>
+                        <img
+                            src="../produtos/uploads/<?= htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
+                            class="product-card__image"
+                            loading="lazy"
+                        >
+                    <?php else: ?>
+                        <div
+                            class="product-card__image"
+                            role="img"
+                            aria-label="Imagem indisponível"
+                        ></div>
+                    <?php endif; ?>
 
-                        if (!empty($produto['caminho_imagem'])) {
-                            echo "
-                            <img
-                                src='../produtos/uploads/".htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8')."'
-                                alt='".htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8')."'
-                                class='product-card__image'
-                                loading='lazy'
-                            >";
-                        } else {
-                            echo "
-                            <div class='product-card__image' role='img' aria-label='Imagem indisponível'></div>";
-                        }
+                    <?php if (in_array(strtolower(trim($produto['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
+                        <span class="product-card__badge">
+                            <?= htmlspecialchars($produto['selo'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    <?php endif; ?>
 
-                        if (in_array(strtolower(trim($produto['selo'] ?? '')), ['novo', 'exclusivo'])) {
-                            echo "
-                            <span class='product-card__badge'>
-                                ".htmlspecialchars($produto['selo'], ENT_QUOTES, 'UTF-8')."
-                            </span>";
-                        }
+                    <button
+                        type="button"
+                        class="salvar-produto"
+                        data-id="<?= $idProduto ?>"
+                        data-salvo="<?= $estaSalvo ? '1' : '0' ?>"
+                        aria-label="<?= $estaSalvo ? 'Remover dos salvos' : 'Salvar produto' ?>"
+                    >
+                        <img
+                            src="<?= $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png' ?>"
+                            alt="<?= $estaSalvo ? 'Produto salvo' : 'Salvar produto' ?>"
+                        >
+                    </button>
+                </div>
 
-                    echo "
-                    </div>
+                <a
+                    href="<?= htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8') ?>"
+                    class="product-card__info"
+                >
+                    <h2 class="product-card__name">
+                        <?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
+                    </h2>
 
-                    <div class='product-card__info'>
+                    <p class="product-card__category">
+                        <?= number_format((float) $produto['metragem_disponivel'], 2, ',', '.') ?> metros disponíveis
+                    </p>
 
-                        <h2 class='product-card__name'>
-                            ".htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8')."
-                        </h2>
+                    <p class="product-card__price">
+                        R$ <?= number_format((float) $produto['preco'], 2, ',', '.') ?> /m
+                    </p>
+                </a>
 
-                        <p class='product-card__category'>
-                            ".number_format((float)$produto['metragem_disponivel'], 2, ',', '.')." metros disponíveis
-                        </p>
-
-                        <p class='product-card__price'>
-                            R$ ".number_format((float)$produto['preco'], 2, ',', '.')." /m
-                        </p>
-
-                    </div>
-
-                </article>
-
-            </button>
-        </form>
-        ";
-    }
-    ?>
+            </div>
+        </article>
+    <?php endwhile; ?>
 </div>
 
 <?php if (mysqli_num_rows($resultado) === 0): ?>
@@ -449,6 +548,60 @@ document.addEventListener('DOMContentLoaded', function() {
 <?php endif; ?>
         </section>
     </main>
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const botoesSalvar = document.querySelectorAll('.salvar-produto');
+
+    botoesSalvar.forEach(function (botao) {
+        botao.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const idProduto = botao.dataset.id;
+            const imagem = botao.querySelector('img');
+
+            const dados = new FormData();
+            dados.append('acao_salvar', '1');
+            dados.append('id_produto', idProduto);
+
+            fetch(window.location.href, {
+                method: 'POST',
+                body: dados
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.login === false) {
+                    window.location.href = '../auth/Cadastro_mega_store.php?modo=login';
+                    return;
+                }
+
+                if (!data.sucesso) {
+                    alert('Não foi possível atualizar os produtos salvos.');
+                    return;
+                }
+
+                botao.dataset.salvo = data.salvo ? '1' : '0';
+
+                imagem.src = data.salvo
+                    ? '../imagens_design/img_salvo.png'
+                    : '../imagens_design/img_nsalvo.png';
+
+                imagem.alt = data.salvo
+                    ? 'Produto salvo'
+                    : 'Salvar produto';
+
+                botao.setAttribute(
+                    'aria-label',
+                    data.salvo ? 'Remover dos salvos' : 'Salvar produto'
+                );
+            })
+            .catch(() => {
+                alert('Ocorreu um erro ao atualizar os produtos salvos.');
+            });
+        });
+    });
+});
+</script>
     <?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>
 </html>
