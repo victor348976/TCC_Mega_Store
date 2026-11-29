@@ -1,18 +1,24 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../geral/conexao.php';
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel='stylesheet' href='finalizar.css'>
+    <title>Finalizar compra</title>
+    <link rel="stylesheet" href="finalizar.css">
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
-<?php 
-include __DIR__ . '/../geral/head.php'; 
-include __DIR__ . '/../geral/conexao.php';
 
+<?php
+include __DIR__ . '/../geral/head.php';
 
 if (!isset($_SESSION['id_usuario'])) {
     die("Você precisa estar logado para finalizar a compra.");
@@ -81,7 +87,8 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
             LEFT JOIN tb_genero gen
                 ON gen.id_genero = p.id_genero
             WHERE c.id_usuario = ?
-            GROUP BY
+AND vp.id_variacao IN ($listaIds)
+GROUP BY
     p.id_produto,
     p.nome_produto,
     p.preco,
@@ -89,8 +96,7 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
     gen.nome_genero,
     vp.id_variacao,
     vp.cor,
-    vp.tamanho
-            AND vp.id_variacao IN ($listaIds)";
+    vp.tamanho";
 
     $stmt = mysqli_prepare($con, $sql);
     mysqli_stmt_bind_param($stmt, "i", $id_usuario);
