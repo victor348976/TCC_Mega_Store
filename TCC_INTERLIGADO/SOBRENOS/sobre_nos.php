@@ -19,9 +19,8 @@
 .hero{
     width:100%;
     height:100vh;
-    background:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600')
-    center/cover no-repeat;
     display:flex;
+    
     justify-content:center;
     align-items:center;
     text-align:center;
@@ -128,9 +127,9 @@
 <!-- HERO -->
 
 <section class="hero">
+    <img src="fbanner.jpeg">
     <div class="hero-content">
         <h1>Nossa História</h1>
-
         <p>
             "Seja o seu próprio tipo de beleza." – Willy Cartier
         </p>
@@ -142,7 +141,7 @@
 <section class="about-section">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1200">
+        <img src="f1.jpeg">
     </div>
 
     <div class="about-text">
@@ -164,7 +163,7 @@
 <section class="about-section reverse">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1400&h=900&q=80">
+        <img src="f2.jpeg">
     </div>
 
     <div class="about-text">
@@ -184,7 +183,7 @@
 <section class="about-section">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200">
+        <img src="f3.jpeg">
     </div>
 
     <div class="about-text">
@@ -203,7 +202,7 @@
 <section class="about-section reverse">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1400&h=900&q=80">
+        <img src="ms.png">
     </div>
 
     <div class="about-text">
