@@ -3,6 +3,16 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+$paginaAnterior = $_GET['voltar'] ?? 'index.php';
+
+// Evita redirecionamentos para endereços externos
+if (
+    !is_string($paginaAnterior) ||
+    !str_starts_with($paginaAnterior, '/') ||
+    str_starts_with($paginaAnterior, '//')
+) {
+    $paginaAnterior = 'index.php';
+}
 include("../geral/conexao.php");
 
 $id_produto = isset($_GET['id_produto']) ? (int)$_GET['id_produto'] : 0;
@@ -283,7 +293,11 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     </button>
 </form>
                 <?php echo"\n"?>
-                <small><a href="index.php">Continuar comprando</a></small>
+                <small>
+    <a href="<?= htmlspecialchars($paginaAnterior, ENT_QUOTES, 'UTF-8') ?>">
+        Continuar comprando
+    </a>
+</small>
     </section>
 </main>
 <?php 

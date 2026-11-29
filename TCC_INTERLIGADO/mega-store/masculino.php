@@ -414,6 +414,7 @@ document.addEventListener('DOMContentLoaded', function() {
             echo "
             <form method='get' action='../mega-store/tela_produto.php'>
                 <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
+                <input type='hidden' name='voltar' value='".htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8')."'>
 
                 <button type='submit' class='button-produto' style='background:none; border:none; padding:0; cursor:pointer;'>
 

@@ -383,45 +383,70 @@ document.addEventListener('DOMContentLoaded', function() {
 </form>
 
             <div class="products__grid">
-                <?php while ($produto = mysqli_fetch_assoc($resultado)): ?>
-                    <a class="product-card reveal" href="tela_produto.php?id_produto=<?= (int) $produto['id_produto'] ?>">
-                        <div class="product-card__image-wrapper">
-    <?php if (!empty($produto['caminho_imagem'])): ?>
-        <img
-            src="../produtos/uploads/<?= htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8') ?>"
-            alt="<?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
-            class="product-card__image"
-            loading="lazy"
-        >
-    <?php else: ?>
-        <div class="product-card__image" role="img" aria-label="Imagem indisponível"></div>
-    <?php endif; ?>
+    <?php
+    while ($produto = mysqli_fetch_assoc($resultado)) {
+        echo "
+        <form method='GET' action='tela_produto.php'>
+            <input type='hidden' name='id_produto' value='".(int)$produto['id_produto']."'>
+            <input type='hidden' name='voltar' value='".htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8')."'>
 
-    <?php if (in_array(strtolower(trim($produto['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
-        <span class="product-card__badge">
-            <?= htmlspecialchars($produto['selo'], ENT_QUOTES, 'UTF-8') ?>
-        </span>
-    <?php endif; ?>
+            <button type='submit' class='button-produto' style='background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;'>
+
+                <article class='product-card reveal'>
+
+                    <div class='product-card__image-wrapper'>";
+
+                        if (!empty($produto['caminho_imagem'])) {
+                            echo "
+                            <img
+                                src='../produtos/uploads/".htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8')."'
+                                alt='".htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8')."'
+                                class='product-card__image'
+                                loading='lazy'
+                            >";
+                        } else {
+                            echo "
+                            <div class='product-card__image' role='img' aria-label='Imagem indisponível'></div>";
+                        }
+
+                        if (in_array(strtolower(trim($produto['selo'] ?? '')), ['novo', 'exclusivo'])) {
+                            echo "
+                            <span class='product-card__badge'>
+                                ".htmlspecialchars($produto['selo'], ENT_QUOTES, 'UTF-8')."
+                            </span>";
+                        }
+
+                    echo "
+                    </div>
+
+                    <div class='product-card__info'>
+
+                        <h2 class='product-card__name'>
+                            ".htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8')."
+                        </h2>
+
+                        <p class='product-card__category'>
+                            ".number_format((float)$produto['metragem_disponivel'], 2, ',', '.')." metros disponíveis
+                        </p>
+
+                        <p class='product-card__price'>
+                            R$ ".number_format((float)$produto['preco'], 2, ',', '.')." /m
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </button>
+        </form>
+        ";
+    }
+    ?>
 </div>
-                        <div class="product-card__info">
-    <h2 class="product-card__name">
-        <?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
-    </h2>
 
-    <p class="product-card__category">
-        <?= number_format((float) $produto['metragem_disponivel'], 2, ',', '.') ?> metros disponíveis
-    </p>
-
-    <p class="product-card__price">
-        R$ <?= number_format((float) $produto['preco'], 2, ',', '.') ?> /m
-    </p>
-</div>
-                    </a>
-                <?php endwhile; ?>
-            </div>
-            <?php if (mysqli_num_rows($resultado) === 0): ?>
-                <p class="empty-state">Nenhum tecido disponível no momento.</p>
-            <?php endif; ?>
+<?php if (mysqli_num_rows($resultado) === 0): ?>
+    <p class="empty-state">Nenhum tecido disponível no momento.</p>
+<?php endif; ?>
         </section>
     </main>
     <?php include __DIR__ . '/../geral/footer.php'; ?>
