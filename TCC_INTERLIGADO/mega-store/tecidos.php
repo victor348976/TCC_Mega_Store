@@ -15,7 +15,7 @@ $selo = trim($_GET['selo'] ?? '');
 $sqlCores = "SELECT DISTINCT vp.cor
              FROM tb_variacao_produto vp
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-             WHERE p.id_categoria = 5
+             WHERE p.id_categoria = 13
                AND p.ativo = 1
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
@@ -27,7 +27,7 @@ $coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 // Consulta dos selos disponíveis
 $sqlSelos = "SELECT DISTINCT p.selo
              FROM tb_produto p
-             WHERE p.id_categoria = 5
+             WHERE p.id_categoria = 13
                AND p.ativo = 1
                AND p.selo IS NOT NULL
                AND p.selo <> ''
@@ -40,6 +40,13 @@ $selosLista = mysqli_fetch_all($selos, MYSQLI_ASSOC);
 $sql = "SELECT
             p.*,
             (
+                SELECT vp3.estoque
+                FROM tb_variacao_produto vp3
+                WHERE vp3.id_produto = p.id_produto
+                ORDER BY vp3.id_variacao
+                LIMIT 1
+            ) AS metragem_disponivel,
+            (
                 SELECT ip.caminho_imagem
                 FROM tb_variacao_produto vp2
                 LEFT JOIN tb_imagem_produto ip
@@ -49,7 +56,7 @@ $sql = "SELECT
                 LIMIT 1
             ) AS caminho_imagem
         FROM tb_produto p
-        WHERE p.id_categoria = 5
+        WHERE p.id_categoria = 13
           AND p.ativo = 1";
 
 $tipos = '';
@@ -77,12 +84,13 @@ if ($cor !== '') {
 
 // Filtro por metragem mínima
 if ($metragem_min !== '' && is_numeric($metragem_min) && $metragem_min >= 0) {
-    $sql .= " AND EXISTS (
-                SELECT 1
+    $sql .= " AND (
+                SELECT vp.estoque
                 FROM tb_variacao_produto vp
                 WHERE vp.id_produto = p.id_produto
-                  AND vp.estoque >= ?
-              )";
+                ORDER BY vp.id_variacao
+                LIMIT 1
+              ) >= ?";
     $tipos .= 'd';
     $parametros[] = (float)$metragem_min;
 }
@@ -385,10 +393,18 @@ document.addEventListener('DOMContentLoaded', function() {
                             <?php endif; ?>
                         </div>
                         <div class="product-card__info">
-                            <h2 class="product-card__name"><?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?></h2>
-                            <p class="product-card__category">Tecidos</p>
-                            <p class="product-card__price">R$ <?= number_format((float) $produto['preco'], 2, ',', '.') ?></p>
-                        </div>
+    <h2 class="product-card__name">
+        <?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
+    </h2>
+
+    <p class="product-card__category">
+        <?= number_format((float) $produto['metragem_disponivel'], 2, ',', '.') ?> metros disponíveis
+    </p>
+
+    <p class="product-card__price">
+        R$ <?= number_format((float) $produto['preco'], 2, ',', '.') ?> /m
+    </p>
+</div>
                     </a>
                 <?php endwhile; ?>
             </div>
