@@ -836,3 +836,6 @@ textarea:focus {
         padding: 14px;
     }
 }
+.variation-size-area[hidden] {
+    display: none;
+}
