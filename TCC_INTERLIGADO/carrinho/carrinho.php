@@ -1,9 +1,12 @@
 <?php
 
-include("../geral/conexao.php");
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../geral/conexao.php';
 
 $erro = '';
-
 $logado = !empty($_SESSION['id_usuario']);
 $id_usuario = $logado ? (int)$_SESSION['id_usuario'] : 0;
 
@@ -388,7 +391,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
 <body data-page="carrinho">
 
-<?php include __DIR__ . '/../geral/head_col.php'; ?>
+<?php include ('../geral/head.php'); ?>
 
 <main class="cart-container">
     <?php if (!$logado): ?>

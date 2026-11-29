@@ -1,22 +1,25 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../geral/conexao.php';
+require_once __DIR__ . '/../geral/validar_cpf.php';
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel='stylesheet' href='finalizar.css'>
+    <title>Finalizar compra</title>
+    <link rel="stylesheet" href="finalizar.css">
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
-<?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
 
 <?php
-include("../geral/conexao.php");
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+include __DIR__ . '/../geral/head.php';
 
 if (!isset($_SESSION['id_usuario'])) {
     die("Você precisa estar logado para finalizar a compra.");
@@ -85,7 +88,8 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
             LEFT JOIN tb_genero gen
                 ON gen.id_genero = p.id_genero
             WHERE c.id_usuario = ?
-            GROUP BY
+AND vp.id_variacao IN ($listaIds)
+GROUP BY
     p.id_produto,
     p.nome_produto,
     p.preco,
@@ -93,8 +97,7 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
     gen.nome_genero,
     vp.id_variacao,
     vp.cor,
-    vp.tamanho
-            AND vp.id_variacao IN ($listaIds)";
+    vp.tamanho";
 
     $stmt = mysqli_prepare($con, $sql);
     mysqli_stmt_bind_param($stmt, "i", $id_usuario);
@@ -177,27 +180,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$pagamento) {
 
     $formaPagamento = (int) ($_POST['forma_pagamento'] ?? 0);
 
-    /* Validação dos dados pessoais */
-    if (
-        $nome === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($cpf) !== 11 ||
-        !in_array(strlen($telefone), [10, 11])
-    ) {
-        $erro = "Confira os dados pessoais informados.";
+    
+/* Validação dos dados pessoais */
+$cpfAtual = preg_replace('/\D/', '', $usuario['cpf'] ?? '');
+$cpfJaCadastrado = validarCPF($cpfAtual);
+
+if (
+    $nome === '' ||
+    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+    !in_array(strlen($telefone), [10, 11])
+) {
+    $erro = "Confira os dados pessoais informados.";
+} elseif (!$cpfJaCadastrado && !validarCPF($cpf)) {
+    $erro = "Informe um CPF válido.";
+} elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
+    $erro = "O CPF já está cadastrado e não pode ser alterado.";
+} else {
+    // Verifica se o telefone pertence a outro usuário
+    $sql = "SELECT id_usuario
+            FROM tb_usuario
+            WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
+            AND id_usuario <> ?
+            LIMIT 1";
+
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "si", $telefone, $id_usuario);
+    mysqli_stmt_execute($stmt);
+
+    $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    if ($telefoneExistente) {
+        $erro = "Este telefone já está cadastrado em outra conta.";
     }
+}
+
 
     /* Validação do endereço */
-    elseif (
+    if ($erro === '' && (
         $rua === '' ||
         !ctype_digit($numero) ||
         $bairro === '' ||
         $cidade === '' ||
         strlen($estado) !== 2 ||
         strlen($cep) !== 8
-    ) {
-        $erro = "Confira os dados do endereço.";
-    }
+    )) {
+    $erro = "Confira os dados do endereço.";
+}
 
     /* Validação da forma de pagamento */
     elseif (!in_array($formaPagamento, [1, 2, 3, 4])) {
@@ -875,14 +904,21 @@ foreach ($itens as $item) {
                 <div class="form-grid">
 
                     <div class="campo completo">
-                        <label>Nome completo</label>
-                        <input
-                            type="text"
-                            name="nome"
-                            value="<?= htmlspecialchars($nome) ?>"
-                            required
-                        >
-                    </div>
+    <label>CPF</label>
+    <input
+        type="text"
+        name="cpf"
+        value="<?= htmlspecialchars($cpf) ?>"
+        maxlength="11"
+        placeholder="Somente números"
+        <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
+        required
+    >
+
+    <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
+        <small>CPF já cadastrado e validado. Não é possível alterá-lo.</small>
+    <?php endif; ?>
+</div>
 
                     <div class="campo">
                         <label>E-mail</label>
@@ -896,26 +932,14 @@ foreach ($itens as $item) {
 
                     <div class="campo">
                         <label>Telefone</label>
-                        <input
-                            type="text"
-                            name="telefone"
-                            value="<?= htmlspecialchars($telefone) ?>"
-                            maxlength="11"
-                            required
-                        >
-                    </div>
-
-                    <div class="campo completo">
-                        <label>CPF</label>
-                        <input
-                            type="text"
-                            name="cpf"
-                            value="<?= htmlspecialchars($cpf) ?>"
-                            maxlength="11"
-                            placeholder="Somente números"
-                            required
-                        >
-                    </div>
+                    <input
+                        type="text"
+                        name="telefone"
+                        value="<?= htmlspecialchars($telefone) ?>"
+                        maxlength="11"
+                        required
+                    >
+                </div>
 
                 </div>
 

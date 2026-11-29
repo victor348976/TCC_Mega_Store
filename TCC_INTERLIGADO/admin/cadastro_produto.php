@@ -75,9 +75,9 @@ $erro      = '';
 </div>
         <div class="row">
           <div class="f">
-            <label for="preco">Preço (R$)</label>
-            <input id="preco" type="number" name="preco" step="0.01" min="0" placeholder="0,00" required>
-          </div>
+            <label for="preco" id="precoLabel">Preço (R$)</label>
+<input id="preco" type="number" name="preco" step="0.01" min="0" placeholder="0,00" required>
+</div>
 
           <div class="f" id="generoField">
     <label for="buscarGenero">Gênero</label>
@@ -467,7 +467,13 @@ function validarCores() {
 
 function atualizarTamanhos() {
     const tipo = tipoTamanho();
+    const precoLabel = document.getElementById('precoLabel');
 
+    if (tipo === 'tecido') {
+        precoLabel.textContent = 'Preço por metro (R$/m)';
+    } else {
+        precoLabel.textContent = 'Preço (R$)';
+    }
     const campoGenero = document.getElementById('generoField');
     const genero = document.getElementById('genero');
     const buscarGenero = document.getElementById('buscarGenero');

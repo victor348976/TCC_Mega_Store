@@ -1,6 +1,8 @@
    <?php
         include("../geral/conexao.php");
-
+        if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
         $mail = '';
         $tel = '';
         $senha = '';
@@ -23,13 +25,10 @@
     $data = date('Y/m/d');
     //echo "$data";
      if(isset($_POST["cadastrar"])){
-       $user="Nome Generico da Silva";//$_POST["user"];
+       $user="User#";//$_POST["user"];
        $mail = isset($_POST["mail"]) ? trim($_POST["mail"]) : '';
        $tel = isset($_POST["tel"]) ? trim($_POST["tel"]) : '';
-       $telefone = str_replace(" ", "", $tel);
-       $telefone = str_replace("(", "", $telefone);
-       $telefone  = str_replace(")", "", $telefone);
-       $telefone  = str_replace("-", "", $telefone);
+       $telefone = preg_replace('/\D/', '', $tel);
        $senha = isset($_POST["senha"]) ? $_POST["senha"] : '';
        $repsenha = isset($_POST["repsenha"]) ? $_POST["repsenha"] : '';
 
@@ -47,6 +46,24 @@
        if(strlen($telefone ) != 11 && $tel != ''){
          $telErro = 'Digite um telefone válido';
        }
+      // Verifica se o telefone já está cadastrado
+if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
+    $sql = "SELECT id_usuario
+            FROM tb_usuario
+            WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
+            LIMIT 1";
+
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "s", $telefone);
+    mysqli_stmt_execute($stmt);
+
+    $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    if ($telefoneExistente) {
+        $telErro = 'Este telefone já está cadastrado.';
+    }
+}
        if($senha == ''){
          $senhaErro = 'Digite a senha';
        }
@@ -115,6 +132,7 @@
          $r= mysqli_query($con,$sql);
          $_SESSION['id_usuario'] = mysqli_insert_id($con);
          $_SESSION['usuario_logado'] = true;
+
          $alerta['tipo'] = 'sucesso';
          $alerta['texto'] = 'Usuario cadastrado com sucesso.';
          header("Location: ../home/Tl_principal.php");
@@ -183,7 +201,7 @@
     <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
     
     <link rel="stylesheet" href="../mega-store/css/style.css">
-<link rel="stylesheet" href="../geral/css/cabecalho.css">
+    <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
@@ -212,24 +230,32 @@
                     </div>
 
                     <div class="input-wrap">
-                        <div class="input-field">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" placeholder="Senha" name="senha" value="<?= htmlspecialchars($senha ?? '') ?>" />
-                        </div>
-                        <?php if (!empty($senhaErro)): ?>
-                            <div class="zara-field-error" role="alert"><?= htmlspecialchars($senhaErro) ?></div>
-                        <?php endif; ?>
-                    </div>
+    <div class="input-field">
+        <i class="fas fa-lock"></i>
+        <input type="password" placeholder="Senha" name="senha" id="senhaCadastro" value="<?= htmlspecialchars($senha ?? '') ?>" />
+
+        <button type="button" class="toggle-password" data-target="senhaCadastro" aria-label="Mostrar senha">
+            <img src="olho_fx.png" alt="Mostrar senha">
+        </button>
+    </div>
+    <?php if (!empty($senhaErro)): ?>
+        <div class="zara-field-error" role="alert"><?= htmlspecialchars($senhaErro) ?></div>
+    <?php endif; ?>
+</div>
 
                     <div class="input-wrap">
-                        <div class="input-field">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" placeholder="Confirmar Senha" name="repsenha" value="<?= htmlspecialchars($repsenha ?? '') ?>" />
-                        </div>
-                        <?php if (!empty($repsenhaErro)): ?>
-                            <div class="zara-field-error" role="alert"><?= htmlspecialchars($repsenhaErro) ?></div>
-                        <?php endif; ?>
-                    </div>
+    <div class="input-field">
+        <i class="fas fa-lock"></i>
+        <input type="password" placeholder="Confirmar Senha" name="repsenha" id="repsenhaCadastro" value="<?= htmlspecialchars($repsenha ?? '') ?>" />
+
+        <button type="button" class="toggle-password" data-target="repsenhaCadastro" aria-label="Mostrar senha">
+            <img src="olho_fx.png" alt="Mostrar senha">
+        </button>
+    </div>
+    <?php if (!empty($repsenhaErro)): ?>
+        <div class="zara-field-error" role="alert"><?= htmlspecialchars($repsenhaErro) ?></div>
+    <?php endif; ?>
+</div>
 
                     <div class="input-wrap">
                         <div class="input-field">
@@ -267,14 +293,18 @@
                     </div>
 
                     <div class="input-wrap">
-                        <div class="input-field">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" placeholder="Senha" name="loginsenha" value="<?= htmlspecialchars($senha ?? '') ?>" />
-                        </div>
-                        <?php if (!empty($loginSenhaErro)): ?>
-                            <div class="zara-field-error" role="alert"><?= htmlspecialchars($loginSenhaErro) ?></div>
-                        <?php endif; ?>
-                    </div>
+    <div class="input-field">
+        <i class="fas fa-lock"></i>
+        <input type="password" placeholder="Senha" name="loginsenha" id="senhaLogin" />
+
+        <button type="button" class="toggle-password" data-target="senhaLogin" aria-label="Mostrar senha">
+            <img src="olho_fx.png" alt="Mostrar senha">
+        </button>
+    </div>
+    <?php if (!empty($loginSenhaErro)): ?>
+        <div class="zara-field-error" role="alert"><?= htmlspecialchars($loginSenhaErro) ?></div>
+    <?php endif; ?>
+</div>
 
                     <button type="submit" class="btn solid" name="login">Fazer Login</button>
 
@@ -335,6 +365,26 @@
     valor = valor.replace(/(\d)(\d{4})$/, '$1-$2'); // Coloca o hífen antes dos últimos 4 dígitos
     e.target.value = valor;
   });
+</script>
+<script>
+    document.querySelectorAll('.toggle-password').forEach(botao => {
+        botao.addEventListener('click', () => {
+            const input = document.getElementById(botao.dataset.target);
+            const imagem = botao.querySelector('img');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                imagem.src = 'olho_ab.png';
+                imagem.alt = 'Ocultar senha';
+                botao.setAttribute('aria-label', 'Ocultar senha');
+            } else {
+                input.type = 'password';
+                imagem.src = 'olho_fx.png';
+                imagem.alt = 'Mostrar senha';
+                botao.setAttribute('aria-label', 'Mostrar senha');
+            }
+        });
+    });
 </script>
 <?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>

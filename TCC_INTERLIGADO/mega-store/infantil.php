@@ -1,5 +1,8 @@
 
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 include("../geral/conexao.php");
 
 // Valores dos filtros
@@ -406,46 +409,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </form>
 
-        
-<div class="products__grid">
-    
+  <div class="products__grid">
     <?php
     while ($x = mysqli_fetch_assoc($resultado)) {
-        echo "
-        <form method='get' action='../mega-store/tela_produto.php'>
-            <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
+        if ($x['ativo'] == 1) {
+            echo "
+            <form method='get' action='../mega-store/tela_produto.php'>
+                <input type='hidden' name='id_produto' value='".$x['id_produto']."'>
+                <input type='hidden' name='voltar' value='".htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8')."'>
 
-            <button type='submit' class='button-produto' style='background:none; border:none; padding:0; cursor:pointer;'>
+                <button type='submit' class='button-produto' style='background:none; border:none; padding:0; cursor:pointer;'>
 
-                <article class='product-card reveal'>
+                    <article class='product-card reveal'>
 
-                    <div class='product-card__image-wrapper'>
-                        <img
-                            src='../produtos/uploads/".htmlspecialchars($x['caminho_imagem'])."'
-                            alt='".htmlspecialchars($x['nome_produto'])."'
-                            class='product-card__image'
-                        >
+                        <div class='product-card__image-wrapper'>
+                            <img
+                                src='../produtos/uploads/".htmlspecialchars($x['caminho_imagem'])."'
+                                alt='".htmlspecialchars($x['nome_produto'])."'
+                                class='product-card__image'
+                            >
 
-                        ".(in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo']) ? "<span class='product-card__badge'>".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."</span>" : "")."
-                    </div>
+                            ".(in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo']) ? "<span class='product-card__badge'>".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."</span>" : "")."
+                        </div>
 
-                    <div class='product-card__info'>
-                        <h3 class='product-card__name'>".htmlspecialchars($x['nome_produto'])."</h3>
+                        <div class='product-card__info'>
+                            <h3 class='product-card__name'>".htmlspecialchars($x['nome_produto'])."</h3>
 
-                        <p class='product-card__category'>".htmlspecialchars($x['nome_categoria'])."</p>
+                            <p class='product-card__category'>".htmlspecialchars($x['nome_categoria'])."</p>
 
-                        <p class='product-card__price'>R$ ".number_format((float)$x['preco'], 2, ',', '.')."</p>
-                    </div>
+                            <p class='product-card__price'>R$ ".number_format((float)$x['preco'], 2, ',', '.')."</p>
+                        </div>
 
-                </article>
+                    </article>
 
-            </button>
-        </form>
-        ";
+                </button>
+            </form>
+            ";
+        }
     }
     ?>
 </div>
-
       </section>
       <section class="section">
         <div class="editorial">
