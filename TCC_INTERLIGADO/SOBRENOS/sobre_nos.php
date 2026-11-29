@@ -125,7 +125,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 </head>
 <body>
-<?php include __DIR__ . '/../geral/head_col.php'; ?>
+<?php include __DIR__ . '/../geral/head.php'; ?>
 
 <!-- HERO -->
 

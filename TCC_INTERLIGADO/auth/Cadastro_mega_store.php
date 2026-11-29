@@ -183,6 +183,7 @@
     <link rel="stylesheet" href="../mega-store/css/style.css">
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
 </head>
 
 <body>
