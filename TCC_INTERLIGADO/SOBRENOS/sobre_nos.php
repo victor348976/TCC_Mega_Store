@@ -1,4 +1,7 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -7,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Layout Estilo Lunya</title>
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
-<link rel='stylesheet' href='../home/Tl_princip.css'>
+<link rel='stylesheet' href='../mega-store/css/style.css'>
 <style>
 *{
     margin:0;
@@ -19,9 +22,8 @@
 .hero{
     width:100%;
     height:100vh;
-    background:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600')
-    center/cover no-repeat;
     display:flex;
+    
     justify-content:center;
     align-items:center;
     text-align:center;
@@ -123,14 +125,14 @@
 
 </head>
 <body>
-<?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 
 <!-- HERO -->
 
 <section class="hero">
+    <img src="fbanner.jpeg">
     <div class="hero-content">
         <h1>Nossa História</h1>
-
         <p>
             "Seja o seu próprio tipo de beleza." – Willy Cartier
         </p>
@@ -142,7 +144,7 @@
 <section class="about-section">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1200">
+        <img src="f1.jpeg">
     </div>
 
     <div class="about-text">
@@ -164,7 +166,7 @@
 <section class="about-section reverse">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1400&h=900&q=80">
+        <img src="f2.jpeg">
     </div>
 
     <div class="about-text">
@@ -184,15 +186,14 @@
 <section class="about-section">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200">
+        <img src="f3.jpeg">
     </div>
 
     <div class="about-text">
         <div class="about-content">
             <h2>Crescimento e a Identidade "Mega Modas"</h2>
-
             <p>
-                     Com o amadurecimento da empresa, a expansão tornou-se inevitável. A loja mudou-se para um novo endereço, onde operou por cinco anos sob a bandeira Mega Modas. Foi nesta fase que a marca consolidou sua presença no mercado e construiu uma história própria, conquistando um espaço de relevância e fidelizando um público que acompanhava de perto a evolução e a dedicação depositadas em cada detalhe do atendimento.
+                Com o amadurecimento da empresa, a expansão tornou-se inevitável. A loja mudou-se para um novo endereço, onde operou por cinco anos sob a bandeira Mega Modas. Foi nesta fase que a marca consolidou sua presença no mercado e construiu uma história própria, conquistando um espaço de relevância e fidelizando um público que acompanhava de perto a evolução e a dedicação depositadas em cada detalhe do atendimento.
             </p>
         </div>
     </div>
@@ -204,7 +205,7 @@
 <section class="about-section reverse">
 
     <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1400&h=900&q=80">
+        <img src="ms.png">
     </div>
 
     <div class="about-text">

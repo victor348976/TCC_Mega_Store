@@ -1,39 +1,51 @@
 <?php
 include("../geral/conexao.php");
 
-// Valores dos filtros
+/// Valores dos filtros
 $busca = trim($_GET['busca'] ?? '');
-$categoria = (int)($_GET['categoria'] ?? 0);
+$categoria = $_GET['categoria'] ?? '';
 $cor = trim($_GET['cor'] ?? '');
 $tamanho = trim($_GET['tamanho'] ?? '');
 $preco_min = $_GET['preco_min'] ?? '';
 $preco_max = $_GET['preco_max'] ?? '';
 $ordem = $_GET['ordem'] ?? '';
-
+$selo = $_GET['selo'] ?? '';
 // Consulta das categorias
 $sqlCategorias = "SELECT id_categoria, nome_categoria
                   FROM tb_categoria
                   ORDER BY nome_categoria";
 
 $categorias = mysqli_query($con, $sqlCategorias);
+$categoriasLista = mysqli_fetch_all($categorias, MYSQLI_ASSOC);
+
+$categoriaNome = '';
+foreach ($categoriasLista as $cat) {
+    if ((string)$cat['id_categoria'] === (string)$categoria) {
+        $categoriaNome = $cat['nome_categoria'];
+        break;
+    }
+}
 
 // Consulta das cores disponíveis
 $sqlCores = "SELECT DISTINCT vp.cor
              FROM tb_variacao_produto vp
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-             WHERE p.id_genero = 2
+             WHERE p.id_genero IN (2, 4)
+               AND p.id_categoria != 13
                AND p.ativo = 1
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
              ORDER BY vp.cor";
 
 $cores = mysqli_query($con, $sqlCores);
+$coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 
 // Consulta dos tamanhos disponíveis
 $sqlTamanhos = "SELECT DISTINCT vp.tamanho
                 FROM tb_variacao_produto vp
                 INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-                WHERE p.id_genero = 2
+                WHERE p.id_genero IN (2, 4)
+                  AND p.id_categoria != 13
                   AND p.ativo = 1
                   AND vp.tamanho IS NOT NULL
                   AND vp.tamanho <> ''
@@ -41,6 +53,18 @@ $sqlTamanhos = "SELECT DISTINCT vp.tamanho
 
 $tamanhos = mysqli_query($con, $sqlTamanhos);
 
+// Consulta dos selos disponíveis
+$sqlSelos = "SELECT DISTINCT p.selo
+              FROM tb_produto p
+              WHERE p.id_genero IN (2, 4)
+                AND p.id_categoria != 13
+                AND p.ativo = 1
+                AND p.selo IS NOT NULL
+                AND p.selo <> ''
+              ORDER BY p.selo";
+
+$selos = mysqli_query($con, $sqlSelos);
+$selosLista = mysqli_fetch_all($selos, MYSQLI_ASSOC);
 // Consulta principal
 $sql = "SELECT
             p.*,
@@ -60,7 +84,8 @@ $sql = "SELECT
         INNER JOIN tb_categoria ct
             ON ct.id_categoria = p.id_categoria
 
-        WHERE p.id_genero = 2
+        WHERE p.id_genero IN (2, 4)
+          AND p.id_categoria != 13
           AND p.ativo = 1";
 
 $tipos = '';
@@ -74,10 +99,10 @@ if ($busca !== '') {
 }
 
 // Filtro por categoria
-if ($categoria > 0) {
+if ($categoria !== '' && is_numeric($categoria) && (int)$categoria > 0) {
     $sql .= " AND p.id_categoria = ?";
     $tipos .= 'i';
-    $parametros[] = $categoria;
+    $parametros[] = (int)$categoria;
 }
 
 // Filtro por cor
@@ -104,6 +129,13 @@ if ($tamanho !== '') {
               )";
     $tipos .= 's';
     $parametros[] = $tamanho;
+}
+
+// Filtro por selo
+if ($selo !== '') {
+    $sql .= " AND p.selo = ?";
+    $tipos .= 's';
+    $parametros[] = $selo;
 }
 
 // Preço mínimo
@@ -153,13 +185,50 @@ $resultado = mysqli_stmt_get_result($stmt);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Explore a coleção feminina Mega Store." />
     <title>Feminino | Mega Store</title>
-    <link rel="stylesheet" href="../geral/css/cabecalho.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
     <link rel="stylesheet" href="css/style.css" />
-    <script defer src="js/produtos.js"></script>
-    <script defer src="js/script.js"></script>
+    <link rel="stylesheet" href="../geral/css/cabecalho.css" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const painel = document.getElementById('painelFiltros');
+    const abrir = document.getElementById('abrirFiltros');
+    const fechar = document.getElementById('fecharFiltros');
+
+    if (!painel || !abrir || !fechar) return;
+
+    abrir.addEventListener('click', function() {
+        painel.hidden = false;
+        document.body.classList.add('no-scroll');
+    });
+
+    fechar.addEventListener('click', function() {
+        painel.hidden = true;
+        document.body.classList.remove('no-scroll');
+    });
+
+    painel.addEventListener('click', function(e) {
+        if (e.target === painel) {
+            painel.hidden = true;
+            document.body.classList.remove('no-scroll');
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !painel.hidden) {
+            painel.hidden = true;
+            document.body.classList.remove('no-scroll');
+        }
+    });
+});
+    </script>
+    
   </head>
   <body data-page="feminino">
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main>
       <section class="hero">
         <img
@@ -183,6 +252,7 @@ $resultado = mysqli_stmt_get_result($stmt);
           </p>
         </div>
         
+<
 <form method="GET" action="#produtos" class="filter-row">
 
     <div class="filter-search">
@@ -194,72 +264,12 @@ $resultado = mysqli_stmt_get_result($stmt);
         >
     </div>
 
-    <select name="categoria">
-        <option value="">Todas as categorias</option>
-        <?php while ($cat = mysqli_fetch_assoc($categorias)) { ?>
-            <option
-                value="<?php echo $cat['id_categoria']; ?>"
-                <?php echo $categoria == $cat['id_categoria'] ? 'selected' : ''; ?>
-            >
-                <?php echo htmlspecialchars($cat['nome_categoria']); ?>
-            </option>
-        <?php } ?>
-    </select>
-
-    <select name="cor">
-        <option value="">Todas as cores</option>
-        <?php while ($c = mysqli_fetch_assoc($cores)) { ?>
-            <option
-                value="<?php echo htmlspecialchars($c['cor']); ?>"
-                <?php echo $cor === $c['cor'] ? 'selected' : ''; ?>
-            >
-                <?php echo htmlspecialchars($c['cor']); ?>
-            </option>
-        <?php } ?>
-    </select>
-
-    <select name="tamanho">
-        <option value="">Todos os tamanhos</option>
-        <?php while ($t = mysqli_fetch_assoc($tamanhos)) { ?>
-            <option
-                value="<?php echo htmlspecialchars($t['tamanho']); ?>"
-                <?php echo $tamanho === $t['tamanho'] ? 'selected' : ''; ?>
-            >
-                <?php echo htmlspecialchars($t['tamanho']); ?>
-            </option>
-        <?php } ?>
-    </select>
-
-    <input
-        type="number"
-        name="preco_min"
-        placeholder="Preço mínimo"
-        min="0"
-        step="0.01"
-        value="<?php echo htmlspecialchars($preco_min); ?>"
-    >
-
-    <input
-        type="number"
-        name="preco_max"
-        placeholder="Preço máximo"
-        min="0"
-        step="0.01"
-        value="<?php echo htmlspecialchars($preco_max); ?>"
-    >
-
-    <select name="ordem">
-        <option value="">Mais recentes</option>
-        <option value="menor_preco" <?php echo $ordem === 'menor_preco' ? 'selected' : ''; ?>>
-            Menor preço
-        </option>
-        <option value="maior_preco" <?php echo $ordem === 'maior_preco' ? 'selected' : ''; ?>>
-            Maior preço
-        </option>
-    </select>
-
     <button type="submit" class="filter-button">
         Pesquisar
+    </button>
+
+    <button type="button" class="filter-button filter-open" id="abrirFiltros">
+        Filtros
     </button>
 
     <a
@@ -270,6 +280,179 @@ $resultado = mysqli_stmt_get_result($stmt);
     >
         &times;
     </a>
+
+    <div class="filter-overlay" id="painelFiltros" hidden>
+
+        <div class="filter-dialog">
+
+            <div class="filter-dialog-header">
+                <div>
+                    <span class="eyebrow">Refine sua busca</span>
+                    <h2>Filtros</h2>
+                </div>
+
+                <button type="button" class="filter-close" id="fecharFiltros">
+                    &times;
+                </button>
+            </div>
+
+            <div class="filter-fields">
+
+                <div class="filter-field">
+                    <label>Categoria</label>
+
+                    <div class="filter-autocomplete">
+                        <input
+                            type="text"
+                            id="buscarCategoria"
+                            placeholder="Digite ou selecione..."
+                            autocomplete="off"
+                            value="<?php echo htmlspecialchars($categoriaNome); ?>"
+                        >
+                        <div class="autocomplete-list"></div>
+                    </div>
+
+                    <select name="categoria" id="categoria" style="display:none;">
+                        <option value="">Todas as categorias</option>
+
+                        <?php foreach ($categoriasLista as $cat) { ?>
+                            <option
+                                value="<?php echo $cat['id_categoria']; ?>"
+                                <?php echo (string)$categoria === (string)$cat['id_categoria'] ? 'selected' : ''; ?>
+                            >
+                                <?php echo htmlspecialchars($cat['nome_categoria']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label>Cor</label>
+
+                    <div class="filter-autocomplete">
+                        <input
+                            type="text"
+                            id="buscarCor"
+                            placeholder="Digite ou selecione..."
+                            autocomplete="off"
+                            value="<?php echo htmlspecialchars($cor); ?>"
+                        >
+                        <div class="autocomplete-list"></div>
+                    </div>
+
+                    <select name="cor" id="cor" style="display:none;">
+                        <option value="">Todas as cores</option>
+
+                        <?php foreach ($coresLista as $c) { ?>
+                            <option
+                                value="<?php echo htmlspecialchars($c['cor']); ?>"
+                                <?php echo $cor === $c['cor'] ? 'selected' : ''; ?>
+                            >
+                                <?php echo htmlspecialchars($c['cor']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label>Tamanho</label>
+
+                    <select name="tamanho">
+                        <option value="">Todos os tamanhos</option>
+
+                        <?php
+                        mysqli_data_seek($tamanhos, 0);
+                        while ($t = mysqli_fetch_assoc($tamanhos)) {
+                        ?>
+                            <option
+                                value="<?php echo htmlspecialchars($t['tamanho']); ?>"
+                                <?php echo $tamanho === $t['tamanho'] ? 'selected' : ''; ?>
+                            >
+                                <?php echo htmlspecialchars($t['tamanho']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label>Selo</label>
+
+                    <select name="selo">
+                        <option value="">Todos os selos</option>
+
+                        <?php foreach ($selosLista as $sl) { ?>
+                            <option
+                                value="<?php echo htmlspecialchars($sl['selo']); ?>"
+                                <?php echo $selo === $sl['selo'] ? 'selected' : ''; ?>
+                            >
+                                <?php echo htmlspecialchars($sl['selo']); ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label>Preço mínimo</label>
+
+                    <input
+                        type="number"
+                        name="preco_min"
+                        placeholder="R$ 0,00"
+                        min="0"
+                        step="0.01"
+                        value="<?php echo htmlspecialchars($preco_min); ?>"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label>Preço máximo</label>
+
+                    <input
+                        type="number"
+                        name="preco_max"
+                        placeholder="R$ 0,00"
+                        min="0"
+                        step="0.01"
+                        value="<?php echo htmlspecialchars($preco_max); ?>"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label>Ordenar por</label>
+
+                    <select name="ordem">
+                        <option value="">Mais recentes</option>
+
+                        <option value="menor_preco" <?php echo $ordem === 'menor_preco' ? 'selected' : ''; ?>>
+                            Menor preço
+                        </option>
+
+                        <option value="maior_preco" <?php echo $ordem === 'maior_preco' ? 'selected' : ''; ?>>
+                            Maior preço
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-dialog-footer">
+
+                <a
+                    href="feminino.php#produtos"
+                    class="filter-reset"
+                >
+                    Limpar filtros
+                </a>
+
+                <button type="submit" class="filter-button">
+                    Aplicar filtros
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </form>
 
@@ -292,7 +475,7 @@ while($x = mysqli_fetch_assoc($resultado)) {
                         class='product-card__image'
                     >
 
-                    <span class='product-card__badge'>Novo</span>
+                    ".(in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo']) ? "<span class='product-card__badge'>".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."</span>" : "")."
                 </div>
 
                 <div class='product-card__info'>
@@ -337,5 +520,106 @@ while($x = mysqli_fetch_assoc($resultado)) {
       </section>
     </main>
     <?php  include('../geral/footer.php'); ?>
+    <script>
+function configurarAutocomplete(input, select) {
+    const lista = input.parentElement.querySelector('.autocomplete-list');
+
+    function normalizar(texto) {
+        return texto
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function posicionarLista() {
+        if (!lista.classList.contains('visivel')) return;
+
+        const campo = input.getBoundingClientRect();
+
+        lista.style.left = campo.left + 'px';
+        lista.style.width = campo.width + 'px';
+
+        const altura = Math.min(lista.scrollHeight, 160);
+        const espacoAbaixo = window.innerHeight - campo.bottom;
+        const espacoAcima = campo.top;
+
+        if (espacoAbaixo < altura + 10 && espacoAcima > espacoAbaixo) {
+            lista.style.top = (campo.top - altura - 4) + 'px';
+        } else {
+            lista.style.top = (campo.bottom + 4) + 'px';
+        }
+    }
+
+    document.body.appendChild(lista);
+
+    function atualizarLista() {
+        const termo = normalizar(input.value.trim());
+        lista.innerHTML = '';
+
+        const opcoes = Array.from(select.options).filter(opcao => {
+            if (opcao.value === '') return false;
+            return normalizar(opcao.text).startsWith(termo);
+        });
+
+        if (opcoes.length === 0) {
+            lista.classList.remove('visivel');
+            select.value = '';
+            return;
+        }
+
+        opcoes.forEach(opcao => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.textContent = opcao.text;
+
+            item.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+
+                input.value = opcao.text;
+                select.value = opcao.value;
+
+                lista.classList.remove('visivel');
+                lista.innerHTML = '';
+                input.blur();
+            });
+
+            lista.appendChild(item);
+        });
+
+        lista.classList.add('visivel');
+        posicionarLista();
+    }
+
+    input.addEventListener('input', function() {
+        const nome = normalizar(this.value.trim());
+
+        const opcao = Array.from(select.options).find(
+            o => normalizar(o.text) === nome
+        );
+
+        select.value = opcao ? opcao.value : '';
+        atualizarLista();
+    });
+
+    input.addEventListener('focus', atualizarLista);
+
+    input.addEventListener('blur', function() {
+        setTimeout(() => lista.classList.remove('visivel'), 150);
+    });
+
+    window.addEventListener('scroll', posicionarLista, true);
+    window.addEventListener('resize', posicionarLista);
+}
+
+configurarAutocomplete(
+    document.getElementById('buscarCategoria'),
+    document.getElementById('categoria')
+);
+
+configurarAutocomplete(
+    document.getElementById('buscarCor'),
+    document.getElementById('cor')
+);
+</script>
   </body>
 </html>

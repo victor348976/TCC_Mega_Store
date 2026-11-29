@@ -1,18 +1,14 @@
-
 <?php
+
 include("../geral/conexao.php");
 
 $erro = '';
 
-if (empty($_SESSION['id_usuario'])) {
-    header("Location: ../auth/Cadastro_mega_store.php?modo=login");
-    exit;
-}
-
-$id_usuario = (int)$_SESSION['id_usuario'];
+$logado = !empty($_SESSION['id_usuario']);
+$id_usuario = $logado ? (int)$_SESSION['id_usuario'] : 0;
 
 // PROCESSAMENTO DAS QUANTIDADES E DA COMPRA
-if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
+if ($logado && (isset($_POST['atualizar']) || isset($_POST['comprar']))) {
 
     $quantidades = $_POST['quantidade'] ?? [];
     $selecionados = $_POST['selecionados'] ?? [];
@@ -34,7 +30,6 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
                     throw new Exception("Quantidade ou variação inválida.");
                 }
 
-                // Busca a quantidade atual no carrinho
                 $sqlAtual = "SELECT qtd_carrinho
                              FROM tb_carrinho
                              WHERE id_variacao = $id_variacao
@@ -52,7 +47,6 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
 
                 $diferenca = $nova_quantidade - $quantidade_atual;
 
-                // Se aumentou a quantidade, desconta o estoque adicional
                 if ($diferenca > 0) {
 
                     $sqlEstoque = "UPDATE tb_variacao_produto
@@ -65,10 +59,8 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
                     if (!$rEstoque || mysqli_affected_rows($con) == 0) {
                         throw new Exception("Estoque insuficiente para aumentar a quantidade.");
                     }
-                }
 
-                // Se diminuiu, devolve a diferença ao estoque
-                elseif ($diferenca < 0) {
+                } elseif ($diferenca < 0) {
 
                     $devolver = abs($diferenca);
 
@@ -81,7 +73,6 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
                     }
                 }
 
-                // Atualiza a quantidade no carrinho
                 $sqlUpdate = "UPDATE tb_carrinho
                               SET qtd_carrinho = $nova_quantidade
                               WHERE id_variacao = $id_variacao
@@ -94,7 +85,6 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
 
             mysqli_commit($con);
 
-            // Se clicou em comprar, encaminha os produtos selecionados
             if (isset($_POST['comprar'])) {
 
                 $selecionados = array_map('intval', $selecionados);
@@ -108,7 +98,6 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
                 exit;
             }
 
-            // Se clicou em atualizar, recarrega o carrinho
             header("Location: " . $_SERVER['PHP_SELF']);
             exit;
 
@@ -119,8 +108,11 @@ if (isset($_POST['atualizar']) || isset($_POST['comprar'])) {
         }
     }
 }
-
 // BUSCA OS PRODUTOS DO CARRINHO
+$produtos = [];
+
+if ($logado) {
+
 $sql = "SELECT
             p.id_produto,
             p.nome_produto,
@@ -159,6 +151,8 @@ $produtos = [];
 
 while ($x = mysqli_fetch_assoc($resultado)) {
     $produtos[] = $x;
+}
+
 }
 ?>
 
@@ -325,49 +319,100 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
         .cart-empty {
-            padding: 45px 20px;
-            text-align: center;
-            border: 1px solid #eee;
-        }
+    max-width: 850px;
+    margin: 55px auto;
+    padding: 75px 45px;
+    text-align: center;
+    border: 1px solid #e5e5e5;
+    background: #fff;
+}
 
-        @media (max-width: 800px) {
-            .cart-layout {
-                grid-template-columns: 1fr;
-            }
+.cart-empty .eyebrow {
+    display: block;
+    margin-bottom: 22px;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #757575;
+}
 
-            .cart-summary {
-                position: static;
-            }
-        }
+.cart-empty h2 {
+    font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: #111;
+}
 
-        @media (max-width: 500px) {
-            .cart-card {
-                gap: 12px;
-                padding: 10px;
-            }
+.cart-empty p {
+    max-width: 560px;
+    margin: 0 auto 30px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #757575;
+}
 
-            .cart-card__image {
-                width: 85px;
-                height: 115px;
-            }
+.cart-login-button {
+    display: inline-block;
+    width: auto;
+    min-width: 215px;
+    padding: 15px 28px;
+    margin: 8px 7px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
 
-            .cart-card__name {
-                font-size: 14px;
-            }
+@media (max-width: 600px) {
+    .cart-empty {
+        margin: 30px auto;
+        padding: 50px 22px;
+    }
 
-            .cart-card__details {
-                font-size: 11px;
-            }
-        }
+    .cart-empty h2 {
+        font-size: 26px;
+    }
+
+    .cart-empty p {
+        font-size: 14px;
+    }
+
+    .cart-login-button {
+        display: block;
+        width: 100%;
+        margin: 12px auto;
+    }
+}
     </style>
 </head>
 
 <body data-page="carrinho">
 
-<?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 
 <main class="cart-container">
+    <?php if (!$logado): ?>
 
+    <section class="cart-empty">
+        <span class="eyebrow">MEGA STORE</span>
+
+        <h2>Sua próxima escolha começa aqui.</h2>
+
+        <p>
+            Para acessar seu carrinho e finalizar suas compras,
+            entre em sua conta ou crie seu cadastro.
+        </p>
+
+        <a href="../auth/Cadastro_mega_store.php?modo=login"
+   class="cart-button cart-login-button">
+    Entrar na minha conta
+</a>
+
+<a href="../auth/Cadastro_mega_store.php"
+   class="cart-button cart-button--outline cart-login-button">
+    Criar minha conta
+</a>
+    </section>
+
+<?php else: ?>
     <span class="eyebrow">A coleção</span>
     <h1>Seu carrinho</h1>
     <p>Confira suas peças antes de finalizar a compra.</p>
@@ -530,7 +575,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         </div>
 
     <?php endif; ?>
-
+<?php endif; ?>
 </main>
 
 <div data-site-footer></div>

@@ -12,7 +12,7 @@ $erro      = '';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../admin/admin.css">
+  <link rel="stylesheet" href="../adimin_ANTIGO/admin.css">
   <link rel="stylesheet" href="Cad_produto3.css">
 </head>
 
@@ -25,7 +25,7 @@ $erro      = '';
         <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
         <li><a href="editar_produto.php">Editar produtos</a></li>
         <li><a href="../admin/usuarios.php">Visualizar usuários</a></li>
-        <li><a href="../admin/gerenciar_pedidos.php">Visualizar pedidos</a></li>
+        <li><a href="../admin/gerenciar_pedidos.php">Visualizar pedidos</a></l
       </ul>
       <span class="user">MEGA STORE</span>
     </div>
