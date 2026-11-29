@@ -195,20 +195,38 @@ if (
     $erro = "Informe um CPF válido.";
 } elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
     $erro = "O CPF já está cadastrado e não pode ser alterado.";
+} else {
+    // Verifica se o telefone pertence a outro usuário
+    $sql = "SELECT id_usuario
+            FROM tb_usuario
+            WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
+            AND id_usuario <> ?
+            LIMIT 1";
+
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "si", $telefone, $id_usuario);
+    mysqli_stmt_execute($stmt);
+
+    $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    if ($telefoneExistente) {
+        $erro = "Este telefone já está cadastrado em outra conta.";
+    }
 }
 
 
     /* Validação do endereço */
-    elseif (
+    if ($erro === '' && (
         $rua === '' ||
         !ctype_digit($numero) ||
         $bairro === '' ||
         $cidade === '' ||
         strlen($estado) !== 2 ||
         strlen($cep) !== 8
-    ) {
-        $erro = "Confira os dados do endereço.";
-    }
+    )) {
+    $erro = "Confira os dados do endereço.";
+}
 
     /* Validação da forma de pagamento */
     elseif (!in_array($formaPagamento, [1, 2, 3, 4])) {
@@ -914,26 +932,14 @@ foreach ($itens as $item) {
 
                     <div class="campo">
                         <label>Telefone</label>
-                        <input
-                            type="text"
-                            name="telefone"
-                            value="<?= htmlspecialchars($telefone) ?>"
-                            maxlength="11"
-                            required
-                        >
-                    </div>
-
-                    <div class="campo completo">
-                        <label>CPF</label>
-                        <input
-                            type="text"
-                            name="cpf"
-                            value="<?= htmlspecialchars($cpf) ?>"
-                            maxlength="11"
-                            placeholder="Somente números"
-                            required
-                        >
-                    </div>
+                    <input
+                        type="text"
+                        name="telefone"
+                        value="<?= htmlspecialchars($telefone) ?>"
+                        maxlength="11"
+                        required
+                    >
+                </div>
 
                 </div>
 

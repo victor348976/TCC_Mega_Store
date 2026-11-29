@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['id_usuario'])) {
-    header("Location: ../login/login.php");
+    header("Location: ../auth/Cadastro_mega_store.php");
     exit;
 }
 
@@ -41,26 +41,42 @@ if ($acao === 'atualizar_usuario') {
     if ($nome === '' || !validarCPF($cpf)) {
         $erro = "Informe um nome e um CPF válido.";
     } elseif (!in_array(strlen($telefone), [10, 11])) {
-        $erro = "Confira o telefone informado.";
-    } elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
-        $erro = "O CPF já está cadastrado e não pode ser alterado.";
+    $erro = "Confira o telefone informado.";
+} elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
+    $erro = "O CPF já está cadastrado e não pode ser alterado.";
+} else {
+    // Verifica se o CPF pertence a outro usuário
+    $sql = "SELECT id_usuario
+            FROM tb_usuario
+            WHERE REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', ''), '/', '') = ?
+            AND id_usuario <> ?
+            LIMIT 1";
+
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "si", $cpf, $id_usuario);
+    mysqli_stmt_execute($stmt);
+
+    $cpfExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt); }
+    if ($cpfExistente) {
+        $erro = "Este CPF já está cadastrado em outra conta.";
     } else {
-        // Verifica se o CPF pertence a outro usuário
+        // Verifica se o telefone pertence a outro usuário
         $sql = "SELECT id_usuario
                 FROM tb_usuario
-                WHERE REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', '') = ?
+                WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
                 AND id_usuario <> ?
                 LIMIT 1";
 
         $stmt = mysqli_prepare($con, $sql);
-        mysqli_stmt_bind_param($stmt, "si", $cpf, $id_usuario);
+        mysqli_stmt_bind_param($stmt, "si", $telefone, $id_usuario);
         mysqli_stmt_execute($stmt);
 
-        $cpfExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         mysqli_stmt_close($stmt);
 
-        if ($cpfExistente) {
-            $erro = "Este CPF já está cadastrado em outra conta.";
+        if ($telefoneExistente) {
+            $erro = "Este telefone já está cadastrado em outra conta.";
         } else {
             $sql = "UPDATE tb_usuario
                     SET nome_usuario = ?, cpf = ?, numero = ?
