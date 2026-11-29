@@ -30,7 +30,7 @@ foreach ($categoriasLista as $cat) {
 $sqlCores = "SELECT DISTINCT vp.cor
              FROM tb_variacao_produto vp
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-             WHERE AND p.id_genero IN (2, 4)
+             WHERE p.id_genero IN (2, 4)
                AND p.ativo = 1
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
@@ -43,7 +43,7 @@ $coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 $sqlTamanhos = "SELECT DISTINCT vp.tamanho
                 FROM tb_variacao_produto vp
                 INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-                WHERE AND p.id_genero IN (2, 4)
+                WHERE p.id_genero IN (2, 4)
                   AND p.ativo = 1
                   AND vp.tamanho IS NOT NULL
                   AND vp.tamanho <> ''
@@ -70,7 +70,7 @@ $sql = "SELECT
         INNER JOIN tb_categoria ct
             ON ct.id_categoria = p.id_categoria
 
-        WHERE AND p.id_genero IN (2, 4)
+        WHERE p.id_genero IN (2, 4)
           AND p.ativo = 1";
 
 $tipos = '';
