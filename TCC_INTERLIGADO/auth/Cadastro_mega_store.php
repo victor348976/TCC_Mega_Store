@@ -185,10 +185,12 @@
     <link rel="stylesheet" href="../mega-store/css/style.css">
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 
 <body>
-    <?php include __DIR__ . '/../geral/head.php'; ?>
+    <?php include ('../geral/head.php'); ?>
     <div class="container<?= (($_GET['modo'] ?? '') === 'login') ? ' sign-in-mode' : '' ?>" id="container">
         <!-- lado esquerdo: area de cadastro -->
         <div class="form-container">
@@ -312,8 +314,6 @@
     </div>
 
 
-</body>
-   
 <script>
     const signInBtn = document.querySelector("#sign-in-btn");
     const signUpBtn = document.querySelector("#sign-up-btn");
@@ -337,4 +337,6 @@
     e.target.value = valor;
   });
 </script>
+<?php include __DIR__ . '/../geral/footer.php'; ?>
+</body>
 </html>

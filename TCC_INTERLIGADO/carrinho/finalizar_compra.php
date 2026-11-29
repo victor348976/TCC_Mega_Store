@@ -6,6 +6,7 @@
     <title>Document</title>
     <link rel='stylesheet' href='finalizar.css'>
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
 <?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
@@ -1269,5 +1270,6 @@ if (campoCvv) {
     });
 }
 </script>
+<?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>
 </html>

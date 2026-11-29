@@ -32,10 +32,12 @@ a {
 .header {
   position: sticky;
   top: 0;
-  z-index: 10;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, .96);
-  backdrop-filter: blur(14px);
+  z-index: 1000;
+  border-bottom: 1px solid rgba(0, 0, 0, .06);
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background .3s ease;
 }
 
 .header__inner {
@@ -54,47 +56,72 @@ a {
   flex: 0 0 auto;
   flex-direction: column;
   line-height: 1;
+  gap: 1px;
 }
 
 .logo b {
-  font: 700 22px 'Playfair Display', serif;
+  color: #000;
+  font: 700 22px 'Playfair Display', Georgia, serif;
   letter-spacing: 6px;
 }
 
 .logo span {
-  margin-top: 3px;
-  color: var(--mut);
+  color: #757575;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
   font-size: 9px;
+  font-weight: 300;
   letter-spacing: 8px;
+  text-transform: uppercase;
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px clamp(12px, 2vw, 28px);
+  gap: 12px clamp(12px, 1.8vw, 32px);
   list-style: none;
 }
 
 .nav a {
-  padding-bottom: 4px;
-  border-bottom: 1px solid transparent;
-  font-size: 10px;
+  position: relative;
+  padding: 4px 0;
+  color: #424242;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: .12em;
+  letter-spacing: 2px;
   text-transform: uppercase;
+  transition: color .3s ease;
+}
+
+.nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: #000;
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s ease;
 }
 
 .nav a:hover,
 .nav a.on {
-  border-color: var(--ink);
+  color: #000;
+}
+
+.nav a:hover::after,
+.nav a.on::after {
+  transform: scaleX(1);
 }
 
 .user {
   flex: 0 0 auto;
-  color: var(--mut);
-  font-size: 11px;
-  letter-spacing: .12em;
+  color: #424242;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 2px;
   text-transform: uppercase;
 }
 
@@ -341,6 +368,405 @@ textarea:focus {
   text-transform: uppercase;
 }
 
+.product-page {
+    max-width: 1200px;
+}
+
+.product-page .divider {
+    margin-bottom: 32px;
+}
+
+.product-page #productForm {
+    display: grid;
+    gap: 24px;
+}
+
+.product-page .product-card {
+    padding: clamp(20px, 3vw, 32px);
+    margin-top:  15px;
+}
+
+.product-page #productForm > .product-card + .product-card {
+    margin-top: 0;
+}
+
+.product-page .product-card h2 {
+    margin-bottom: 20px;
+}
+
+.product-page .f {
+    min-width: 0;
+}
+
+.product-page .f input,
+.product-page .f select,
+.product-page .f textarea,
+.variation-fields input,
+.variation-fields select,
+.variation-count input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 14px 'Inter', sans-serif;
+}
+
+.product-page .f textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.product-page .f input::placeholder,
+.product-page .f textarea::placeholder,
+.variation-fields input::placeholder,
+.variation-count input::placeholder {
+    color: var(--mut);
+    opacity: .8;
+}
+
+.product-page .f input:focus,
+.product-page .f select:focus,
+.product-page .f textarea:focus,
+.variation-fields input:focus,
+.variation-fields select:focus,
+.variation-count input:focus {
+    outline: 1px solid var(--ink);
+    outline-offset: 0;
+}
+
+.product-page .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.product-page .variation-help {
+    margin: -12px 0 24px;
+    line-height: 1.7;
+}
+
+.product-page .variation-list {
+    gap: 14px;
+}
+
+.var-block {
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.variation-fields {
+    display: grid;
+    grid-template-columns: minmax(130px, .7fr) minmax(110px, .45fr) minmax(200px, 1.5fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.variation-fields input[type="file"] {
+    padding: 9px;
+    font-size: 12px;
+}
+
+.variation-size-area > .removeBtn {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--bad);
+    background: transparent;
+    color: var(--bad);
+    cursor: pointer;
+    font: 500 12px 'Inter', sans-serif;
+    transition: color .2s ease, background .2s ease;
+}
+
+.variation-size-area > .removeBtn:hover {
+    background: var(--bad);
+    color: #fff;
+}
+
+.variation-size-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    align-items: end;
+    column-gap: 12px;
+    margin-top: 20px;
+}
+
+.variation-size-area > strong {
+    grid-column: 1 / -1;
+    display: block;
+    margin-bottom: 9px;
+    color: var(--mut);
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.variation-size-area > .size-options,
+.variation-size-area > .size-numeric {
+    grid-column: 1;
+}
+
+.size-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.size-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.size-options label:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--hover);
+}
+
+.size-options input {
+    accent-color: var(--ink);
+}
+
+.variation-toolbar {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.variation-count {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.variation-count input {
+    width: 100px;
+}
+
+.product-page .actions {
+    margin-top: 0;
+}
+
+.product-actions {
+    padding-bottom: 8px;
+}
+
+.product-result,
+.product-error {
+    max-width: 100%;
+    margin: 0 0 22px;
+}
+
+.product-error {
+    padding: 14px 18px;
+    border: 1px solid var(--bad);
+    color: var(--bad);
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.product-edit-list {
+    display: grid;
+    gap: 8px;
+}
+
+.product-edit-item {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+}
+
+.product-edit-item.is-active {
+    border-color: var(--ink);
+    background: var(--hover);
+}
+
+.product-edit-more {
+    margin-top: 12px;
+}
+
+.product-edit-more > summary {
+    padding: 10px 0;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+.product-edit-more .product-edit-list {
+    margin-top: 8px;
+}
+
+.product-filter {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.product-filter .f {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.edit-variation {
+    margin-top: 14px;
+    margin-bottom: 15px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.edit-variation-more {
+    margin-top: 12px;
+}
+
+.edit-variation-more > summary {
+    padding: 10px 0;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+.edit-variation-more .edit-variation-list {
+    margin-top: 8px;
+}
+
+.edit-variation h3 {
+    margin-bottom: 16px;
+    font: 500 16px 'Playfair Display', serif;
+}
+
+.edit-variation-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.edit-variation-retire-status {
+    margin-right: auto;
+    color: var(--bad);
+    font-size: 12px;
+}
+
+.edit-variation.is-retired {
+    border-color: var(--bad);
+}
+
+.product-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mut);
+    font-size: 12px;
+}
+
+.product-active input {
+    min-height: 0;
+}
+
+.edit-image-preview {
+    display: block;
+    max-width: 180px;
+    max-height: 180px;
+    margin-top: 10px;
+    object-fit: contain;
+}
+
+.autocomplete {
+    position: relative;
+}
+
+.autocomplete-list {
+    position: fixed;
+    z-index: 20;
+    display: none;
+    max-height: 160px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.autocomplete-list.visivel {
+    display: block;
+}
+
+.autocomplete-item {
+    padding: 9px 12px;
+    cursor: pointer;
+}
+
+.autocomplete-item:hover {
+    background: var(--hover);
+}
+
+.buscarCor,
+#buscarCategoria {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.color-field {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.size-numeric {
+    margin-top: 10px;
+}
+
+.size-numeric input {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.size-limit {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    opacity: .7;
+}
+
+.preview-imagens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    gap: 10px 12px;
+  }
+
+  .nav a,
+  .user {
+    font-size: 9px;
+    letter-spacing: .8px;
+  }
+}
+
 @media (max-width: 800px) {
   .header__inner {
     justify-content: center;
@@ -353,6 +779,26 @@ textarea:focus {
   .grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 700px) {
+    .product-page .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .variation-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .variation-fields input[type="file"] {
+        grid-column: 1 / -1;
+    }
+
+    .variation-toolbar > .btn {
+        flex: 1 1 100%;
+        text-align: center;
+    }
 }
 
 @media (max-width: 600px) {
@@ -368,4 +814,25 @@ textarea:focus {
   .actions .btn {
     flex: 1 1 100%;
   }
+}
+
+@media (max-width: 560px) {
+    .product-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .product-page .product-card {
+        padding: 20px 16px;
+    }
+
+    .product-page .actions .btn {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    .var-block,
+    .edit-variation {
+        padding: 14px;
+    }
 }

@@ -2,9 +2,17 @@
 mysqli_report(MYSQLI_REPORT_OFF);
 include __DIR__ . '/../geral/conexao.php';
 
-$paginaEdicao = '../produtos/editar_produto.php';
-$redirecionar = static function ($id, $resultado) use ($paginaEdicao) {
+$paginaEdicao = 'editar_produto.php';
+$tiposFiltro = ['masculino', 'feminino', 'acessorio', 'calcados', 'infantil'];
+$tipoRecebido = $_POST['tipo'] ?? '';
+$tipoFiltro = is_string($tipoRecebido) && in_array($tipoRecebido, $tiposFiltro, true)
+    ? $tipoRecebido
+    : '';
+$redirecionar = static function ($id, $resultado) use ($paginaEdicao, $tipoFiltro) {
     $query = $id > 0 ? '?id=' . (int) $id . '&' . $resultado . '=1' : '?' . $resultado . '=1';
+    if ($tipoFiltro !== '') {
+        $query .= '&tipo=' . rawurlencode($tipoFiltro);
+    }
     header('Location: ' . $paginaEdicao . $query);
     exit;
 };

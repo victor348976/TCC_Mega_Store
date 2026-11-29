@@ -211,6 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
+<link rel="stylesheet" href="../geral/css/footer.css">
 
   </head>
   <body data-page="infantil">

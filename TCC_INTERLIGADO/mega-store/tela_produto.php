@@ -214,6 +214,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     }
 }
     </style>
+    <link rel="stylesheet" href="../geral/css/footer.css">
       
 </head>
 <body>

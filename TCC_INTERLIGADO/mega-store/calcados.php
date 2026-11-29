@@ -232,6 +232,7 @@ $resultado = mysqli_stmt_get_result($stmt);
 
     });
     </script>
+    <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 
 <body data-page="calcados">
@@ -504,7 +505,7 @@ $resultado = mysqli_stmt_get_result($stmt);
 
     </main>
 
-    <?php include('../geral/footer.php'); ?>
+   <?php  include('../geral/footer.php'); ?>
 
 </body>
 </html>
