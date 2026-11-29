@@ -15,8 +15,8 @@
                     <h4 class='footer__col-title'>Navegação</h4>
                     <ul>
                         <li><a href='../mega-store'>Coleções</a></li>
-                        <li><a href='#tecidos'>Tecidos</a></li>
-                        <li><a href='#destaques'>Política de Privacidade</a></li>
+                        <li><a href='../mega-store/tecidos.php'>Tecidos</a></li>
+                        <li><a href='../SOBRENOS/politica_privacidade.php'>Política de Privacidade</a></li>
                         <li><a href='#sobre'>Sobre nós</a></li>
                     </ul>
                 </div>
