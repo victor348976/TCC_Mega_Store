@@ -14,10 +14,10 @@
                 <div class='footer__col'>
                     <h4 class='footer__col-title'>Navegação</h4>
                     <ul>
-                        <li><a href='../mega-store/index.php'>Coleções</a></li>
-                        <li><a href='../mega-store/tecidos.php'>Tecidos</a></li>
+                        <li><a href='../mega-store'>Coleções</a></li>
+                        <li><a href='#tecidos'>Tecidos</a></li>
                         <li><a href='#destaques'>Política de Privacidade</a></li>
-                        <li><a href='../SOBRENOS/sobre_nos.php'>Sobre nós</a></li>
+                        <li><a href='#sobre'>Sobre nós</a></li>
                     </ul>
                 </div>
                 <div class='footer__col'>
@@ -26,7 +26,7 @@
                         <li><a href='#'>FAQ</a></li>
                         <li><a href='#'>Entregas</a></li>
                         <li><a href='#'>Trocas & Devoluções</a></li>
-                        <li><a href='../mega-store/contato.php'>Contato</a></li>
+                        <li><a href='#'>Contato</a></li>
                     </ul>
                 </div>
                 <div class='footer__col'>

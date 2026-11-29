@@ -169,7 +169,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     <script defer src="js/script.js"></script>
   </head>
   <body data-page="feminino">
-    <?php include __DIR__ . '/../geral/head_col.php'; ?>
+    <?php include __DIR__ . '/includes/header.php'; ?>
     <main>
       <section class="hero">
         <img
