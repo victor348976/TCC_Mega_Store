@@ -130,7 +130,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 <!-- HERO -->
 
 <section class="hero">
-    <img src="fbanner.jpeg">
+    <img src="m1.jpeg">
     <div class="hero-content">
         <h1>Nossa História</h1>
         <p>
