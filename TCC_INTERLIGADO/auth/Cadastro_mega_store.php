@@ -179,24 +179,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Importing FontAwesome -->
     <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
+    
+    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/mega-store/css/style.css">
+    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
-    <link rel="stylesheet" href="../geral/css/cabecalho.css">
 </head>
 
 <body>
-    <?php include __DIR__ . '/../geral/head_col.php'; ?>
+    <?php include __DIR__ . '/../geral/head.php'; ?>
     <div class="container<?= (($_GET['modo'] ?? '') === 'login') ? ' sign-in-mode' : '' ?>" id="container">
-
         <!-- lado esquerdo: area de cadastro -->
         <div class="form-container">
             <div class="forms-wrapper">
 
                 <!-- Cadastro Form -->
                 <form method="POST" action="" class="account-form sign-up-form" id="formcad">
-                    <div class="logo-container">
-                        <img src="../imagens_design/auth/logo_MS.png" alt="Mega Store Logo" class="brand-logo"
-                            onerror="this.src='https:/'+'/via.placeholder.com/150x50?text=MEGA+STORE';this.style.width='150px';">
-                    </div>
+                    
                     <h2 class="title">Criar nova conta</h2>
                     <p class="subtitle">Junte-se à Mega Store e aproveite ofertas exclusivas.</p>
 
@@ -251,10 +249,7 @@
 
                 <!-- Login Form -->
                 <form method="POST" action="" class="account-form sign-in-form" id="formlogin">
-                    <div class="logo-container">
-                        <img src="../imagens_design/auth/logo_MS.png" alt="Mega Store Logo" class="brand-logo"
-                            onerror="this.src='https://via.placeholder.com/150x50?text=MEGA+STORE';this.style.width='150px';">
-                    </div>
+                    
                     <h2 class="title">Bem-vindo de volta!</h2>
                     <p class="subtitle">Acesse sua conta e continue comprando com a gente.</p>
 

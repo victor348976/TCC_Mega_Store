@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   </head>
   <body data-page="infantil">
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main>
       <section class="hero">
         <img
@@ -233,12 +233,6 @@ document.addEventListener('DOMContentLoaded', function() {
             Peças macias e práticas para brincar, crescer e guardar boas
             lembranças.
           </p>
-          <div class="category-chips">
-            <a href="#category-products">Meninos</a
-            ><a href="#category-products">Meninas</a
-            ><a href="#category-products">Bebês</a>
-          </div>
-        </div>
         
 <form method="GET" action="#produtos" class="filter-row">
 

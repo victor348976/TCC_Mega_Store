@@ -209,10 +209,13 @@ foreach ($resultadoPedidos as $pedido) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minha conta | Mega Store</title>
+    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/mega-store/css/style.css">
+    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/geral/css/cabecalho.css">
     <link rel="stylesheet" href="perfil.css">
+
 </head>
 <body>
-
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 <div class="perfil-container">
 
     <aside class="sidebar">
@@ -485,6 +488,6 @@ function mostrarSecao(id, botao) {
     botao.classList.add('ativo');
 }
 </script>
-
+<?php include('../geral/footer.php'); ?>
 </body>
 </html>

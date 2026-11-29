@@ -1,3 +1,35 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/conexao.php';
+
+$totalCarrinho = 0;
+
+if (!empty($_SESSION['id_usuario'])) {
+    $id_usuario = (int) $_SESSION['id_usuario'];
+
+    $sqlCarrinho = "SELECT COALESCE(SUM(qtd_carrinho), 0) AS total
+                    FROM tb_carrinho
+                    WHERE id_usuario = ?";
+
+    $stmtCarrinho = mysqli_prepare($con, $sqlCarrinho);
+
+    if ($stmtCarrinho) {
+        mysqli_stmt_bind_param($stmtCarrinho, "i", $id_usuario);
+        mysqli_stmt_execute($stmtCarrinho);
+
+        $resultadoCarrinho = mysqli_stmt_get_result($stmtCarrinho);
+        $dadosCarrinho = mysqli_fetch_assoc($resultadoCarrinho);
+
+        $totalCarrinho = (int) $dadosCarrinho['total'];
+
+        mysqli_stmt_close($stmtCarrinho);
+    }
+}
+?>
+ 
  <header id='main-header' class='header'>
         <div class='header__inner'>
             <!-- Logo -->
@@ -16,25 +48,31 @@
                 </ul>
             </nav>
 
-            <!-- Icons -->
-            <div class='header__icons'>
-                <button class='header__icon-btn' id='perfil-btn' aria-label='Perfil'>
-                    <!-- Cart SVG -->
-                    <a href='../mega-store/carrinho.html'><svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>
-                        <path d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'></path>
-                        <line x1='3' y1='6' x2='21' y2='6'></line>
-                        <path d='M16 10a4 4 0 0 1-8 0'></path>
-                    </svg></a>
-                    <span class='header__cart-count' id='cart-count'>0</span>
-                </button>
-                    <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
-                    <a href='> @PERFIL </a>
-                    </button>
-                     <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
-                    <a href='../auth/Cadastro_mega_store.php'> CADASTRAR-SE </a>
-                    </button>
-            </div>
-        </div>
+            
+<!-- Icons -->
+<div class="header__icons">
+    <a href="../carrinho/carrinho.php" class="header__icon-btn" aria-label="Carrinho">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span class="header__cart-count" id="cart-count">
+            <?= $totalCarrinho ?>
+        </span>
+    </a>
+
+    <?php if (!empty($_SESSION['id_usuario'])) { ?>
+        <a href="../mega-store/perfil.php" class="header__icon-btn header__account-link">
+            @PERFIL
+        </a>
+    <?php } else { ?>
+        <a href="../auth/Cadastro_mega_store.php" class="header__icon-btn header__account-link">
+            CADASTRE-SE
+        </a>
+    <?php } ?>
+</div>
+
         <!-- Mobile Nav Overlay -->
         <div class='mobile-nav' id='mobile-nav'>
             <ul class='mobile-nav__list'>
