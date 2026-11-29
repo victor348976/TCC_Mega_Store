@@ -1697,3 +1697,60 @@ body:not(.header-over-hero) #app-main {
         flex: 1;
     }
 }
+
+#produtos .filter-autocomplete {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+}
+
+#produtos .filter-autocomplete input {
+    width: 100%;
+}
+
+#produtos .autocomplete-list {
+    display: none;
+    position: fixed;
+    max-height: 160px;
+    overflow-y: auto;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .25);
+    z-index: 999999;
+}
+
+#produtos .autocomplete-list.visivel {
+    display: block;
+}
+
+#produtos .autocomplete-item {
+    display: block;
+    padding: 10px 12px;
+    color: #f1f5f9;
+    font-size: 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    transition: background .15s;
+}
+
+#produtos .autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+#produtos .autocomplete-item:hover {
+    background: #475569;
+}
+
+#produtos .autocomplete-list::-webkit-scrollbar {
+    width: 7px;
+}
+
+#produtos .autocomplete-list::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+#produtos .autocomplete-list::-webkit-scrollbar-thumb {
+    background: #64748b;
+    border-radius: 10px;
+}
