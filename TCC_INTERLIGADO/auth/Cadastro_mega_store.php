@@ -186,7 +186,7 @@
 </head>
 
 <body>
-    <?php include __DIR__ . '/../geral/head.php'; ?>
+    <?php include ('../geral/head.php'); ?>
     <div class="container<?= (($_GET['modo'] ?? '') === 'login') ? ' sign-in-mode' : '' ?>" id="container">
         <!-- lado esquerdo: area de cadastro -->
         <div class="form-container">

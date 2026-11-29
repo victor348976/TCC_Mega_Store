@@ -36,7 +36,7 @@ if (isset($_GET['erro'])) {
         <div class="header__inner">
             <a href="../home/Tl_principal.html" class="logo"><b>MEGA</b><span>STORE</span></a>
             <ul class="nav">
-                <li><a href="../produtos/cadastro_produto.php" class="on">Cadastrar Produto</a></li>
+                <li><a href="../admin/cadastro_produto.php" class="on">Cadastrar Produto</a></li>
                 <li><a href="editar_produto.php">Editar Produto</a></li>
                 <li><a href="gerenciar_pedidos.php">Pedidos</a></li>
                 <li><a href="usuarios.php">Usuários</a></li>

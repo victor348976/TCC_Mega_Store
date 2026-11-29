@@ -1,5 +1,5 @@
 <?php
-include("../geral/conexao.php");
+include __DIR__ . '/../geral/conexao.php';
 $erro      = '';
 ?>
 
@@ -12,8 +12,7 @@ $erro      = '';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../adimin_ANTIGO/admin.css">
-  <link rel="stylesheet" href="Cad_produto3.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 
 <body>
@@ -24,8 +23,8 @@ $erro      = '';
         <li><a href="../mega-store/index.php">Coleções</a></li>
         <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
         <li><a href="editar_produto.php">Editar produtos</a></li>
-        <li><a href="../admin/usuarios.php">Visualizar usuários</a></li>
-        <li><a href="../admin/gerenciar_pedidos.php">Visualizar pedidos</a></l
+        <li><a href="usuarios.php">Visualizar usuários</a></li>
+        <li><a href="gerenciar_pedidos.php">Visualizar pedidos</a></li>
       </ul>
       <span class="user">MEGA STORE</span>
     </div>
@@ -233,13 +232,6 @@ $erro      = '';
         accept="image/*"
         required>
         <div class="preview-imagens"></div>
-      <!-- Remove a variação -->
-      <button
-        type="button"
-        class="removeBtn"
-        aria-label="Remover variação">
-        X
-      </button>
 
     </div>
 
@@ -279,6 +271,13 @@ $erro      = '';
         <input type="text" name="var_tamanho_num[__IDX__]" placeholder="Ex.: 2, 4, 6, 8">
         <small class="size-limit"></small>
     </div>
+
+    <button
+        type="button"
+        class="removeBtn"
+        aria-label="Remover variação">
+        X
+    </button>
 </div>
 
   </div>
@@ -831,7 +830,7 @@ mysqli_query($con, $sql);
 $id_produto = mysqli_insert_id($con);
 
 // Pasta de imagens
-$pasta = "../produtos/uploads/";
+$pasta = __DIR__ . '/../produtos/uploads/';
 
 if (!is_dir($pasta)) {
     mkdir($pasta, 0777, true);

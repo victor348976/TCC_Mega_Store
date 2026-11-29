@@ -39,8 +39,8 @@ if ($pedidosSql) {
       <a href="../home/Tl_principal.php" class="logo"><b>MEGA</b><span>STORE</span></a>
       <ul class="nav">
         <li><a href="../mega-store/index.php">Coleções</a></li>
-        <li><a href="../produtos/cadastro_produto.php">Cadastrar produto</a></li>
-        <li><a href="../produtos/editar_produto.php">Editar produtos</a></li>
+        <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
+        <li><a href="editar_produto.php">Editar produtos</a></li>
         <li><a href="usuarios.php">Visualizar usuários</a></li>
         <li><a href="gerenciar_pedidos.php" class="on">Visualizar pedidos</a></li>
       </ul>
