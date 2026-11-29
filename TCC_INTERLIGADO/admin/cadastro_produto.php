@@ -78,7 +78,7 @@ $erro      = '';
             <input id="preco" type="number" name="preco" step="0.01" min="0" placeholder="0,00" required>
           </div>
 
-          <div class="f">
+          <div class="f" id="generoField">
     <label for="buscarGenero">Gênero</label>
 
     <div class="autocomplete">
@@ -216,13 +216,15 @@ $erro      = '';
         <option value="Amarelo">Amarelo</option>
     </select>
 </div>
-      <!-- Campo estoque -->
-      <input
-        name="var_estoque[]"
-        type="number"
-        placeholder="Estoque"
-        min="0"
-        required>
+      <!-- Estoque ou metragem -->
+<input
+    class="campoEstoque"
+    name="var_estoque[]"
+    type="number"
+    placeholder="Estoque"
+    min="1"
+    step="1"
+    required>
 
       <!-- Upload de imagens -->
       <input
@@ -443,6 +445,10 @@ function validarCores() {
     const nomeGenero = genero.options[genero.selectedIndex]?.text.toLowerCase() || '';
     const nomeCategoria = categoria.options[categoria.selectedIndex]?.text.toLowerCase() || '';
 
+    if (nomeCategoria.includes('tecido')) {
+        return 'tecido';
+    }
+
     if (nomeGenero.includes('infantil')) {
         return 'infantil';
     }
@@ -458,14 +464,51 @@ function validarCores() {
     return 'normal';
 }
 
-  function atualizarTamanhos() {
+function atualizarTamanhos() {
     const tipo = tipoTamanho();
 
+    const campoGenero = document.getElementById('generoField');
+    const genero = document.getElementById('genero');
+    const buscarGenero = document.getElementById('buscarGenero');
+
+    // Configura o campo de gênero
+    if (tipo === 'tecido') {
+        campoGenero.style.display = 'none';
+        genero.value = '4';
+        buscarGenero.value = 'Unissex';
+        buscarGenero.required = false;
+    } else {
+        campoGenero.style.display = '';
+
+        if (genero.value === '4' && buscarGenero.value === 'Unissex') {
+            genero.value = '';
+            buscarGenero.value = '';
+        }
+
+        buscarGenero.required = true;
+    }
+
     document.querySelectorAll('.var-block').forEach(block => {
+        const areaTamanho = block.querySelector('.variation-size-area');
         const normal = block.querySelector('.size-options');
         const numerico = block.querySelector('.size-numeric');
         const campo = numerico.querySelector('input');
         const limite = numerico.querySelector('.size-limit');
+        const estoque = block.querySelector('.campoEstoque');
+
+        if (tipo === 'tecido') {
+            areaTamanho.hidden = true;
+            normal.style.display = 'none';
+            numerico.style.display = 'none';
+            campo.required = false;
+
+            estoque.placeholder = 'Metragem (m)';
+            estoque.step = '1';
+            return;
+        }
+
+        areaTamanho.hidden = false;
+        estoque.placeholder = 'Estoque';
 
         if (tipo === 'normal') {
             normal.style.display = '';
@@ -608,17 +651,28 @@ document.getElementById('genero').addEventListener('change', atualizarTamanhos);
           'input[type="file"]'
         ).files.length;
 
-      let tamanhosValidos = false;
+      let tamanhosValidos = true;
 
-      if (tipoTamanho() === 'normal') {
-          tamanhosValidos = b.querySelectorAll('input[type="checkbox"]:checked').length > 0;
-      } else {
-      const campo = b.querySelector('.size-numeric input');
-      const numeros = campo.value.split(',').map(n => n.trim()).filter(n => n !== '');
-      const limite = tipoTamanho() === 'infantil' ? 20 : 50;
+if (tipoTamanho() === 'normal') {
+    tamanhosValidos =
+        b.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+
+} else if (tipoTamanho() === 'infantil' || tipoTamanho() === 'calcado') {
+
+    const campo = b.querySelector('.size-numeric input');
+
+    const numeros = campo.value.split(',')
+        .map(n => n.trim())
+        .filter(n => n !== '');
+
+    const limite = tipoTamanho() === 'infantil' ? 20 : 50;
 
     tamanhosValidos = numeros.length > 0 &&
-        numeros.every(n => /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= limite);
+        numeros.every(n =>
+            /^\d+$/.test(n) &&
+            Number(n) >= 1 &&
+            Number(n) <= limite
+        );
 }
 
       // Verifica se os campos foram preenchidos
@@ -732,50 +786,92 @@ $images        = $_FILES['variation_images'] ?? [];
 
 $erro = '';
 
-// Busca o nome do gênero
-$sqlGenero = "SELECT nome_genero FROM tb_genero WHERE id_genero = '$genero'";
-$resultGenero = mysqli_query($con, $sqlGenero);
-$nomeGenero = strtolower(mysqli_fetch_assoc($resultGenero)['nome_genero'] ?? '');
-
 // Busca o nome da categoria
-$sqlCategoria = "SELECT nome_categoria FROM tb_categoria WHERE id_categoria = '$categoria'";
+$sqlCategoria = "SELECT nome_categoria
+                 FROM tb_categoria
+                 WHERE id_categoria = '$categoria'";
+
 $resultCategoria = mysqli_query($con, $sqlCategoria);
-$nomeCategoria = strtolower(mysqli_fetch_assoc($resultCategoria)['nome_categoria'] ?? '');
 
-if (strpos($nomeGenero, 'infantil') !== false) {
-    $tipoTamanhoPHP = 'infantil';
-} elseif (
-    strpos($nomeCategoria, 'calçado') !== false ||
-    strpos($nomeCategoria, 'calcado') !== false ||
-    strpos($nomeCategoria, 'sapato') !== false
-) {
-    $tipoTamanhoPHP = 'calcado';
+$nomeCategoria = strtolower(
+    mysqli_fetch_assoc($resultCategoria)['nome_categoria'] ?? ''
+);
+
+// Identifica o tipo de produto
+if (strpos($nomeCategoria, 'tecido') !== false) {
+
+    $tipoProduto = 'tecido';
+    $genero = 4;
+
 } else {
-    $tipoTamanhoPHP = 'normal';
-}
 
+    // Busca o nome do gênero
+    $sqlGenero = "SELECT nome_genero
+                  FROM tb_genero
+                  WHERE id_genero = '$genero'";
+
+    $resultGenero = mysqli_query($con, $sqlGenero);
+
+    $nomeGenero = strtolower(
+        mysqli_fetch_assoc($resultGenero)['nome_genero'] ?? ''
+    );
+
+    if (strpos($nomeGenero, 'infantil') !== false) {
+        $tipoProduto = 'infantil';
+
+    } elseif (
+        strpos($nomeCategoria, 'calçado') !== false ||
+        strpos($nomeCategoria, 'calcado') !== false ||
+        strpos($nomeCategoria, 'sapato') !== false
+    ) {
+        $tipoProduto = 'calcado';
+
+    } else {
+        $tipoProduto = 'normal';
+    }
+}
 // Verifica cores repetidas
 if (count($cores) != count(array_unique($cores))) {
     $erro .= "Não é permitido utilizar a mesma cor em duas variações.<br>";
 }
 
-  // Validação das variações
+// Validação das variações
 for ($i = 0; $i < count($cores); $i++) {
 
     $cor = trim($cores[$i]);
     $stock = (int)($stocks[$i] ?? 0);
 
-    if ($tipoTamanhoPHP === 'normal') {
-        $tamanhosSelecionados = $tamanhos[$i] ?? [];
-    } else {
-        $textoTamanhos = $tamanhosNum[$i] ?? '';
-        $tamanhosSelecionados = array_map('trim', explode(',', $textoTamanhos));
-        $tamanhosSelecionados = array_filter($tamanhosSelecionados, fn($t) => $t !== '');
+    if ($tipoProduto === 'normal') {
 
-        $limite = $tipoTamanhoPHP === 'infantil' ? 20 : 50;
+        $tamanhosSelecionados = $tamanhos[$i] ?? [];
+
+    } elseif ($tipoProduto === 'tecido') {
+
+        $tamanhosSelecionados = ['N/A'];
+
+    } else {
+
+        $textoTamanhos = $tamanhosNum[$i] ?? '';
+
+        $tamanhosSelecionados = array_map(
+            'trim',
+            explode(',', $textoTamanhos)
+        );
+
+        $tamanhosSelecionados = array_filter(
+            $tamanhosSelecionados,
+            fn($t) => $t !== ''
+        );
+
+        $limite = $tipoProduto === 'infantil' ? 20 : 50;
 
         foreach ($tamanhosSelecionados as $tamanhoNum) {
-            if (!ctype_digit($tamanhoNum) || (int)$tamanhoNum < 1 || (int)$tamanhoNum > $limite) {
+
+            if (
+                !ctype_digit($tamanhoNum) ||
+                (int)$tamanhoNum < 1 ||
+                (int)$tamanhoNum > $limite
+            ) {
                 $erro .= "Tamanho inválido na variação [$i].<br>";
                 break;
             }
@@ -784,7 +880,7 @@ for ($i = 0; $i < count($cores); $i++) {
         $tamanhosSelecionados = array_unique($tamanhosSelecionados);
     }
 
-    if (count($tamanhosSelecionados) === 0) {
+    if ($tipoProduto !== 'tecido' && count($tamanhosSelecionados) === 0) {
         $erro .= "Selecione ou digite ao menos um tamanho na variação [$i].<br>";
     }
 
@@ -793,7 +889,11 @@ for ($i = 0; $i < count($cores); $i++) {
     }
 
     if ($stock <= 0) {
-        $erro .= "Digite um estoque válido na variação [$i].<br>";
+        $mensagemEstoque = $tipoProduto === 'tecido'
+            ? 'Digite uma metragem válida'
+            : 'Digite um estoque válido';
+
+        $erro .= $mensagemEstoque . " na variação [$i].<br>";
     }
 }
   if ($produto == '') {
@@ -808,9 +908,9 @@ for ($i = 0; $i < count($cores); $i++) {
     $erro .= "Digite um preço<br>";
   }
 
-  if ($genero == '') {
+  if ($tipoProduto !== 'tecido' && $genero == '') {
     $erro .= "Selecione o gênero<br>";
-  }
+}
 
   if ($categoria == '') {
     $erro .= "Selecione a categoria<br>";
@@ -841,11 +941,26 @@ for ($i = 0; $i < count($cores); $i++) {
 
     $cor = trim($cores[$i]);
     $stock = (int)$stocks[$i];
-    if ($tipoTamanhoPHP === 'normal') {
+    if ($tipoProduto === 'tecido') {
+
+    $tamanhosSelecionados = ['N/A'];
+
+} elseif ($tipoProduto === 'normal') {
+
     $tamanhosSelecionados = $tamanhos[$i] ?? [];
+
 } else {
-    $tamanhosSelecionados = array_map('trim', explode(',', $tamanhosNum[$i] ?? ''));
-    $tamanhosSelecionados = array_filter($tamanhosSelecionados, fn($t) => $t !== '');
+
+    $tamanhosSelecionados = array_map(
+        'trim',
+        explode(',', $tamanhosNum[$i] ?? '')
+    );
+
+    $tamanhosSelecionados = array_filter(
+        $tamanhosSelecionados,
+        fn($t) => $t !== ''
+    );
+
     $tamanhosSelecionados = array_unique($tamanhosSelecionados);
 }
 
