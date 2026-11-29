@@ -24,6 +24,7 @@ $sqlCores = "SELECT DISTINCT vp.cor
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
              WHERE p.id_genero IN (1, 4)
                AND p.ativo = 1
+               AND p.id_categoria != 13
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
              ORDER BY vp.cor";
@@ -36,6 +37,7 @@ $sqlTamanhos = "SELECT DISTINCT vp.tamanho
                 INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
                 WHERE p.id_genero IN (1, 4)
                   AND p.ativo = 1
+                  AND p.id_categoria != 13
                   AND vp.tamanho IS NOT NULL
                   AND vp.tamanho <> ''
                 ORDER BY vp.tamanho";
@@ -66,7 +68,8 @@ $sql = "SELECT
             ON ct.id_categoria = p.id_categoria
 
         WHERE p.id_genero IN (1, 4)
-          AND p.ativo = 1";
+          AND p.ativo = 1
+          AND p.id_categoria != 13";
 
 $tipos = '';
 $parametros = [];

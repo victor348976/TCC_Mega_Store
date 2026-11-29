@@ -24,6 +24,7 @@ $sqlCores = "SELECT DISTINCT vp.cor
              FROM tb_variacao_produto vp
              INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
              WHERE p.id_genero = 3
+               AND p.id_categoria != 13
                AND p.ativo = 1
                AND vp.cor IS NOT NULL
                AND vp.cor <> ''
@@ -36,6 +37,7 @@ $sqlTamanhos = "SELECT DISTINCT vp.tamanho
                 FROM tb_variacao_produto vp
                 INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
                 WHERE p.id_genero = 3
+                  AND p.id_categoria != 13
                   AND p.ativo = 1
                   AND vp.tamanho IS NOT NULL
                   AND vp.tamanho <> ''
@@ -67,6 +69,7 @@ $sql = "SELECT
             ON ct.id_categoria = p.id_categoria
 
         WHERE p.id_genero = 3
+          AND p.id_categoria != 13
           AND p.ativo = 1";
 
 $tipos = '';
