@@ -170,6 +170,7 @@ $resultado = mysqli_stmt_get_result($stmt);
       name="description"
       content="Moda infantil confortável e atemporal Mega Store."
     />
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Infantil | Mega Store</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />

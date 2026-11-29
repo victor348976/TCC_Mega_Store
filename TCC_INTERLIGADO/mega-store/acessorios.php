@@ -185,6 +185,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Acessórios contemporâneos Mega Store: bolsas, relógios, óculos e detalhes escolhidos.">
+    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
     <title>Acessórios | Mega Store</title>
    <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />

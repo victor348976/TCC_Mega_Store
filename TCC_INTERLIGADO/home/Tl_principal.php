@@ -13,6 +13,7 @@
 
     <link rel='stylesheet' href='Tl_princip.css'>
     <link rel='stylesheet' href='../geral/css/cabecalho.css'>
+    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
     <link rel='stylesheet' href='../geral/css/footer.css'>
     
 </head>

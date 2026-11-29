@@ -184,6 +184,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Explore a coleção feminina Mega Store." />
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Feminino | Mega Store</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

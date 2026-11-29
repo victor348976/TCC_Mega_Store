@@ -185,6 +185,7 @@ $resultado = mysqli_stmt_get_result($stmt);
         name="description"
         content="Calçados contemporâneos para acompanhar todos os caminhos."
     />
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Calçados | Mega Store</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

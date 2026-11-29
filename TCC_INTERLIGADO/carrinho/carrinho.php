@@ -161,6 +161,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Seu carrinho | Mega Store</title>
     <link rel="stylesheet" href="carrinho.css">
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
