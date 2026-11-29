@@ -285,35 +285,28 @@
             </div>
         </div>
 
-        <!-- Right Side: Carousel Area -->
-        <div class="carousel-container">
-            <div class="carousel-content">
-                <div class="carousel-overlay"></div>
-                <div class="carousel-text">
-                    <h2>Descubra as<br>Melhores Ofertas</h2>
-                    <p>Qualidade, segurança e tudo que você precisa em um só lugar.</p>
-                </div>
-                <!-- div-carrossel -->
-                <div class="vertical-carousel">
-                    <!-- imagens do carrossel -->
-                    <div class="img-wrapper"><img src="img/img_carrossel_qualidade_1.jpeg   "
-                            onerror="this.src='https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&q=80&w=800&h=600'"
-                            alt="Promo 1"></div>
-                    <div class="img-wrapper"><img src="img/img_carrossel_qualidade_2.jpeg"
-                            onerror="this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800&h=600'"
-                            alt="Promo 2"></div>
-                    <div class="img-wrapper"><img src="img/img_carrossel_qualidade_3.jpeg"
-                            onerror="this.src='https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800&h=600'"
-                            alt="Promo 3"></div>
-                    <div class="img-wrapper"><img src="img/carrossel_img4.png"
-                            onerror="this.src='https://images.unsplash.com/photo-1555529771-835f59bfc50c?auto=format&fit=crop&q=80&w=800&h=600'"
-                            alt="Promo 4"></div>
-                    <div class="img-wrapper"><img src="img/carrossel_img5.png"
-                            onerror="this.src='https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&q=80&w=800&h=600'"
-                            alt="Promo 5"></div>
-                </div>
+        <!-- Lado das imagens -->
+<div class="carousel-container">
+    <div class="carousel-content">
+        <div class="carousel-overlay"></div>
+
+        <!-- Imagem do cadastro -->
+        <div class="auth-image auth-image-cadastro">
+            <div class="carousel-text">
+                <h2>Descubra as<br>Melhores Ofertas</h2>
+                <p>Qualidade, segurança e tudo que você precisa em um só lugar.</p>
             </div>
         </div>
+
+        <!-- Imagem do login -->
+        <div class="auth-image auth-image-login">
+            <div class="carousel-text">
+                <h2>Bem-vindo<br>de volta</h2>
+                <p>Seu estilo, suas escolhas, sua Mega Store.</p>
+            </div>
+        </div>
+    </div>
+</div>
     </div>
 
 

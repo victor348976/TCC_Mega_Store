@@ -23,9 +23,9 @@ $erro      = '';
       <ul class="nav">
         <li><a href="../mega-store/index.php">Coleções</a></li>
         <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
-        <li><a href="../adimin_ANTIGO/editar_produto.php">Editar produtos</a></li>
-        <li><a href="../adimin_ANTIGO/gerenciar_pedidos.php">Visualizar pedidos</a></li>
-        <li><a href="../adimin_ANTIGO/usuarios.php">Visualizar usuários</a></li>
+        <li><a href="editar_produto.php">Editar produtos</a></li>
+        <li><a href="../admin/usuarios.php">Visualizar usuários</a></li>
+        <li><a href="../admin/gerenciar_pedidos.php">Visualizar pedidos</a></l
       </ul>
       <span class="user">MEGA STORE</span>
     </div>
