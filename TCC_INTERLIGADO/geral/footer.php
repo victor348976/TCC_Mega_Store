@@ -17,7 +17,7 @@
                         <li><a href='../mega-store'>Coleções</a></li>
                         <li><a href='../mega-store/tecidos.php'>Tecidos</a></li>
                         <li><a href='../SOBRENOS/politica_privacidade.php'>Política de Privacidade</a></li>
-                        <li><a href='#sobre'>Sobre nós</a></li>
+                        <li><a href='../SOBRENOS/sobre_nos.php'>Sobre nós</a></li>
                     </ul>
                 </div>
                 <div class='footer__col'>
