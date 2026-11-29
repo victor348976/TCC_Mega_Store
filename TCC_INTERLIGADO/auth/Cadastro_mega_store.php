@@ -180,9 +180,10 @@
     <!-- Importing FontAwesome -->
     <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
     
-    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/mega-store/css/style.css">
-    <link rel="stylesheet" href="/Programacao/GitHub/TCC_Mega_Store/TCC_INTERLIGADO/geral/css/cabecalho.css">
+    <link rel="stylesheet" href="../mega-store/css/style.css">
+<link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="Cadastro_mega_store.css">
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
 </head>
 
 <body>

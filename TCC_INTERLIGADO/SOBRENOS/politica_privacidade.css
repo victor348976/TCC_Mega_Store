@@ -1,0 +1,286 @@
+.politica-container {
+    width: 100%;
+    background: var(--paper, #fafafa);
+    color: var(--ink, #1a1a1a);
+    font-family: var(--sans, Arial, sans-serif);
+    padding-bottom: 80px;
+}
+
+/* Banner */
+
+.politica-banner {
+    background: var(--black, #000);
+    color: var(--white, #fff);
+    text-align: center;
+    padding: 75px 20px 70px;
+}
+
+.politica-subtitulo {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+    color: #aaa;
+}
+
+.politica-banner h1 {
+    font-family: var(--serif, Georgia, serif);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    margin-bottom: 18px;
+}
+
+.politica-banner p {
+    max-width: 620px;
+    margin: 0 auto;
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.politica-atualizacao {
+    display: inline-block;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid #444;
+    color: #aaa;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+/* Conteúdo */
+
+.politica-conteudo {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 780px);
+    justify-content: center;
+    align-items: start;
+    gap: 55px;
+    max-width: 1200px;
+    margin: 65px auto 0;
+    padding: 0 30px;
+}
+
+/* Menu lateral */
+
+.politica-menu {
+    position: sticky;
+    top: 110px;
+    padding: 25px 20px;
+    background: var(--white, #fff);
+    border: 1px solid var(--line, #e0e0e0);
+}
+
+.politica-menu h3 {
+    font-family: var(--serif, Georgia, serif);
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.politica-menu a {
+    display: block;
+    color: var(--gray, #757575);
+    text-decoration: none;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line, #e0e0e0);
+    transition: color 0.2s ease;
+}
+
+.politica-menu a:last-child {
+    border-bottom: none;
+}
+
+.politica-menu a:hover {
+    color: var(--black, #000);
+}
+
+/* Texto */
+
+.politica-texto {
+    background: var(--white, #fff);
+    border: 1px solid var(--line, #e0e0e0);
+    padding: 50px 55px;
+}
+
+.politica-secao {
+    position: relative;
+    padding-bottom: 42px;
+    margin-bottom: 42px;
+    border-bottom: 1px solid var(--line, #e0e0e0);
+    scroll-margin-top: 110px;
+}
+
+.politica-secao:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.politica-numero {
+    display: block;
+    color: #999;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.politica-secao h2 {
+    font-family: var(--serif, Georgia, serif);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 22px;
+    color: var(--black, #000);
+}
+
+.politica-secao h3 {
+    font-family: var(--serif, Georgia, serif);
+    font-size: 19px;
+    font-weight: 500;
+    margin: 30px 0 14px;
+    color: var(--ink, #1a1a1a);
+}
+
+.politica-secao p {
+    color: var(--gray, #757575);
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 16px;
+    text-align: justify;
+}
+
+.politica-secao ul {
+    padding-left: 22px;
+    margin: 15px 0 22px;
+}
+
+.politica-secao li {
+    color: var(--gray, #757575);
+    font-size: 13px;
+    line-height: 1.8;
+    padding-left: 5px;
+    margin-bottom: 8px;
+}
+
+.politica-secao li::marker {
+    color: var(--black, #000);
+}
+
+.politica-secao strong {
+    color: var(--ink, #1a1a1a);
+    font-weight: 600;
+}
+
+/* Contato */
+
+.politica-email {
+    background: var(--paper, #fafafa);
+    border: 1px solid var(--line, #e0e0e0);
+    padding: 20px 22px;
+    margin: 25px 0;
+}
+
+.politica-email span {
+    display: block;
+    color: var(--gray, #757575);
+    font-size: 11px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.politica-email a {
+    color: var(--black, #000);
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.politica-email a:hover {
+    text-decoration: underline;
+}
+
+/* Encerramento */
+
+.politica-final {
+    text-align: center;
+    padding-top: 35px;
+    border-top: 1px solid var(--line, #e0e0e0);
+}
+
+.politica-final span {
+    font-family: var(--serif, Georgia, serif);
+    font-size: 19px;
+    letter-spacing: 3px;
+}
+
+.politica-final p {
+    color: var(--gray, #757575);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    .politica-conteudo {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        margin-top: 35px;
+        padding: 0 20px;
+    }
+
+    .politica-menu {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 20px;
+    }
+
+    .politica-menu h3 {
+        grid-column: 1 / -1;
+    }
+
+    .politica-texto {
+        padding: 40px 35px;
+    }
+}
+
+@media (max-width: 550px) {
+    .politica-banner {
+        padding: 55px 20px;
+    }
+
+    .politica-banner h1 {
+        font-size: 34px;
+    }
+
+    .politica-conteudo {
+        padding: 0 12px;
+    }
+
+    .politica-menu {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .politica-menu h3 {
+        grid-column: auto;
+    }
+
+    .politica-texto {
+        padding: 30px 22px;
+    }
+
+    .politica-secao h2 {
+        font-size: 23px;
+    }
+
+    .politica-secao p {
+        text-align: left;
+    }
+}
