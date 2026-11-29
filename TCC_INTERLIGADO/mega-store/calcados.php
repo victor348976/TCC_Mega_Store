@@ -372,33 +372,16 @@ $resultado = mysqli_stmt_get_result($stmt);
 
                             <div class="filter-field">
                                 <label for="selo">Selo</label>
-
-                                <select name="selo" id="selo">
+                                    <select name="selo" id="selo">
                                     <option value="">Todos os selos</option>
-
-                                    <?php foreach ($selosLista as $sl) { ?>
-                                        <option
-                                            value="<?php echo htmlspecialchars($sl['selo']); ?>"
-                                            <?php echo $selo === $sl['selo'] ? 'selected' : ''; ?>
-                                        >
-                                            <?php echo htmlspecialchars($sl['selo']); ?>
-                                        </option>
-                                    <?php } ?>
+                                    <?php foreach ($selosLista as $s): ?>
+                                        <?php if (in_array(strtolower(trim($s['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
+                                            <option value="<?= htmlspecialchars($s['selo']) ?>" <?= $selo === $s['selo'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($s['selo']) ?>
+                                            </option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
                                 </select>
-                            </div>
-
-                            <div class="filter-field">
-                                <label for="preco_min">Preço mínimo</label>
-
-                                <input
-                                    type="number"
-                                    name="preco_min"
-                                    id="preco_min"
-                                    placeholder="R$ 0,00"
-                                    min="0"
-                                    step="0.01"
-                                    value="<?php echo htmlspecialchars($preco_min); ?>"
-                                >
                             </div>
 
                             <div class="filter-field">
@@ -473,7 +456,7 @@ $resultado = mysqli_stmt_get_result($stmt);
                                             class='product-card__image'
                                         >
 
-                                        <span class='product-card__badge'>Novo</span>
+                                        ".(in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo']) ? "<span class='product-card__badge'>".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."</span>" : "")."
                                     </div>
 
                                     <div class='product-card__info'>
