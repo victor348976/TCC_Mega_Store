@@ -76,7 +76,7 @@ $r = mysqli_query($con, $sql);
             </a>
 
             <!-- Card 2: Ready-to-Wear -->
-            <a href='../mega-store/masculino.php' class='category-card reveal' id='card-rtw'>
+            <a href='../mega-store/' class='category-card reveal' id='card-rtw'>
                 <div class='category-card__image-wrapper'>
                     <img src='img/colecoes.jpeg' alt='Coleções Ready-to-Wear' class='category-card__image'>
                 </div>
