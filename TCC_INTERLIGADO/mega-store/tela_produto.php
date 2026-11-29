@@ -1,17 +1,8 @@
-<?php
-$pageTitle = 'Vestido Noir Éternel';
-$product = [
-    'category' => 'Feminino',
-    'name' => 'Vestido Noir Éternel',
-    'price' => 'R$ 12.890,00',
-    'description' => 'Vestido de linhas elegantes, pensado para ocasiões especiais e feito para atravessar estações.',
-    'image' => 'assets/img/vestido-noir.svg',
-    'sizes' => ['PP', 'P', 'M', 'G','GG'],
-];
-
-?>
 
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 include("../geral/conexao.php");
 
 $id_produto = isset($_GET['id_produto']) ? (int)$_GET['id_produto'] : 0;

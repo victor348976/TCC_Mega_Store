@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../geral/conexao.php';
+require_once __DIR__ . '/../geral/validar_cpf.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -179,15 +180,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$pagamento) {
 
     $formaPagamento = (int) ($_POST['forma_pagamento'] ?? 0);
 
-    /* Validação dos dados pessoais */
-    if (
-        $nome === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        strlen($cpf) !== 11 ||
-        !in_array(strlen($telefone), [10, 11])
-    ) {
-        $erro = "Confira os dados pessoais informados.";
-    }
+    
+/* Validação dos dados pessoais */
+$cpfAtual = preg_replace('/\D/', '', $usuario['cpf'] ?? '');
+$cpfJaCadastrado = validarCPF($cpfAtual);
+
+if (
+    $nome === '' ||
+    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+    !in_array(strlen($telefone), [10, 11])
+) {
+    $erro = "Confira os dados pessoais informados.";
+} elseif (!$cpfJaCadastrado && !validarCPF($cpf)) {
+    $erro = "Informe um CPF válido.";
+} elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
+    $erro = "O CPF já está cadastrado e não pode ser alterado.";
+}
+
 
     /* Validação do endereço */
     elseif (
@@ -877,14 +886,21 @@ foreach ($itens as $item) {
                 <div class="form-grid">
 
                     <div class="campo completo">
-                        <label>Nome completo</label>
-                        <input
-                            type="text"
-                            name="nome"
-                            value="<?= htmlspecialchars($nome) ?>"
-                            required
-                        >
-                    </div>
+    <label>CPF</label>
+    <input
+        type="text"
+        name="cpf"
+        value="<?= htmlspecialchars($cpf) ?>"
+        maxlength="11"
+        placeholder="Somente números"
+        <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
+        required
+    >
+
+    <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
+        <small>CPF já cadastrado e validado. Não é possível alterá-lo.</small>
+    <?php endif; ?>
+</div>
 
                     <div class="campo">
                         <label>E-mail</label>

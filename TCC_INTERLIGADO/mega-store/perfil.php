@@ -1,6 +1,8 @@
 
 <?php
+
 include("../geral/conexao.php");
+include("../geral/validar_cpf.php");
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -18,13 +20,47 @@ $erro = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acao = $_POST['acao'] ?? '';
 
-    if ($acao === 'atualizar_usuario') {
-        $nome = trim($_POST['nome'] ?? '');
-        $cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
-        $telefone = preg_replace('/\D/', '', $_POST['telefone'] ?? '');
+    
+if ($acao === 'atualizar_usuario') {
+    $nome = trim($_POST['nome'] ?? '');
+    $cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
+    $telefone = preg_replace('/\D/', '', $_POST['telefone'] ?? '');
 
-        if ($nome === '' || strlen($cpf) !== 11 || !in_array(strlen($telefone), [10, 11])) {
-            $erro = "Confira os dados informados.";
+    // Recupera o CPF atualmente cadastrado
+    $sql = "SELECT cpf FROM tb_usuario WHERE id_usuario = ?";
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "i", $id_usuario);
+    mysqli_stmt_execute($stmt);
+
+    $usuarioAtual = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    $cpfAtual = preg_replace('/\D/', '', $usuarioAtual['cpf'] ?? '');
+    $cpfJaCadastrado = validarCPF($cpfAtual);
+
+    if ($nome === '' || !validarCPF($cpf)) {
+        $erro = "Informe um nome e um CPF válido.";
+    } elseif (!in_array(strlen($telefone), [10, 11])) {
+        $erro = "Confira o telefone informado.";
+    } elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
+        $erro = "O CPF já está cadastrado e não pode ser alterado.";
+    } else {
+        // Verifica se o CPF pertence a outro usuário
+        $sql = "SELECT id_usuario
+                FROM tb_usuario
+                WHERE REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', '') = ?
+                AND id_usuario <> ?
+                LIMIT 1";
+
+        $stmt = mysqli_prepare($con, $sql);
+        mysqli_stmt_bind_param($stmt, "si", $cpf, $id_usuario);
+        mysqli_stmt_execute($stmt);
+
+        $cpfExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        mysqli_stmt_close($stmt);
+
+        if ($cpfExistente) {
+            $erro = "Este CPF já está cadastrado em outra conta.";
         } else {
             $sql = "UPDATE tb_usuario
                     SET nome_usuario = ?, cpf = ?, numero = ?
@@ -36,12 +72,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_bind_param($stmt, "sssi", $nome, $cpf, $telefone, $id_usuario);
                 mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
+
                 $mensagem = "Informações atualizadas com sucesso!";
             } else {
                 $erro = "Não foi possível atualizar seus dados.";
             }
         }
     }
+}
+
 
     if ($acao === 'adicionar_endereco' || $acao === 'editar_endereco') {
         $rua = trim($_POST['rua'] ?? '');
@@ -281,11 +320,17 @@ foreach ($resultadoPedidos as $pedido) {
                 </div>
 
                 <div class="campo">
-                    <label>CPF</label>
-                    <input type="text" name="cpf"
-                        value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
-                        maxlength="11" placeholder="Somente números" required>
-                </div>
+    <label>CPF</label>
+    <input type="text" name="cpf"
+        value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
+        maxlength="11"
+        placeholder="Somente números"
+        <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
+        required>
+    <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
+        <small>O CPF já foi validado e não pode mais ser alterado.</small>
+    <?php endif; ?>
+</div>
 
                 <div class="campo">
                     <label>Telefone</label>

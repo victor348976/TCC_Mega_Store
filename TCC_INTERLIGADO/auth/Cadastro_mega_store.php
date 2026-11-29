@@ -1,6 +1,8 @@
    <?php
         include("../geral/conexao.php");
-
+        if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
         $mail = '';
         $tel = '';
         $senha = '';
@@ -115,7 +117,7 @@
          $r= mysqli_query($con,$sql);
          $_SESSION['id_usuario'] = mysqli_insert_id($con);
          $_SESSION['usuario_logado'] = true;
-         
+
          $alerta['tipo'] = 'sucesso';
          $alerta['texto'] = 'Usuario cadastrado com sucesso.';
          header("Location: ../home/Tl_principal.php");
