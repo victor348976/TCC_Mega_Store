@@ -1,4 +1,7 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -7,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Layout Estilo Lunya</title>
 <link rel="stylesheet" href="../geral/css/cabecalho.css">
-<link rel='stylesheet' href='../home/Tl_princip.css'>
+<link rel='stylesheet' href='../mega-store/css/style.css'>
 <style>
 *{
     margin:0;
@@ -123,7 +126,7 @@
 
 </head>
 <body>
-<?php include __DIR__ . '/../mega-store/includes/header.php'; ?>
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 
 <!-- HERO -->
 

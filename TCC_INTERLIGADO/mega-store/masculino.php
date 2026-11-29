@@ -43,7 +43,7 @@ $resultado = mysqli_query($con, $sql);
   </head>
   <body data-page="masculino">
 
-    <?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/../geral/head_col.php'; ?>
     <main>
       <section class="hero">
         <img

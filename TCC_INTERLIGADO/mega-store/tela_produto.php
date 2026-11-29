@@ -217,7 +217,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
       
 </head>
 <body>
-<?php include('includes/header.php'); ?>
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 
 <main class="product-page">
     <section class="product-gallery" aria-label="Imagens do produto">
