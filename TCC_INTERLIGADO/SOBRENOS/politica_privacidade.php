@@ -25,7 +25,6 @@ include("../geral/conexao.php");
 
 
         <section class="politica-banner">
-            <span class="politica-subtitulo">MEGA STORE</span>
             <h1>Política de Privacidade</h1>
             <p>
                 Sua privacidade é importante para nós. Saiba como seus dados
