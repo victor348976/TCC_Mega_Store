@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 class='product-card__image'
                             >
 
-                            <span class='product-card__badge'>Novo</span>
+                            ".(in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo']) ? "<span class='product-card__badge'>".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."</span>" : "")."
                         </div>
 
                         <div class='product-card__info'>

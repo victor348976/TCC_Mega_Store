@@ -381,17 +381,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 <?php while ($produto = mysqli_fetch_assoc($resultado)): ?>
                     <a class="product-card reveal" href="tela_produto.php?id_produto=<?= (int) $produto['id_produto'] ?>">
                         <div class="product-card__image-wrapper">
-                            <?php if (!empty($produto['caminho_imagem'])): ?>
-                                <img
-                                    src="../produtos/uploads/<?= htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8') ?>"
-                                    alt="<?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
-                                    class="product-card__image"
-                                    loading="lazy"
-                                >
-                            <?php else: ?>
-                                <div class="product-card__image" role="img" aria-label="Imagem indisponível"></div>
-                            <?php endif; ?>
-                        </div>
+    <?php if (!empty($produto['caminho_imagem'])): ?>
+        <img
+            src="../produtos/uploads/<?= htmlspecialchars($produto['caminho_imagem'], ENT_QUOTES, 'UTF-8') ?>"
+            alt="<?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
+            class="product-card__image"
+            loading="lazy"
+        >
+    <?php else: ?>
+        <div class="product-card__image" role="img" aria-label="Imagem indisponível"></div>
+    <?php endif; ?>
+
+    <?php if (in_array(strtolower(trim($produto['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
+        <span class="product-card__badge">
+            <?= htmlspecialchars($produto['selo'], ENT_QUOTES, 'UTF-8') ?>
+        </span>
+    <?php endif; ?>
+</div>
                         <div class="product-card__info">
     <h2 class="product-card__name">
         <?= htmlspecialchars($produto['nome_produto'], ENT_QUOTES, 'UTF-8') ?>

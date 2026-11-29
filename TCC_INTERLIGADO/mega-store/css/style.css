@@ -1890,3 +1890,15 @@ body:not(.header-over-hero) #app-main {
         grid-template-columns: 1fr;
     }
 }
+.product-card__badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 7px 12px;
+    background: var(--black);
+    color: var(--white);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    z-index: 2;
+}

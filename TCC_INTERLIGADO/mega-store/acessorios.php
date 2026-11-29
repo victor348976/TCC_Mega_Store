@@ -186,12 +186,8 @@ $resultado = mysqli_stmt_get_result($stmt);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Acessórios contemporâneos Mega Store: bolsas, relógios, óculos e detalhes escolhidos.">
     <title>Acessórios | Mega Store</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="../geral/css/cabecalho.css">
+   <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="../geral/css/cabecalho.css" />
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -249,25 +245,30 @@ $resultado = mysqli_stmt_get_result($stmt);
                 <span class="eyebrow">A coleção</span>
                 <h1>Acessórios</h1>
                 <p>Complementos escolhidos com intenção para dar expressão aos seus momentos cotidianos.</p>
-
-                <div class="category-chips">
-                    <a href="#category-products">Bolsas</a>
-                    <a href="#category-products">Óculos</a>
-                    <a href="#category-products">Relógios</a>
-                    <a href="#category-products">Detalhes</a>
-                </div>
             </div>
 
-            <div class="filter-row">
-                <form method="GET" class="filter-search">
-                    <input type="text" name="busca" placeholder="Pesquisar acessórios..." value="<?= htmlspecialchars($busca) ?>">
-                    <button type="submit" class="filter-button">Pesquisar</button>
-                </form>
+            <form method="GET" action="#produtos" class="filter-row">
+    <div class="filter-search">
+        <input
+            type="text"
+            name="busca"
+            placeholder="Pesquisar acessórios..."
+            value="<?= htmlspecialchars($busca) ?>"
+        >
+    </div>
 
-                <button type="button" class="filter-button filter-open">+ Adicionar filtros</button>
+    <button type="submit" class="filter-button">Pesquisar</button>
 
-                <a href="acessorios.php" class="filter-reset">Limpar filtros</a>
-            </div>
+    <button type="button" class="filter-button filter-open">
+        + Adicionar filtros
+    </button>
+
+    <a href="acessorios.php#produtos" class="filter-reset">
+        Limpar filtros
+    </a>
+
+    <!-- Mantenha o painel de filtros aqui dentro -->
+</form>
 
             <!-- Painel flutuante de filtros -->
             <div class="filter-overlay" hidden>
@@ -374,9 +375,11 @@ $resultado = mysqli_stmt_get_result($stmt);
                             <article class="product-card reveal">
                                 <div class="product-card__image-wrapper">
                                     <img src="../produtos/uploads/<?= htmlspecialchars($x['caminho_imagem'] ?? '') ?>" alt="<?= htmlspecialchars($x['nome_produto']) ?>" class="product-card__image">
-                                    <?php if (!empty($x['selo'])): ?>
-                                        <span class="product-card__badge"><?= htmlspecialchars($x['selo']) ?></span>
-                                    <?php endif; ?>
+                                    <?php if (in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
+    <span class="product-card__badge">
+        <?= htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8') ?>
+    </span>
+<?php endif; ?>
                                 </div>
 
                                 <div class="product-card__info">
