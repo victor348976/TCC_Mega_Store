@@ -62,7 +62,7 @@ $r = mysqli_query($con, $sql);
     <section class='categories' id='colecoes'>
         <div class='categories__grid'>
             <!-- Card 1: Tecidos Nobres -->
-            <a href='#tecidos' class='category-card reveal' id='card-tecidos'>
+            <a href='../mega-store/tecidos.php' class='category-card reveal' id='card-tecidos'>
                 <div class='category-card__image-wrapper'>
                     <img src='img/tecidos-nobres.png' alt='Tecidos nobres — seda, cashmere e linho' class='category-card__image'>
                 </div>
@@ -75,7 +75,7 @@ $r = mysqli_query($con, $sql);
             </a>
 
             <!-- Card 2: Ready-to-Wear -->
-            <a href='#destaques' class='category-card reveal' id='card-rtw'>
+            <a href='../mega-store/masculino.php' class='category-card reveal' id='card-rtw'>
                 <div class='category-card__image-wrapper'>
                     <img src='img/colecoes.jpeg' alt='Coleções Ready-to-Wear' class='category-card__image'>
                 </div>
