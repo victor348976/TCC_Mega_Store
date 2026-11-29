@@ -42,7 +42,7 @@ if (!empty($_SESSION['id_usuario'])) {
             <nav class='header__nav' id='main-nav' aria-label='Navegação principal'>
                 <ul class='header__nav-list'>
                     <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
-                    <li><a href='#tecidos' class='header__nav-link'>Tecidos</a></li>
+                    <li><a href='../mega-store/tecidos.php' class='header__nav-link'>Tecidos</a></li>
                     <li><a href='#sobre' class='header__nav-link'>Sobre</a></li>
                     <li><a href='#contato' class='header__nav-link'>Contato</a></li>
                 </ul>
@@ -77,7 +77,7 @@ if (!empty($_SESSION['id_usuario'])) {
         <div class='mobile-nav' id='mobile-nav'>
             <ul class='mobile-nav__list'>
                 <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
-                <li><a href='#tecidos' class='mobile-nav__link'>Tecidos</a></li>
+                <li><a href='../mega-store/tecidos.php' class='mobile-nav__link'>Tecidos</a></li>
                 <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
                 <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
             </ul>
