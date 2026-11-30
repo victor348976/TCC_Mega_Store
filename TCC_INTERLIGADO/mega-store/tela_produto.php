@@ -187,6 +187,7 @@ $sqlProduto = "SELECT p.*, ct.nome_categoria, gen.nome_genero
                LIMIT 1";
 $rProduto = mysqli_query($con, $sqlProduto);
 $prod = mysqli_fetch_assoc($rProduto);
+$isTecido = (int) ($prod['id_categoria'] ?? 0) === 13;
 
 $variacoes = [];
 $imagemInicial = '';
@@ -196,33 +197,43 @@ $sqlVar = "SELECT vp.id_variacao, vp.cor, vp.tamanho, vp.estoque, ip.caminho_ima
            LEFT JOIN tb_imagem_produto ip ON ip.id_variacao = vp.id_variacao
            WHERE vp.id_produto = $id_produto
            ORDER BY vp.id_variacao";
+
 $rVar = mysqli_query($con, $sqlVar);
 
 while ($v = mysqli_fetch_assoc($rVar)) {
     $cor = $v['cor'];
     $tamanho = $v['tamanho'];
-    $estoque = (int)$v['estoque'];
+    $estoque = (int) $v['estoque'];
     $imagem = $v['caminho_imagem'] ?? '';
-    $id_variacao = (int)$v['id_variacao'];
+    $id_variacao = (int) $v['id_variacao'];
 
     if (!isset($variacoes[$cor])) {
         $variacoes[$cor] = [
             'imagem' => '',
-            'tamanhos' => []
+            'tamanhos' => [],
+            'variacao' => null
         ];
     }
 
     if ($variacoes[$cor]['imagem'] === '' && $imagem !== '') {
         $variacoes[$cor]['imagem'] = $imagem;
+
         if ($imagemInicial === '') {
             $imagemInicial = $imagem;
         }
     }
 
-    $variacoes[$cor]['tamanhos'][$tamanho] = [
-        'estoque' => $estoque,
-        'id_variacao' => $id_variacao
-    ];
+    if ($isTecido) {
+        $variacoes[$cor]['variacao'] = [
+            'estoque' => $estoque,
+            'id_variacao' => $id_variacao
+        ];
+    } else {
+        $variacoes[$cor]['tamanhos'][$tamanho] = [
+            'estoque' => $estoque,
+            'id_variacao' => $id_variacao
+        ];
+    }
 }
 
 $coresDisponiveis = array_keys($variacoes);
@@ -581,7 +592,6 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 .notificacao-carrinho.sucesso .notificacao-icone {
     background: #222;
 }
-
     </style>
     <link rel="stylesheet" href="../geral/css/footer.css">
       
@@ -662,14 +672,18 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
         </div>
     </div>
 
+    <?php if (!$isTecido): ?>
     <div class="size-section">
         <h2 class="field-title">Selecione o tamanho</h2>
         <div class="size-options" id="lista-tamanhos"></div>
     </div>
+<?php endif; ?>
 
     <div class="quantity-section" id="area-quantidade" style="display: none;">
 
-    <label class="field-title" for="quantidade">Quantidade</label>
+    <label class="field-title" for="quantidade">
+    <?= $isTecido ? 'Metragem (metros)' : 'Quantidade' ?>
+</label>
 
     <div class="quantity-control">
         <button type="button" id="diminuir-quantidade" aria-label="Diminuir quantidade">
@@ -716,6 +730,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 
 <script>
 const variacoes = <?= json_encode($variacoes, JSON_UNESCAPED_UNICODE) ?>;
+const isTecido = <?= json_encode($isTecido) ?>;
 
 let corSelecionada = null;
 let tamanhoSelecionado = null;
@@ -732,7 +747,11 @@ function selecionarCor(el) {
         document.getElementById("imagem-produto").src = novaImagem;
     }
 
-    renderTamanhos(corSelecionada);
+    if (isTecido) {
+        selecionarTecido(corSelecionada);
+    } else {
+        renderTamanhos(corSelecionada);
+    }
 }
 
 function renderTamanhos(cor) {
@@ -750,12 +769,10 @@ function renderTamanhos(cor) {
 
     for (const [tamanho, dados] of Object.entries(tamanhos)) {
         const disponivel = dados.estoque > 0;
-
         const botao = document.createElement("button");
 
         botao.type = "button";
         botao.className = "tamanho-btn";
-
         botao.textContent = tamanho;
 
         if (disponivel) {
@@ -770,6 +787,36 @@ function renderTamanhos(cor) {
         }
 
         container.appendChild(botao);
+    }
+}
+
+function selecionarTecido(cor) {
+    const dados = variacoes[cor]?.variacao;
+    const areaQuantidade = document.getElementById("area-quantidade");
+
+    areaQuantidade.style.display = "none";
+
+    if (!dados) {
+        return;
+    }
+
+    document.getElementById("id_variacao").value = dados.id_variacao;
+
+    const campoQuantidade = document.getElementById("quantidade");
+    const textoEstoque = document.getElementById("estoque-disponivel");
+
+    campoQuantidade.value = 1;
+    campoQuantidade.min = 1;
+    campoQuantidade.max = dados.estoque;
+
+    textoEstoque.textContent = dados.estoque > 0
+        ? dados.estoque + (dados.estoque === 1 ? " metro disponível" : " metros disponíveis")
+        : "Sem metragem disponível";
+
+    areaQuantidade.style.display = dados.estoque > 0 ? "block" : "none";
+
+    if (dados.estoque > 0) {
+        window.atualizarBotoesQuantidade();
     }
 }
 
@@ -798,31 +845,15 @@ function selecionarTamanho(el, dados) {
 
     areaQuantidade.style.display = "block";
 
-    atualizarBotoesQuantidade();
+    window.atualizarBotoesQuantidade();
 }
 
-
 document.addEventListener("DOMContentLoaded", function() {
-
-    document.querySelectorAll('input[name="cor"]').forEach(radio => {
-        radio.addEventListener("change", function() {
-            selecionarCor(this);
-        });
-    });
-
-    const primeiraCor = document.querySelector('input[name="cor"]');
-
-    if (primeiraCor) {
-        primeiraCor.checked = true;
-        selecionarCor(primeiraCor);
-    }
-
     const formularioCarrinho = document.getElementById("form-carrinho");
     const campoQuantidade = document.getElementById("quantidade");
     const botaoDiminuir = document.getElementById("diminuir-quantidade");
     const botaoAumentar = document.getElementById("aumentar-quantidade");
 
-    // Atualizar os limites dos botões de quantidade
     function atualizarBotoesQuantidade() {
         const quantidade = parseInt(campoQuantidade.value) || 0;
         const estoque = parseInt(campoQuantidade.max) || 0;
@@ -831,7 +862,6 @@ document.addEventListener("DOMContentLoaded", function() {
         botaoAumentar.disabled = quantidade >= estoque;
     }
 
-    // Disponibilizar a função para selecionarTamanho
     window.atualizarBotoesQuantidade = atualizarBotoesQuantidade;
 
     botaoDiminuir.addEventListener("click", function() {
@@ -855,7 +885,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     campoQuantidade.addEventListener("input", atualizarBotoesQuantidade);
 
-    // Notificações de sucesso e erro
+    // Notificações
     let tempoNotificacao;
 
     function mostrarNotificacao(titulo, mensagem, tipo = "sucesso") {
@@ -872,7 +902,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
         clearTimeout(tempoNotificacao);
 
-        // Reiniciar a animação
         void notificacao.offsetWidth;
 
         notificacao.classList.add("ativa");
@@ -887,18 +916,34 @@ document.addEventListener("DOMContentLoaded", function() {
         clearTimeout(tempoNotificacao);
     });
 
-    // Envio do formulário
+    // Seleção de cor
+    document.querySelectorAll('input[name="cor"]').forEach(radio => {
+        radio.addEventListener("change", function() {
+            selecionarCor(this);
+        });
+    });
+
+    const primeiraCor = document.querySelector('input[name="cor"]');
+
+    if (primeiraCor) {
+        primeiraCor.checked = true;
+        selecionarCor(primeiraCor);
+    }
+
+    // Adicionar ao carrinho
     formularioCarrinho.addEventListener("submit", function(event) {
         const idVariacao = document.getElementById("id_variacao").value;
         const quantidade = parseInt(campoQuantidade.value);
         const estoque = parseInt(campoQuantidade.max);
 
-        if (!corSelecionada || !tamanhoSelecionado || !idVariacao) {
+        if (!corSelecionada || (!isTecido && !tamanhoSelecionado) || !idVariacao) {
             event.preventDefault();
 
             mostrarNotificacao(
                 "Seleção incompleta",
-                "Selecione uma cor e um tamanho disponível.",
+                isTecido
+                    ? "Selecione uma cor disponível."
+                    : "Selecione uma cor e um tamanho disponível.",
                 "erro"
             );
 
@@ -910,7 +955,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
             mostrarNotificacao(
                 "Quantidade inválida",
-                "Informe uma quantidade entre 1 e " + estoque + " unidades.",
+                isTecido
+                    ? "Informe uma metragem entre 1 e " + estoque + " metros."
+                    : "Informe uma quantidade entre 1 e " + estoque + " unidades.",
                 "erro"
             );
 
@@ -959,7 +1006,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
             mostrarNotificacao(
                 "Produto adicionado!",
-                "Seu produto foi adicionado ao carrinho com sucesso."
+                isTecido
+                    ? "A metragem escolhida foi adicionada ao carrinho."
+                    : "Seu produto foi adicionado ao carrinho com sucesso."
             );
         })
         .catch(() => {
