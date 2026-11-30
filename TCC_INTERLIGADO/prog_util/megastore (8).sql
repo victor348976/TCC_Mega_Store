@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 30/11/2026 às 14:45
+-- Tempo de geração: 30/11/2026 às 15:07
 -- Versão do servidor: 10.4.32-MariaDB
 -- Versão do PHP: 8.2.12
 
@@ -1877,11 +1877,45 @@ ALTER TABLE `tb_imagem_produto`
   ADD CONSTRAINT `tb_imagem_produto_ibfk_1` FOREIGN KEY (`id_variacao`) REFERENCES `tb_variacao_produto` (`id_variacao`);
 
 --
+-- Restrições para tabelas `tb_pagamento`
+--
+ALTER TABLE `tb_pagamento`
+  ADD CONSTRAINT `tb_pagamento_ibfk_1` FOREIGN KEY (`id_venda`) REFERENCES `tb_venda` (`id_venda`),
+  ADD CONSTRAINT `tb_pagamento_ibfk_2` FOREIGN KEY (`id_forma_pagamento`) REFERENCES `tb_forma_pagamento` (`id_forma_pagamento`);
+
+--
 -- Restrições para tabelas `tb_produto`
 --
 ALTER TABLE `tb_produto`
   ADD CONSTRAINT `tb_produto_ibfk_1` FOREIGN KEY (`id_genero`) REFERENCES `tb_genero` (`id_genero`),
   ADD CONSTRAINT `tb_produto_ibfk_2` FOREIGN KEY (`id_categoria`) REFERENCES `tb_categoria` (`id_categoria`);
+
+--
+-- Restrições para tabelas `tb_produto_salvo`
+--
+ALTER TABLE `tb_produto_salvo`
+  ADD CONSTRAINT `tb_produto_salvo_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `tb_produto` (`id_produto`),
+  ADD CONSTRAINT `tb_produto_salvo_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `tb_usuario` (`id_usuario`);
+
+--
+-- Restrições para tabelas `tb_produto_venda`
+--
+ALTER TABLE `tb_produto_venda`
+  ADD CONSTRAINT `tb_produto_venda_ibfk_1` FOREIGN KEY (`id_variacao`) REFERENCES `tb_variacao_produto` (`id_variacao`),
+  ADD CONSTRAINT `tb_produto_venda_ibfk_2` FOREIGN KEY (`id_venda`) REFERENCES `tb_venda` (`id_venda`);
+
+--
+-- Restrições para tabelas `tb_variacao_produto`
+--
+ALTER TABLE `tb_variacao_produto`
+  ADD CONSTRAINT `tb_variacao_produto_ibfk_1` FOREIGN KEY (`id_produto`) REFERENCES `tb_produto` (`id_produto`);
+
+--
+-- Restrições para tabelas `tb_venda`
+--
+ALTER TABLE `tb_venda`
+  ADD CONSTRAINT `tb_venda_ibfk_1` FOREIGN KEY (`id_usuario`) REFERENCES `tb_usuario` (`id_usuario`),
+  ADD CONSTRAINT `tb_venda_ibfk_2` FOREIGN KEY (`id_endereco`) REFERENCES `tb_endereco` (`id_endereco`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
