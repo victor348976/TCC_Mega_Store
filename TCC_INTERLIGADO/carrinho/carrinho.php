@@ -111,6 +111,72 @@ if ($logado && (isset($_POST['atualizar']) || isset($_POST['comprar']))) {
         }
     }
 }
+
+// REMOVER PRODUTO DO CARRINHO
+if ($logado && isset($_POST['remover'])) {
+
+    $id_variacao = (int)$_POST['remover'];
+
+    if ($id_variacao > 0) {
+        mysqli_begin_transaction($con);
+
+        try {
+            $sqlItem = "SELECT qtd_carrinho
+                         FROM tb_carrinho
+                         WHERE id_variacao = ?
+                           AND id_usuario = ?
+                         LIMIT 1";
+            $stmtItem = mysqli_prepare($con, $sqlItem);
+            mysqli_stmt_bind_param($stmtItem, "ii", $id_variacao, $id_usuario);
+            mysqli_stmt_execute($stmtItem);
+            $resultadoItem = mysqli_stmt_get_result($stmtItem);
+            $item = mysqli_fetch_assoc($resultadoItem);
+            mysqli_stmt_close($stmtItem);
+
+            if (!$item) {
+                throw new Exception("Produto não encontrado no carrinho.");
+            }
+
+            $quantidade = (int)$item['qtd_carrinho'];
+
+            $sqlEstoque = "UPDATE tb_variacao_produto
+                           SET estoque = estoque + ?
+                           WHERE id_variacao = ?";
+            $stmtEstoque = mysqli_prepare($con, $sqlEstoque);
+            mysqli_stmt_bind_param($stmtEstoque, "ii", $quantidade, $id_variacao);
+
+            if (!mysqli_stmt_execute($stmtEstoque)) {
+                mysqli_stmt_close($stmtEstoque);
+                throw new Exception("Não foi possível devolver o produto ao estoque.");
+            }
+            mysqli_stmt_close($stmtEstoque);
+
+            $sqlExcluir = "DELETE FROM tb_carrinho
+                           WHERE id_variacao = ?
+                             AND id_usuario = ?";
+            $stmtExcluir = mysqli_prepare($con, $sqlExcluir);
+            mysqli_stmt_bind_param($stmtExcluir, "ii", $id_variacao, $id_usuario);
+
+            if (!mysqli_stmt_execute($stmtExcluir)) {
+                mysqli_stmt_close($stmtExcluir);
+                throw new Exception("Não foi possível remover o produto do carrinho.");
+            }
+            mysqli_stmt_close($stmtExcluir);
+
+            mysqli_commit($con);
+
+        } catch (Exception $e) {
+            mysqli_rollback($con);
+            $erro = $e->getMessage();
+        }
+    }
+
+    if ($erro === '') {
+        header("Location: " . $_SERVER['PHP_SELF']);
+        exit;
+    }
+}
+
 // BUSCA OS PRODUTOS DO CARRINHO
 $produtos = [];
 
@@ -366,6 +432,83 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     letter-spacing: 1px;
 }
 
+.cart-remove-modal {
+            width: min(420px, calc(100% - 32px));
+            padding: 0;
+            border: 0;
+            border-radius: 2px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+            color: #111;
+        }
+
+        .cart-remove-modal::backdrop {
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(3px);
+        }
+
+        .cart-remove-modal__content {
+            padding: 38px 36px 30px;
+            text-align: center;
+        }
+
+        .cart-remove-modal__icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #dedede;
+            border-radius: 50%;
+        }
+
+        .cart-remove-modal__title {
+            margin: 0 0 10px;
+            font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+            font-size: 27px;
+            font-weight: 500;
+        }
+
+        .cart-remove-modal__text {
+            margin: 0;
+            color: #757575;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .cart-remove-modal__actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .cart-remove-modal__actions button {
+            min-height: 46px;
+            border: 1px solid #111;
+            background: #fff;
+            color: #111;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .cart-remove-modal__actions .cart-remove-modal__confirm {
+            background: #111;
+            color: #fff;
+        }
+
+        @media (max-width: 480px) {
+            .cart-remove-modal__content {
+                padding: 32px 22px 24px;
+            }
+
+            .cart-remove-modal__actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
 @media (max-width: 600px) {
     .cart-empty {
         margin: 30px auto;
@@ -486,6 +629,24 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     <h3 class="cart-card__name">
         <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
     </h3>
+
+    <button
+        type="button"
+        class="cart-card__remove"
+        data-remove-id="<?= $idVariacao ?>"
+        data-product-name="<?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
+        aria-label="Remover <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?> do carrinho"
+        title="Remover do carrinho"
+        style="float: right; width: 34px; height: 34px; margin-top: -42px; border: 0; background: transparent; cursor: pointer;"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v5"></path>
+            <path d="M14 11v5"></path>
+        </svg>
+    </button>
 
     <div class="cart-card__details">
         Categoria: <?= htmlspecialchars($x['nome_categoria'] ?? '', ENT_QUOTES, 'UTF-8') ?><br>
@@ -658,6 +819,68 @@ quantidades.forEach(c => {
 });
 
 atualizarResumo();
+</script>
+
+<!-- Modal de Remoção -->
+<dialog class="cart-remove-modal" id="cartRemoveModal">
+    <div class="cart-remove-modal__content">
+        <div class="cart-remove-modal__icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="M19 6l-1 14H6L5 6"></path>
+                <path d="M10 11v5"></path>
+                <path d="M14 11v5"></path>
+            </svg>
+        </div>
+        <h2 class="cart-remove-modal__title">Remover produto?</h2>
+        <p class="cart-remove-modal__text" id="cartRemoveMessage">
+            Deseja remover este item do seu carrinho?
+        </p>
+        <div class="cart-remove-modal__actions">
+            <button type="button" id="cartRemoveCancel">Manter item</button>
+            <button type="button" class="cart-remove-modal__confirm" id="cartRemoveConfirm">Remover</button>
+        </div>
+    </div>
+</dialog>
+
+<form method="POST" id="cartRemoveForm">
+    <input type="hidden" name="remover" id="cartRemoveInput">
+</form>
+
+<script>
+document.querySelectorAll('.cart-card__remove').forEach(button => {
+    button.addEventListener('click', function() {
+        const id = this.dataset.removeId;
+        const nomeProduto = this.dataset.productName;
+
+        const modal = document.getElementById('cartRemoveModal');
+        const confirmButton = document.getElementById('cartRemoveConfirm');
+        const cancelButton = document.getElementById('cartRemoveCancel');
+        const messageElement = document.getElementById('cartRemoveMessage');
+
+        messageElement.textContent = `Deseja remover "${nomeProduto}" do seu carrinho?`;
+
+        modal.showModal();
+
+        confirmButton.onclick = function() {
+            document.getElementById('cartRemoveInput').value = id;
+            document.getElementById('cartRemoveForm').submit();
+        };
+
+        cancelButton.onclick = function() {
+            modal.close();
+        };
+    });
+});
+
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('cartRemoveModal');
+
+    if (event.target === modal) {
+        modal.close();
+    }
+});
 </script>
 
 </body>
