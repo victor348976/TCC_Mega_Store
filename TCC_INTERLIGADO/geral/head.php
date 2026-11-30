@@ -33,7 +33,7 @@ if (!empty($_SESSION['id_usuario'])) {
  <header id='main-header' class='header'>
         <div class='header__inner'>
             <!-- Logo -->
-            <a href='#' class='header__logo' id='logo'>
+            <a href="../home/Tl_principal.php" class="header__logo" id="logo">
                 <span class='header__logo-text'>MEGA</span>
                 <span class='header__logo-sub'>STORE</span>
             </a>
