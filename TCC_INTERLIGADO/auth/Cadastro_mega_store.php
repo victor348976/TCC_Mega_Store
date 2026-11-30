@@ -274,6 +274,8 @@ if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
                     </div>
 
                     <button type="button" class="btn outline" id="sign-in-btn">Fazer Login</button>
+                    
+                    
                 </form>
 
                 <!-- Login Form -->
@@ -307,6 +309,7 @@ if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
 </div>
 
                     <button type="submit" class="btn solid" name="login">Fazer Login</button>
+                    <a href="esquece_senha.php" style="text-decoration: underline;">Esqueceu sua senha?</a>
 
                     <div class="divider">
                         <span>Não possui uma conta?</span>

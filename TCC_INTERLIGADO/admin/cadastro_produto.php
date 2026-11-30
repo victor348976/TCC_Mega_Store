@@ -21,11 +21,10 @@ $erro      = '';
     <div class="header__inner">
       <a href="../home/Tl_principal.php" class="logo"><b>MEGA</b><span>STORE</span></a>
       <ul class="nav">
-        <li><a href="../mega-store/index.php">Coleções</a></li>
+        <li><a href="index.php" class="on">Produtos</a></li>
         <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
         <li><a href="editar_produto.php">Editar produtos</a></li>
-        <li><a href="usuarios.php">Visualizar usuários</a></li>
-        <li><a href="gerenciar_pedidos.php">Visualizar pedidos</a></li>
+        <li><a href="usuarios.php">Pedidos e Usuários</a></li>
       </ul>
       <span class="user">MEGA STORE</span>
     </div>
@@ -291,6 +290,7 @@ $erro      = '';
   
   // Índice usado para identificar cada variação
   let varIndex = 0;
+  let generoDefinidoAutomaticamente = false;
 
   function configurarAutocomplete(input, select) {
 
@@ -363,6 +363,10 @@ $erro      = '';
                 lista.innerHTML = '';
 
                 input.blur();
+
+                if (select.id === 'genero') {
+                  generoDefinidoAutomaticamente = false;
+                }
 
                 if (select.id === 'categoria' || select.id === 'genero') {
                   atualizarTamanhos();
@@ -484,12 +488,14 @@ function atualizarTamanhos() {
         genero.value = '4';
         buscarGenero.value = 'Unissex';
         buscarGenero.required = false;
+        generoDefinidoAutomaticamente = true;
     } else {
         campoGenero.style.display = '';
 
-        if (genero.value === '4' && buscarGenero.value === 'Unissex') {
+        if (generoDefinidoAutomaticamente) {
             genero.value = '';
             buscarGenero.value = '';
+            generoDefinidoAutomaticamente = false;
         }
 
         buscarGenero.required = true;

@@ -326,3 +326,37 @@ body {
         font-size: 23px;
     }
 }
+.informacoes-card {
+    position: relative;
+}
+
+.logout-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+.informacoes-card {
+    position: relative;
+}
+
+.botoes-perfil {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.botoes-perfil form {
+    margin: 0;
+}
+
+.btn-sair {
+    background: #fff;
+    color: #222;
+    border: 1px solid #222;
+}
+
+.btn-sair:hover {
+    background: #f0f0f0;
+}

@@ -609,7 +609,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
         &times;
     </button>
 </div>
-<?php include __DIR__ . '/../geral/head.php'; ?>
+<?php include __DIR__ . '/../geral/head_col.php'; ?>
 
 <main class="product-page">
     <section class="product-gallery" aria-label="Imagens do produto">
