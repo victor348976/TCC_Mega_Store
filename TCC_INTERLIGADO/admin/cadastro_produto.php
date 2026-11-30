@@ -17,18 +17,10 @@ $erro      = '';
 </head>
 
 <body>
-  <header class="header">
-    <div class="header__inner">
-      <a href="../home/Tl_principal.php" class="logo"><b>MEGA</b><span>STORE</span></a>
-      <ul class="nav">
-        <li><a href="index.php" class="on">Produtos</a></li>
-        <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
-        <li><a href="editar_produto.php">Editar produtos</a></li>
-        <li><a href="usuarios.php">Pedidos e Usuários</a></li>
-      </ul>
-      <span class="user">MEGA STORE</span>
-    </div>
-  </header>
+  <?php
+  $paginaAdminAtiva = 'cadastro';
+  include __DIR__ . '/header.php';
+  ?>
 
   <main class="page product-page">
     <span class="label">Catálogo · Administração</span>

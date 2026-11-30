@@ -177,18 +177,10 @@ if (!$con) {
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="header">
-    <div class="header__inner">
-      <a href="index.php" class="logo"><b>MEGA</b><span>STORE</span></a>
-      <ul class="nav">
-        <li><a href="index.php" class="on">Produtos</a></li>
-        <li><a href="cadastro_produto.php">Cadastrar produto</a></li>
-        <li><a href="editar_produto.php">Editar produtos</a></li>
-        <li><a href="usuarios.php">Pedidos e usuários</a></li>
-      </ul>
-      <a href="../home/Tl_principal.php" class="user">Ver loja</a>
-    </div>
-  </header>
+  <?php
+  $paginaAdminAtiva = 'produtos';
+  include __DIR__ . '/header.php';
+  ?>
 
   <main class="page admin-dashboard">
     <header class="admin-products-header">
