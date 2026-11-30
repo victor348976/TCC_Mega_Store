@@ -3,6 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include("../geral/conexao.php");
+
+
 // Salvar ou remover produto dos favoritos
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao_salvar'])) {
     header('Content-Type: application/json; charset=utf-8');
