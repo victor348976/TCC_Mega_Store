@@ -274,10 +274,10 @@ $resultado = mysqli_stmt_get_result($stmt);
     />
     <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Calçados | Mega Store</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!--<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+-->
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />
@@ -331,7 +331,7 @@ $resultado = mysqli_stmt_get_result($stmt);
 
         <section class="hero">
             <img
-                src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=2100&q=90"
+                src="../imagens_design/calcado/photo-1543163521-1bf539c55dd2.png"
                 alt="Calçados de design contemporâneo"
             />
 
@@ -598,7 +598,7 @@ $resultado = mysqli_stmt_get_result($stmt);
             <div class="editorial">
 
                 <img
-                    src="https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=2000&q=85"
+                    src="../imagens_design/calcado/photo-1495555961986-6d4c1ecb7be3.png"
                     alt="Detalhes de calçados em composição editorial"
                     loading="lazy"
                 />

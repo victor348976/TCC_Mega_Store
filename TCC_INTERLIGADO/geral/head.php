@@ -44,7 +44,7 @@ if (!empty($_SESSION['id_usuario'])) {
                     <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
                     <li><a href='../mega-store/tecidos.php' class='header__nav-link'>Tecidos</a></li>
                     <li><a href='#sobre' class='header__nav-link'>Sobre</a></li>
-                    <li><a href='#contato' class='header__nav-link'>Contato</a></li>
+                    <li><a href='../mega-store/contato.php' class='header__nav-link'>Contato</a></li>
                 </ul>
             </nav>
 

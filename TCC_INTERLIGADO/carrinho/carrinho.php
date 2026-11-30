@@ -118,6 +118,7 @@ if ($logado) {
 
 $sql = "SELECT
             p.id_produto,
+            p.id_categoria,
             p.nome_produto,
             p.preco,
             ct.nome_categoria,
@@ -480,45 +481,52 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
                         <div class="cart-card__info">
 
-                            <h3 class="cart-card__name">
-                                <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
-                            </h3>
+    <?php $isTecido = (int)$x['id_categoria'] === 13; ?>
 
-                            <div class="cart-card__details">
-                                Categoria: <?= htmlspecialchars($x['nome_categoria'] ?? '', ENT_QUOTES, 'UTF-8') ?><br>
-                                Gênero: <?= htmlspecialchars($x['nome_genero'] ?? '', ENT_QUOTES, 'UTF-8') ?><br>
-                                Cor: <?= htmlspecialchars($x['cor'], ENT_QUOTES, 'UTF-8') ?><br>
-                                Tamanho: <?= htmlspecialchars($x['tamanho'], ENT_QUOTES, 'UTF-8') ?>
-                            </div>
+    <h3 class="cart-card__name">
+        <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
+    </h3>
 
-                            <p class="cart-card__price">
-                                R$ <?= number_format($preco, 2, ',', '.') ?>
-                            </p>
+    <div class="cart-card__details">
+        Categoria: <?= htmlspecialchars($x['nome_categoria'] ?? '', ENT_QUOTES, 'UTF-8') ?><br>
+        
+        Cor: <?= htmlspecialchars($x['cor'], ENT_QUOTES, 'UTF-8') ?><br>
 
-                            <div class="cart-card__quantity">
-                                <label for="qtd<?= $idVariacao ?>">Quantidade:</label>
+        <?php if (!$isTecido): ?>
+            Tamanho: <?= htmlspecialchars($x['tamanho'], ENT_QUOTES, 'UTF-8') ?>
+        <?php endif; ?>
+    </div>
 
-                                <input
-                                    type="number"
-                                    id="qtd<?= $idVariacao ?>"
-                                    name="quantidade[<?= $idVariacao ?>]"
-                                    class="quantidade-produto"
-                                    min="1"
-                                    value="<?= $quantidade ?>"
-                                >
-                            </div>
+    <p class="cart-card__price">
+        R$ <?= number_format($preco, 2, ',', '.') ?>
+        <?= $isTecido ? '/ metro' : '' ?>
+    </p>
 
-                            <p>
-                                Subtotal:
-                                <strong class="subtotal-produto"
-                                    data-preco="<?= $preco ?>"
-                                >
-                                    R$ <?= number_format($subtotal, 2, ',', '.') ?>
-                                </strong>
-                            </p>
+    <div class="cart-card__quantity">
+        <label for="qtd<?= $idVariacao ?>">
+            <?= $isTecido ? 'Metragem (metros):' : 'Quantidade:' ?>
+        </label>
 
-                        </div>
+        <input
+            type="number"
+            id="qtd<?= $idVariacao ?>"
+            name="quantidade[<?= $idVariacao ?>]"
+            class="quantidade-produto"
+            min="1"
+            value="<?= $quantidade ?>"
+        >
+    </div>
 
+    <p>
+        Subtotal:
+        <strong class="subtotal-produto"
+            data-preco="<?= $preco ?>"
+        >
+            R$ <?= number_format($subtotal, 2, ',', '.') ?>
+        </strong>
+    </p>
+
+</div>
                     </article>
 
                     <?php endforeach; ?>

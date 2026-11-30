@@ -180,23 +180,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$pagamento) {
 
     $formaPagamento = (int) ($_POST['forma_pagamento'] ?? 0);
 
-    
+    echo "<pre>";
+var_dump([
+    'nome' => $nome,
+    'email' => $email,
+    'cpf_enviado' => $cpf,
+    'cpf_banco' => $cpfAtual,
+    'cpf_validado' => $cpfJaCadastrado,
+    'telefone' => $telefone,
+    'telefone_tamanho' => strlen($telefone)
+]);
+echo "</pre>";
 /* Validação dos dados pessoais */
 $cpfAtual = preg_replace('/\D/', '', $usuario['cpf'] ?? '');
 $cpfJaCadastrado = validarCPF($cpfAtual);
 
-if (
-    $nome === '' ||
-    !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-    !in_array(strlen($telefone), [10, 11])
-) {
-    $erro = "Confira os dados pessoais informados.";
-} elseif (!$cpfJaCadastrado && !validarCPF($cpf)) {
-    $erro = "Informe um CPF válido.";
+if ($nome === '') {
+    $erro = "O nome está vazio.";
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $erro = "O e-mail não passou na validação.";
+} elseif (!in_array(strlen($telefone), [10, 11])) {
+    $erro = "O telefone possui " . strlen($telefone) . " dígitos. Foram recebidos: " . $telefone;
 } elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
     $erro = "O CPF já está cadastrado e não pode ser alterado.";
+} elseif (!$cpfJaCadastrado && !validarCPF($cpf)) {
+    $erro = "Informe um CPF válido.";
 } else {
-    // Verifica se o telefone pertence a outro usuário
     $sql = "SELECT id_usuario
             FROM tb_usuario
             WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
@@ -215,23 +224,22 @@ if (
     }
 }
 
-
     /* Validação do endereço */
-    if ($erro === '' && (
-        $rua === '' ||
-        !ctype_digit($numero) ||
-        $bairro === '' ||
-        $cidade === '' ||
-        strlen($estado) !== 2 ||
-        strlen($cep) !== 8
-    )) {
+if ($erro === '' && (
+    $rua === '' ||
+    !ctype_digit($numero) ||
+    $bairro === '' ||
+    $cidade === '' ||
+    strlen($estado) !== 2 ||
+    strlen($cep) !== 8
+)) {
     $erro = "Confira os dados do endereço.";
 }
 
-    /* Validação da forma de pagamento */
-    elseif (!in_array($formaPagamento, [1, 2, 3, 4])) {
-        $erro = "Selecione uma forma de pagamento válida.";
-    }
+/* Validação da forma de pagamento */
+if ($erro === '' && !in_array($formaPagamento, [1, 2, 3, 4])) {
+    $erro = "Selecione uma forma de pagamento válida.";
+}
 
     /* Validação demonstrativa dos cartões */
 if ($erro === '' && in_array($formaPagamento, [2, 3])) {
@@ -904,6 +912,15 @@ foreach ($itens as $item) {
                 <div class="form-grid">
 
                     <div class="campo completo">
+                        <div class="campo completo">
+    <label>Nome completo</label>
+    <input
+        type="text"
+        name="nome"
+        value="<?= htmlspecialchars($nome) ?>"
+        required
+    >
+</div>
     <label>CPF</label>
     <input
         type="text"
