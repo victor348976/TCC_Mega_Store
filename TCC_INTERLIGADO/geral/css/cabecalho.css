@@ -191,57 +191,5 @@
         display: flex;
     }
 }
-.header__icons {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-shrink: 0;
-    overflow: visible;
-}
-
-.header__account-link {
-    white-space: nowrap;
-    width: max-content;
-    min-width: max-content;
-    flex-shrink: 0;
-    text-decoration: none;
-}
-/* ─── Tipografia do cabeçalho ─── */
-
-.header,
-.header * {
-    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-}
-
-.header__logo-text {
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 6px;
-}
-
-.header__logo-sub {
-    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-    font-size: 9px;
-    font-weight: 300;
-    letter-spacing: 8px;
-    text-transform: uppercase;
-}
-
-.header__nav-link {
-    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.header__account-link {
-    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
 
 

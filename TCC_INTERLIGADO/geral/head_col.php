@@ -1,4 +1,4 @@
- <?php
+<?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -61,6 +61,16 @@ if (!empty($_SESSION['id_usuario'])) {
                         <?= $totalCarrinho ?>
                     </span>
                 </button>
+
+                <a
+                    class="header__favorite-link"
+                    href="<?= !empty($_SESSION['id_usuario']) ? '../mega-store/favoritos.php' : '../auth/Cadastro_mega_store.php?modo=login' ?>"
+                    aria-label="Favoritos"
+                    title="Favoritos"
+                >
+                    <img src="../imagens_design/img_nsalvo.png" alt="Favoritos" width="20" height="20">
+                </a>
+
                     <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
                     <?php if (!empty($_SESSION['id_usuario'])) { ?>
         <a href="../mega-store/perfil.php" class="header__icon-btn header__account-link">
