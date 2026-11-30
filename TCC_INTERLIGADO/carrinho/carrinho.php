@@ -695,11 +695,11 @@ while ($x = mysqli_fetch_assoc($resultado)) {
                 </div>
 
                 <button
-                    type="submit"
-                    name="atualizar"
+                    type="button"
                     class="cart-button cart-button--outline"
+                    onclick="window.location.href='../mega-store/index.php'"
                 >
-                    Atualizar quantidades
+                    Continuar comprando
                 </button>
 
             </section>

@@ -271,31 +271,34 @@ $resultado = mysqli_stmt_get_result($stmt);
     const abrir = document.getElementById('abrirFiltros');
     const fechar = document.getElementById('fecharFiltros');
 
-    if (!painel || !abrir || !fechar) return;
+    if (painelFiltros && abrirFiltros && fecharFiltros) {
 
-    abrir.addEventListener('click', function() {
-        painel.hidden = false;
-        document.body.classList.add('no-scroll');
-    });
+        function abrirPainel() {
+            painelFiltros.hidden = false;
+            document.body.classList.add('no-scroll');
+        }
 
-    fechar.addEventListener('click', function() {
-        painel.hidden = true;
-        document.body.classList.remove('no-scroll');
-    });
-
-    painel.addEventListener('click', function(e) {
-        if (e.target === painel) {
-            painel.hidden = true;
+        function fecharPainel() {
+            painelFiltros.hidden = true;
             document.body.classList.remove('no-scroll');
         }
-    });
 
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && !painel.hidden) {
-            painel.hidden = true;
-            document.body.classList.remove('no-scroll');
-        }
-    });
+        abrirFiltros.addEventListener('click', abrirPainel);
+        fecharFiltros.addEventListener('click', fecharPainel);
+
+        painelFiltros.addEventListener('click', function(e) {
+            if (e.target === painelFiltros) {
+                fecharPainel();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !painelFiltros.hidden) {
+                fecharPainel();
+            }
+        });
+    }
+
 });
     </script>
     <link rel="stylesheet" href="../geral/css/footer.css">
@@ -326,8 +329,8 @@ $resultado = mysqli_stmt_get_result($stmt);
           </p>
         </div>
         
-<
-<form method="GET" action="#produtos" class="filter-row">
+
+        <form method="GET" action="#produtos" class="filter-row">
 
     <div class="filter-search">
         <input
@@ -342,12 +345,16 @@ $resultado = mysqli_stmt_get_result($stmt);
         Pesquisar
     </button>
 
-    <button type="button" class="filter-button filter-open" id="abrirFiltros">
-        Filtros
+    <button
+        type="button"
+        class="filter-button filter-open"
+        id="abrirFiltros"
+    >
+        + Adicionar filtros
     </button>
 
     <a
-        href="feminino.php#produtos"
+        href="masculino.php#produtos"
         class="filter-clear"
         title="Limpar pesquisa atual"
         aria-label="Limpar pesquisa atual"
@@ -356,16 +363,20 @@ $resultado = mysqli_stmt_get_result($stmt);
     </a>
 
     <div class="filter-overlay" id="painelFiltros" hidden>
-
-        <div class="filter-dialog">
+        <div class="filter-dialog" style="max-height: 80vh; overflow-y: auto;">
 
             <div class="filter-dialog-header">
                 <div>
-                    <span class="eyebrow">Refine sua busca</span>
+                    <span class="eyebrow">Personalize sua busca</span>
                     <h2>Filtros</h2>
                 </div>
 
-                <button type="button" class="filter-close" id="fecharFiltros">
+                <button
+                    type="button"
+                    class="filter-close"
+                    id="fecharFiltros"
+                    aria-label="Fechar filtros"
+                >
                     &times;
                 </button>
             </div>
@@ -373,26 +384,14 @@ $resultado = mysqli_stmt_get_result($stmt);
             <div class="filter-fields">
 
                 <div class="filter-field">
-                    <label>Categoria</label>
-
-                    <div class="filter-autocomplete">
-                        <input
-                            type="text"
-                            id="buscarCategoria"
-                            placeholder="Digite ou selecione..."
-                            autocomplete="off"
-                            value="<?php echo htmlspecialchars($categoriaNome); ?>"
-                        >
-                        <div class="autocomplete-list"></div>
-                    </div>
-
-                    <select name="categoria" id="categoria" style="display:none;">
+                    <label for="categoria">Categoria</label>
+                    <select name="categoria" id="categoria">
                         <option value="">Todas as categorias</option>
 
                         <?php foreach ($categoriasLista as $cat) { ?>
                             <option
                                 value="<?php echo $cat['id_categoria']; ?>"
-                                <?php echo (string)$categoria === (string)$cat['id_categoria'] ? 'selected' : ''; ?>
+                                <?php echo $categoria == $cat['id_categoria'] ? 'selected' : ''; ?>
                             >
                                 <?php echo htmlspecialchars($cat['nome_categoria']); ?>
                             </option>
@@ -401,20 +400,8 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
                 <div class="filter-field">
-                    <label>Cor</label>
-
-                    <div class="filter-autocomplete">
-                        <input
-                            type="text"
-                            id="buscarCor"
-                            placeholder="Digite ou selecione..."
-                            autocomplete="off"
-                            value="<?php echo htmlspecialchars($cor); ?>"
-                        >
-                        <div class="autocomplete-list"></div>
-                    </div>
-
-                    <select name="cor" id="cor" style="display:none;">
+                    <label for="cor">Cor</label>
+                    <select name="cor" id="cor">
                         <option value="">Todas as cores</option>
 
                         <?php foreach ($coresLista as $c) { ?>
@@ -429,15 +416,11 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
                 <div class="filter-field">
-                    <label>Tamanho</label>
-
-                    <select name="tamanho">
+                    <label for="tamanho">Tamanho</label>
+                    <select name="tamanho" id="tamanho">
                         <option value="">Todos os tamanhos</option>
 
-                        <?php
-                        mysqli_data_seek($tamanhos, 0);
-                        while ($t = mysqli_fetch_assoc($tamanhos)) {
-                        ?>
+                        <?php foreach ($tamanhosLista as $t) { ?>
                             <option
                                 value="<?php echo htmlspecialchars($t['tamanho']); ?>"
                                 <?php echo $tamanho === $t['tamanho'] ? 'selected' : ''; ?>
@@ -449,28 +432,21 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
                 <div class="filter-field">
-                    <label>Selo</label>
-
-                    <select name="selo">
-                        <option value="">Todos os selos</option>
-
-                        <?php foreach ($selosLista as $sl) { ?>
-                            <option
-                                value="<?php echo htmlspecialchars($sl['selo']); ?>"
-                                <?php echo $selo === $sl['selo'] ? 'selected' : ''; ?>
-                            >
-                                <?php echo htmlspecialchars($sl['selo']); ?>
-                            </option>
-                        <?php } ?>
+                    <label for="selo">Tag</label>
+                    <select name="selo" id="selo">
+                        <option value="">Todas as tags</option>
+                        <option value="Exclusivo" <?php echo $selo === 'Exclusivo' ? 'selected' : ''; ?>>
+                            Exclusivo
+                        </option>
                     </select>
                 </div>
 
                 <div class="filter-field">
-                    <label>Preço mínimo</label>
-
+                    <label for="preco_min">Preço mínimo</label>
                     <input
                         type="number"
                         name="preco_min"
+                        id="preco_min"
                         placeholder="R$ 0,00"
                         min="0"
                         step="0.01"
@@ -479,28 +455,25 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
                 <div class="filter-field">
-                    <label>Preço máximo</label>
-
+                    <label for="preco_max">Preço máximo</label>
                     <input
                         type="number"
                         name="preco_max"
-                        placeholder="R$ 0,00"
+                        id="preco_max"
+                        placeholder="Sem limite"
                         min="0"
                         step="0.01"
                         value="<?php echo htmlspecialchars($preco_max); ?>"
                     >
                 </div>
 
-                <div class="filter-field">
-                    <label>Ordenar por</label>
-
-                    <select name="ordem">
+                <div class="filter-field filter-order">
+                    <label for="ordem">Ordenar por</label>
+                    <select name="ordem" id="ordem">
                         <option value="">Mais recentes</option>
-
                         <option value="menor_preco" <?php echo $ordem === 'menor_preco' ? 'selected' : ''; ?>>
                             Menor preço
                         </option>
-
                         <option value="maior_preco" <?php echo $ordem === 'maior_preco' ? 'selected' : ''; ?>>
                             Maior preço
                         </option>
@@ -510,27 +483,20 @@ $resultado = mysqli_stmt_get_result($stmt);
             </div>
 
             <div class="filter-dialog-footer">
-
-                <a
-                    href="feminino.php#produtos"
-                    class="filter-reset"
-                >
+                <a href="masculino.php#produtos" class="filter-reset">
                     Limpar filtros
                 </a>
 
                 <button type="submit" class="filter-button">
                     Aplicar filtros
                 </button>
-
             </div>
 
         </div>
-
     </div>
 
 </form>
-
-       <div class="products__grid">
+<div class="products__grid">
     <?php
     while ($x = mysqli_fetch_assoc($resultado)) {
         if ($x['ativo'] == 1) {

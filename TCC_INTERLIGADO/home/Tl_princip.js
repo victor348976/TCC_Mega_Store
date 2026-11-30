@@ -224,6 +224,63 @@
 
 })();
 const Carrinho = document.getElementById('perfil-btn');
-        Carrinho.addEventListener('click', function(){
-             window.location.href = '../carrinho.html'; 
-        });
+
+if (Carrinho) {
+    Carrinho.addEventListener('click', function() {
+        window.location.href = '../carrinho.html';
+    });
+}
+
+
+
+
+document.querySelectorAll('.salvar-produto').forEach(botao => {
+
+    botao.addEventListener('click', async function(e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const idProduto = this.dataset.id;
+        const imagem = this.querySelector('img');
+
+        const dados = new FormData();
+        dados.append('acao_salvar', '1');
+        dados.append('id_produto', idProduto);
+
+        try {
+
+            const resposta = await fetch(window.location.href, {
+                method: 'POST',
+                body: dados
+            });
+
+            const resultado = await resposta.json();
+
+            if (!resultado.sucesso) {
+
+                if (resultado.login === false) {
+                    window.location.href = '../auth/Cadastro_mega_store.php?modo=login';
+                    return;
+                }
+
+                alert(resultado.mensagem || 'Não foi possível salvar o produto.');
+                return;
+            }
+
+            if (resultado.salvo) {
+                imagem.src = '../imagens_design/img_salvo.png';
+                this.setAttribute('aria-label', 'Remover dos salvos');
+            } else {
+                imagem.src = '../imagens_design/img_nsalvo.png';
+                this.setAttribute('aria-label', 'Salvar produto');
+            }
+
+        } catch (erro) {
+            console.error(erro);
+            alert('Ocorreu um erro ao tentar salvar o produto.');
+        }
+
+    });
+
+});
