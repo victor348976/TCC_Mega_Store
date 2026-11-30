@@ -272,29 +272,39 @@ foreach ($resultadoPedidos as $pedido) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../imagens_design/megastore_icon.png">
     <title>Minha conta | Mega Store</title>
-    <link rel="stylesheet" href="../mega-store/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../home/Tl_princip.css">
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <link rel="stylesheet" href="perfil.css">
     <link rel="stylesheet" href="../geral/css/footer.css">
 
 </head>
-<body>
+<body class="profile-body">
 <?php include __DIR__ . '/../geral/head_col.php'; ?>
-<div class="perfil-container">
+<div class="profile-page">
+    <header class="profile-intro">
+        <span class="profile-intro__label">Área do cliente</span>
+        <h1>Minha conta</h1>
+        <p>Consulte seus dados, endereços e pedidos da Mega Store.</p>
+    </header>
+
+    <div class="perfil-container">
 
     <aside class="sidebar">
         <h2>Minha conta</h2>
 
-        <nav>
-            <button class="nav-item ativo" onclick="mostrarSecao('informacoes', this)">
+        <nav aria-label="Navegação da conta">
+            <button type="button" class="nav-item ativo" onclick="mostrarSecao('informacoes', this)">
                 Informações
             </button>
 
-            <button class="nav-item" onclick="mostrarSecao('enderecos', this)">
+            <button type="button" class="nav-item" onclick="mostrarSecao('enderecos', this)">
                 Endereços
             </button>
 
-            <button class="nav-item" onclick="mostrarSecao('pedidos', this)">
+            <button type="button" class="nav-item" onclick="mostrarSecao('pedidos', this)">
                 Pedidos recentes
             </button>
         </nav>
@@ -324,56 +334,53 @@ foreach ($resultadoPedidos as $pedido) {
                 <p>Gerencie os dados da sua conta.</p>
             </div>
 
-            <form method="POST" class="card">
-                <div class="card informacoes-card">
+            <form method="POST" class="card informacoes-card">
+                <input type="hidden" name="acao" value="atualizar_usuario">
 
-    <form method="POST">
-        <input type="hidden" name="acao" value="atualizar_usuario">
+                <div class="campo">
+                    <label for="nome">Nome completo</label>
+                    <input id="nome" type="text" name="nome"
+                        value="<?= htmlspecialchars($usuario['nome_usuario'] ?? '') ?>"
+                        required>
+                </div>
 
-        <div class="campo">
-            <label>Nome completo</label>
-            <input type="text" name="nome"
-                value="<?= htmlspecialchars($usuario['nome_usuario'] ?? '') ?>"
-                required>
-        </div>
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input id="email" type="email"
+                        value="<?= htmlspecialchars($usuario['email'] ?? '') ?>"
+                        disabled>
+                    <small>O e-mail não pode ser alterado por esta página.</small>
+                </div>
 
-        <div class="campo">
-            <label>E-mail</label>
-            <input type="email"
-                value="<?= htmlspecialchars($usuario['email'] ?? '') ?>"
-                disabled>
-            <small>O e-mail não pode ser alterado por esta página.</small>
-        </div>
+                <div class="campo">
+                    <label for="cpf">CPF</label>
+                    <input id="cpf" type="text" name="cpf"
+                        value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
+                        maxlength="11"
+                        placeholder="Somente números"
+                        <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
+                        required>
+                    <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
+                        <small>O CPF já foi validado e não pode mais ser alterado.</small>
+                    <?php endif; ?>
+                </div>
 
-        <div class="campo">
-            <label>CPF</label>
-            <input type="text" name="cpf"
-                value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
-                maxlength="11"
-                placeholder="Somente números"
-                <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
-                required>
-            <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
-                <small>O CPF já foi validado e não pode mais ser alterado.</small>
-            <?php endif; ?>
-        </div>
+                <div class="campo">
+                    <label for="telefone">Telefone</label>
+                    <input id="telefone" type="text" name="telefone"
+                        value="<?= htmlspecialchars($usuario['numero'] ?? '') ?>"
+                        maxlength="11" placeholder="Somente números" required>
+                </div>
 
-        <div class="campo">
-            <label>Telefone</label>
-            <input type="text" name="telefone"
-                value="<?= htmlspecialchars($usuario['numero'] ?? '') ?>"
-                maxlength="11" placeholder="Somente números" required>
-        </div>
-<div class="botoes-perfil">
-        <button type="submit" class="btn">Salvar alterações</button>
-    </form>
+                <div class="botoes-perfil">
+                    <button type="submit" class="btn">Salvar alterações</button>
+                </div>
+            </form>
 
-    <form method="POST" class="logout-form">
-        <input type="hidden" name="acao" value="logout">
-        <button type="submit" class="btn">Sair da conta</button>
-    </form>
-</div>
-</div>
+            <form method="POST" class="logout-form">
+                <input type="hidden" name="acao" value="logout">
+                <button type="submit" class="btn btn-sair">Sair da conta</button>
+            </form>
         </section>
 
         <!-- ENDEREÇOS -->
@@ -552,6 +559,7 @@ foreach ($resultadoPedidos as $pedido) {
         </section>
 
     </main>
+    </div>
 </div>
 
 <script>
