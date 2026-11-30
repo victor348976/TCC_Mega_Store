@@ -264,121 +264,322 @@ if (!$con) {
 ?>
 
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recuperar Senha</title>
+    <link rel="icon" href="../imagens_design/megastore_icon.png">
+    <title>Recuperar senha | Mega Store</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
-            background: #f2f2f2;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            font-family: 'Inter', Arial, sans-serif;
         }
 
-        .container {
-            background: white;
-            width: 380px;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        .recuperacao-container {
+            width: 100%;
+            max-width: 460px;
+            padding: 48px 45px;
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.04);
+        }
+
+        .marca {
+            margin-bottom: 38px;
             text-align: center;
         }
 
-        .container h2 {
-            color: #333;
+        .marca span {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 500;
+            letter-spacing: 3px;
+        }
+
+        .marca p {
+            margin-top: 7px;
+            color: #999;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .conteudo {
+            text-align: center;
+        }
+
+        .identificacao {
+            display: block;
             margin-bottom: 12px;
+            color: #888;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
-        .container p {
+        .conteudo h2 {
+            margin-bottom: 14px;
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .descricao {
+            margin-bottom: 30px;
             color: #777;
-            font-size: 14px;
-            margin-bottom: 25px;
-            line-height: 1.5;
+            font-size: 13px;
+            font-weight: 300;
+            line-height: 1.8;
         }
 
-        input {
+        .campo {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 9px;
+            color: #444;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .campo input {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #dedede;
+            border-radius: 3px;
             outline: none;
-            margin-bottom: 18px;
-            font-size: 14px;
+            background: #fff;
+            color: #222;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            transition: border-color .2s;
         }
 
-        input:focus {
-            border-color: #007bff;
+        .campo input:focus {
+            border-color: #222;
         }
 
-        button {
+        .campo input::placeholder {
+            color: #aaa;
+        }
+
+        .botao {
             width: 100%;
-            padding: 13px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 15px;
+            min-height: 49px;
+            margin-top: 8px;
+            border: 1px solid #1a1a1a;
+            border-radius: 3px;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
             cursor: pointer;
+            transition: .2s;
         }
 
-        button:hover {
-            background: #0056b3;
+        .botao:hover {
+            background: #444;
+            border-color: #444;
+        }
+
+        .aviso-span {
+            display: block;
+            margin-top: 17px;
+            color: #888;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .mensagem {
+            margin-top: 22px;
+            padding: 13px;
+            border: 1px solid #e5e5e5;
+            border-radius: 3px;
+            background: #f8f8f8;
+            color: #555;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
         .voltar {
             display: block;
-            margin-top: 20px;
-            color: #007bff;
+            width: fit-content;
+            margin: 30px auto 0;
+            color: #555;
+            font-size: 12px;
             text-decoration: none;
-            font-size: 14px;
+            transition: color .2s;
         }
 
-        .mensagem {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #333;
+        .voltar:hover {
+            color: #000;
+            text-decoration: underline;
+        }
+
+        .rodape-card {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #aaa;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .recuperacao-container {
+                padding: 38px 25px;
+            }
+
+            .conteudo h2 {
+                font-size: 25px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <?php if ($tokenValido): ?>
-            <h2>Crie uma nova senha</h2>
-            <p>Escolha uma senha com ao menos 8 caracteres, incluindo letras maiúsculas, minúsculas e números.</p>
-            <form method="POST" action="">
-                <input type="hidden" name="token" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
-                <input type="password" name="senha" placeholder="Nova senha" autocomplete="new-password" required>
-                <input type="password" name="confirmar_senha" placeholder="Confirme a nova senha" autocomplete="new-password" required>
-                <button type="submit" name="redefinir_senha">Alterar senha</button>
-            </form>
-        <?php else: ?>
-            <h2>Esqueceu sua senha?</h2>
-            <p>Não se preocupe! Informe seu e-mail cadastrado para receber um link de recuperação de senha.</p>
-            <form method="POST" action="">
-                <input type="email" name="email" placeholder="Digite seu e-mail" autocomplete="email" required>
-                <button type="submit" name="solicitar_recuperacao">Enviar e-mail de recuperação</button>
-            </form>
-        <?php endif; ?>
 
-        <?php if ($mensagem !== ''): ?>
-            <div class="mensagem" role="status">
-                <?= htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') ?>
-            </div>
-        <?php endif; ?>
+    <main class="recuperacao-container">
 
-        <a href="Cadastro_mega_store.php?modo=login" class="voltar">Voltar para o login</a>
-    </div>
+        <header class="marca">
+            <span>MEGA STORE</span>
+            <p>Moda e identidade</p>
+        </header>
+
+        <section class="conteudo">
+
+            <?php if ($tokenValido): ?>
+
+                <span class="identificacao">Segurança da conta</span>
+
+                <h2>Crie uma nova senha</h2>
+
+                <p class="descricao">
+                    Escolha uma nova senha para recuperar o acesso à sua conta.
+                    Utilize ao menos 8 caracteres, incluindo letras maiúsculas,
+                    minúsculas e números.
+                </p>
+
+                <form method="POST" action="">
+
+                    <input type="hidden" name="token"
+                        value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
+
+                    <div class="campo">
+                        <label for="senha">Nova senha</label>
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Digite sua nova senha"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="confirmar_senha">Confirmar nova senha</label>
+                        <input
+                            type="password"
+                            id="confirmar_senha"
+                            name="confirmar_senha"
+                            placeholder="Digite novamente sua senha"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" name="redefinir_senha" class="botao">
+                        Alterar senha
+                    </button>
+
+                </form>
+
+            <?php else: ?>
+
+                <span class="identificacao">Acesso à sua conta</span>
+
+                <h2>Esqueceu sua senha?</h2>
+
+                <p class="descricao">
+                    Não se preocupe! Informe o e-mail cadastrado
+                    em sua conta para receber as instruções de
+                    recuperação de senha.
+                </p>
+
+                <form method="POST" action="">
+
+                    <div class="campo">
+                        <label for="email">E-mail cadastrado</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Digite seu e-mail"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" name="solicitar_recuperacao" class="botao">
+                        Enviar link de recuperação
+                    </button>
+
+                    <span class="aviso-span">
+                        Não encontrou o e-mail? Verifique também sua
+                        caixa de spam ou lixo eletrônico.
+                    </span>
+
+                </form>
+
+            <?php endif; ?>
+
+            <?php if ($mensagem !== ''): ?>
+                <div class="mensagem" role="status">
+                    <?= htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
+
+            <a href="Cadastro_mega_store.php?modo=login" class="voltar">
+                ← Voltar para o login
+            </a>
+
+        </section>
+
+        <footer class="rodape-card">
+            MEGA STORE · TODOS OS DIREITOS RESERVADOS
+        </footer>
+
+    </main>
+
 </body>
 </html>
