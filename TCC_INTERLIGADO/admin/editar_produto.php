@@ -1,4 +1,8 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 include __DIR__ . '/../geral/conexao.php';
 
 if (empty($_SESSION['admin_variation_delete_token'])) {
