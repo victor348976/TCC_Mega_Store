@@ -5,6 +5,15 @@ require_once __DIR__ . '/../PHPMailer-master/src/Exception.php';
 require_once __DIR__ . '/../PHPMailer-master/src/PHPMailer.php';
 require_once __DIR__ . '/../PHPMailer-master/src/SMTP.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$mostrarPopup = false;
+$mostrarPopupSenha = false;
+$emailFormulario = '';
+$tempoRestante = 0;
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 
@@ -94,9 +103,10 @@ if (!$con) {
                 }
 
                 if ($atualizado && $tokensRemovidos && mysqli_commit($con)) {
-                    $tokenValido = false;
-                    $mensagem = 'Senha alterada com sucesso. Você já pode entrar com a nova senha.';
-                } else {
+    $tokenValido = false;
+    $mostrarPopupSenha = true;
+    $mensagem = '';
+} else {
                     mysqli_rollback($con);
                     error_log('Falha ao atualizar senha ou invalidar token: ' . mysqli_error($con));
                     $mensagem = 'Não foi possível alterar sua senha agora. Tente novamente mais tarde.';
@@ -110,9 +120,23 @@ if (!$con) {
 
             if (!$email) {
                 $mensagem = 'Por favor, informe um e-mail válido.';
-            } else {
-                $stmt = mysqli_prepare($con, 'SELECT id_usuario FROM tb_usuario WHERE email = ? LIMIT 1');
-                if (!$stmt) {
+           } else {
+    $emailFormulario = $email;
+
+    if (
+        isset($_SESSION['recuperacao_proxima']) &&
+        time() < $_SESSION['recuperacao_proxima']
+    ) {
+        $tempoRestante = $_SESSION['recuperacao_proxima'] - time();
+        $mostrarPopup = true;
+        $mensagem = 'Aguarde antes de solicitar um novo link de recuperação.';
+    } else {
+        $stmt = mysqli_prepare(
+            $con,
+            'SELECT id_usuario FROM tb_usuario WHERE email = ? LIMIT 1'
+        );
+
+        if (!$stmt) {
                     error_log('Falha ao preparar busca de usuário para recuperação: ' . mysqli_error($con));
                     $mensagem = 'Não foi possível processar sua solicitação agora. Tente novamente mais tarde.';
                 } else {
@@ -254,8 +278,13 @@ if (!$con) {
                     }
 
                     $mensagem = 'Se o e-mail estiver cadastrado, você receberá um link de recuperação.';
+
+$_SESSION['recuperacao_proxima'] = time() + 60;
+$tempoRestante = 60;
+$mostrarPopup = true;
                 }
             }
+          }
         } elseif ($token !== '' && !$tokenValido) {
             $mensagem = 'Este link de recuperação é inválido ou expirou. Solicite um novo link.';
         }
@@ -463,6 +492,146 @@ if (!$con) {
                 font-size: 25px;
             }
         }
+        /* Popup de confirmação */
+.popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    animation: aparecer .25s ease;
+}
+
+.popup-recuperacao {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 35px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+}
+
+.popup-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 22px;
+    border: 1px solid #222;
+    border-radius: 50%;
+    color: #222;
+    font-size: 25px;
+}
+
+.popup-recuperacao h2 {
+    margin-bottom: 13px;
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.popup-recuperacao p {
+    margin-bottom: 22px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.popup-recuperacao .aviso-popup {
+    display: block;
+    margin-bottom: 25px;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.botao-reenvio {
+    width: 100%;
+    min-height: 47px;
+    border: 1px solid #1a1a1a;
+    border-radius: 3px;
+    background: #1a1a1a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.botao-reenvio:hover:not(:disabled) {
+    background: #444;
+    border-color: #444;
+}
+
+.botao-reenvio:disabled {
+    background: #e5e5e5;
+    border-color: #e5e5e5;
+    color: #888;
+    cursor: not-allowed;
+}
+
+.fechar-popup {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.fechar-popup:hover {
+    color: #111;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 500px) {
+    .popup-recuperacao {
+        padding: 38px 25px;
+    }
+}
+.botao-login-popup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 47px;
+    border: 1px solid #1a1a1a;
+    border-radius: 3px;
+    background: #1a1a1a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: .2s;
+}
+
+.botao-login-popup:hover {
+    background: #444;
+    border-color: #444;
+}
     </style>
 </head>
 
@@ -580,6 +749,122 @@ if (!$con) {
         </footer>
 
     </main>
+<?php if ($mostrarPopupSenha): ?>
 
+    <div class="popup-overlay" id="popup-senha-alterada">
+        <div class="popup-recuperacao">
+
+            <div class="popup-icone">
+                ✓
+            </div>
+
+            <span class="identificacao">Mega Store</span>
+
+            <h2>Senha alterada!</h2>
+
+            <p>
+                Sua senha foi atualizada com sucesso.
+                Agora você já pode acessar sua conta utilizando
+                sua nova senha.
+            </p>
+
+            <a href="Cadastro_mega_store.php?modo=login" class="botao-login-popup">
+                Ir para o login
+            </a>
+
+        </div>
+    </div>
+
+<?php endif; ?>
+<?php if ($mostrarPopup && !$tokenValido): ?>
+
+    <div class="popup-overlay" id="popup-recuperacao">
+        <div class="popup-recuperacao">
+
+            <button
+                type="button"
+                class="fechar-popup"
+                onclick="fecharPopup()"
+                aria-label="Fechar"
+            >
+                &times;
+            </button>
+
+            <div class="popup-icone">
+                ✓
+            </div>
+
+            <span class="identificacao">Mega Store</span>
+
+            <h2>Verifique seu e-mail</h2>
+
+            <p>
+                Sua solicitação foi processada! Se o endereço informado
+                estiver cadastrado, você receberá um link para redefinir
+                sua senha.
+            </p>
+
+            <span class="aviso-popup">
+                Não encontrou a mensagem? Confira também sua caixa de
+                spam ou lixo eletrônico.
+            </span>
+
+            <form method="POST" action="">
+                <input
+                    type="hidden"
+                    name="email"
+                    value="<?= htmlspecialchars($emailFormulario, ENT_QUOTES, 'UTF-8') ?>"
+                >
+
+                <button
+                    type="submit"
+                    name="solicitar_recuperacao"
+                    class="botao-reenvio"
+                    id="botao-reenvio"
+                    disabled
+                >
+                    Aguarde <span id="contador-reenvio"><?= (int) $tempoRestante ?></span>s
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+<?php endif; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contador = document.getElementById('contador-reenvio');
+    const botao = document.getElementById('botao-reenvio');
+
+    if (!contador || !botao) return;
+
+    let tempo = parseInt(contador.textContent) || 60;
+
+    botao.disabled = true;
+
+    const intervalo = setInterval(function() {
+        tempo--;
+
+        contador.textContent = tempo;
+
+        if (tempo <= 0) {
+            clearInterval(intervalo);
+
+            contador.textContent = '';
+            botao.textContent = 'Reenviar link de recuperação';
+            botao.disabled = false;
+        }
+    }, 1000);
+});
+
+function fecharPopup() {
+    const popup = document.getElementById('popup-recuperacao');
+
+    if (popup) {
+        popup.style.display = 'none';
+    }
+}
+</script>
 </body>
 </html>
