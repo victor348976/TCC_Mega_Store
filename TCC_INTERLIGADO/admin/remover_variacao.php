@@ -1,4 +1,8 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 mysqli_report(MYSQLI_REPORT_OFF);
 include __DIR__ . '/../geral/conexao.php';
 
