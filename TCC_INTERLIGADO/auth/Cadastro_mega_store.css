@@ -314,7 +314,7 @@ body {
 }
 
 .auth-image-cadastro {
-  background-image: url("teste_joao.jpeg");
+  background-image: url("img_cadastro.jpg");
   opacity: 1;
 }
 
@@ -358,6 +358,7 @@ body {
 }
 /* Botão de mostrar/ocultar senha */
 .toggle-password {
+  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -365,8 +366,9 @@ body {
   width: 40px;
   height: 100%;
   cursor: pointer;
-  color: #777;
   transition: color 0.3s ease;
+  border: none;
+  outline: none;
 }
 
 .toggle-password:hover {
