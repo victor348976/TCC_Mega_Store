@@ -164,7 +164,7 @@ $sql = "SELECT p.*, ct.nome_categoria, gen.nome_genero,
         FROM tb_produto p
         INNER JOIN tb_categoria ct ON ct.id_categoria = p.id_categoria
         INNER JOIN tb_genero gen ON gen.id_genero = p.id_genero
-        WHERE p.id_categoria = 1
+        WHERE p.id_categoria = 5
           AND p.ativo = 1";
 
 $parametros = [$cor, $cor, $tamanho, $tamanho];

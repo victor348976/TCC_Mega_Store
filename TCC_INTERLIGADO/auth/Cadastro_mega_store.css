@@ -363,7 +363,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
+  width: 30px;
   height: 100%;
   cursor: pointer;
   transition: color 0.3s ease;

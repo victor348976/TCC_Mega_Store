@@ -158,7 +158,7 @@ $sql = "SELECT
         INNER JOIN tb_categoria ct
             ON ct.id_categoria = p.id_categoria
 
-        WHERE p.id_genero IN (2, 4)
+        WHERE p.id_genero = 3
           AND p.id_categoria != 13
           AND p.ativo = 1";
 
