@@ -20,6 +20,13 @@ $erro = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acao = $_POST['acao'] ?? '';
 
+if ($acao === 'logout') {
+    session_unset();
+    session_destroy();
+
+    header("Location: ../auth/Cadastro_mega_store.php");
+    exit;
+}
     
 if ($acao === 'atualizar_usuario') {
     $nome = trim($_POST['nome'] ?? '');
@@ -318,45 +325,55 @@ foreach ($resultadoPedidos as $pedido) {
             </div>
 
             <form method="POST" class="card">
-                <input type="hidden" name="acao" value="atualizar_usuario">
+                <div class="card informacoes-card">
 
-                <div class="campo">
-                    <label>Nome completo</label>
-                    <input type="text" name="nome"
-                        value="<?= htmlspecialchars($usuario['nome_usuario'] ?? '') ?>"
-                        required>
-                </div>
+    <form method="POST">
+        <input type="hidden" name="acao" value="atualizar_usuario">
 
-                <div class="campo">
-                    <label>E-mail</label>
-                    <input type="email"
-                        value="<?= htmlspecialchars($usuario['email'] ?? '') ?>"
-                        disabled>
-                    <small>O e-mail não pode ser alterado por esta página.</small>
-                </div>
+        <div class="campo">
+            <label>Nome completo</label>
+            <input type="text" name="nome"
+                value="<?= htmlspecialchars($usuario['nome_usuario'] ?? '') ?>"
+                required>
+        </div>
 
-                <div class="campo">
-    <label>CPF</label>
-    <input type="text" name="cpf"
-        value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
-        maxlength="11"
-        placeholder="Somente números"
-        <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
-        required>
-    <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
-        <small>O CPF já foi validado e não pode mais ser alterado.</small>
-    <?php endif; ?>
+        <div class="campo">
+            <label>E-mail</label>
+            <input type="email"
+                value="<?= htmlspecialchars($usuario['email'] ?? '') ?>"
+                disabled>
+            <small>O e-mail não pode ser alterado por esta página.</small>
+        </div>
+
+        <div class="campo">
+            <label>CPF</label>
+            <input type="text" name="cpf"
+                value="<?= htmlspecialchars($usuario['cpf'] ?? '') ?>"
+                maxlength="11"
+                placeholder="Somente números"
+                <?= validarCPF($usuario['cpf'] ?? '') ? 'readonly' : '' ?>
+                required>
+            <?php if (validarCPF($usuario['cpf'] ?? '')): ?>
+                <small>O CPF já foi validado e não pode mais ser alterado.</small>
+            <?php endif; ?>
+        </div>
+
+        <div class="campo">
+            <label>Telefone</label>
+            <input type="text" name="telefone"
+                value="<?= htmlspecialchars($usuario['numero'] ?? '') ?>"
+                maxlength="11" placeholder="Somente números" required>
+        </div>
+<div class="botoes-perfil">
+        <button type="submit" class="btn">Salvar alterações</button>
+    </form>
+
+    <form method="POST" class="logout-form">
+        <input type="hidden" name="acao" value="logout">
+        <button type="submit" class="btn">Sair da conta</button>
+    </form>
 </div>
-
-                <div class="campo">
-                    <label>Telefone</label>
-                    <input type="text" name="telefone"
-                        value="<?= htmlspecialchars($usuario['numero'] ?? '') ?>"
-                        maxlength="11" placeholder="Somente números" required>
-                </div>
-
-                <button type="submit" class="btn">Salvar alterações</button>
-            </form>
+</div>
         </section>
 
         <!-- ENDEREÇOS -->
