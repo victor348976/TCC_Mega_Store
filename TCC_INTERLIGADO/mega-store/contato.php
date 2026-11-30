@@ -155,7 +155,13 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             <h1>Contato</h1>
         </div>
         <div class="contact-cards">
-            <a class="contact-card" href="mailto:megastore.comunication@gmail.com">
+            <a
+    class="contact-card"
+    href="https://mail.google.com/mail/?view=cm&to=megastore.comunication@gmail.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Enviar e-mail para a Mega Store pelo Gmail"
+>
                 <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                         <rect x="3" y="5" width="18" height="14" rx="1"></rect>
