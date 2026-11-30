@@ -33,7 +33,7 @@ if (!empty($_SESSION['id_usuario'])) {
  <header id='main-header' class='header'>
         <div class='header__inner'>
             <!-- Logo -->
-            <a href='#' class='header__logo' id='logo'>
+            <a href="../home/Tl_principal.php" class="header__logo" id="logo">
                 <span class='header__logo-text'>MEGA</span>
                 <span class='header__logo-sub'>STORE</span>
             </a>
@@ -44,7 +44,7 @@ if (!empty($_SESSION['id_usuario'])) {
                     <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
                     <li><a href='../mega-store/tecidos.php' class='header__nav-link'>Tecidos</a></li>
                     <li><a href='#sobre' class='header__nav-link'>Sobre</a></li>
-                    <li><a href='#contato' class='header__nav-link'>Contato</a></li>
+                    <li><a href='../mega-store/contato.php' class='header__nav-link'>Contato</a></li>
                 </ul>
             </nav>
 

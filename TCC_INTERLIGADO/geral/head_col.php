@@ -90,7 +90,7 @@ if (!empty($_SESSION['id_usuario'])) {
                 <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
                 <li><a href='#tecidos' class='mobile-nav__link'>Tecidos</a></li>
                 <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
-                <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
+                <li><a href='../mega-store/contato.php' class='mobile-nav__link'>Contato</a></li>
             </ul>
         </div>
     </header>

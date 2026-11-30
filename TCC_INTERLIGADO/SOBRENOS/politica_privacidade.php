@@ -13,6 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <link rel="icon" href="../imagens_design/megastore_icon.png">
+    <link rel="stylesheet" href="../geral/css/cabecalho.css">
     <title>Política de Privacidade | Mega Store</title>
 
     <link rel="stylesheet" href="politica_privacidade.css">
@@ -22,7 +23,7 @@ if (session_status() === PHP_SESSION_NONE) {
 </head>
 <body>
 
-    <?php include("../geral/head.php"); ?>
+      <?php include('../geral/head.php'); ?>
 
     <main class="politica-container">
 
