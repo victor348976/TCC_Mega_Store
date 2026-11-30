@@ -165,14 +165,15 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
                 <p class="contact-label">E-mail</p>
                 <p class="contact-value">megastore.comunication@gmail.com</p>
             </a>
-            <a class="contact-card" href="tel:+5514998991118">
+            <a class="contact-card" href="https://wa.me/5514998991118?text=Ol%C3%A1!%20Tudo%20bem%3F%0A%0AEncontrei%20seu%20contato%20pelo%20site%20e%20gostaria%20de%20obter%20mais%20informa%C3%A7%C3%B5es%20sobre%20seus%20produtos%20e%20servi%C3%A7os.%0A%0APoderia%20me%20ajudar%2C%20por%20favor%3F%0A%0AAguardo%20seu%20retorno.%20Obrigado(a)!" target="_blank" rel="noopener noreferrer">
                 <span class="contact-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                         <path d="M7 3h3l2 5-2.2 1.8a15 15 0 0 0 4.4 4.4L16 12l5 2v3c0 1.1-.9 2-2 2C10.7 19 5 13.3 5 6c0-1.7.7-3 2-3Z"></path>
                     </svg>
                 </span>
-                <p class="contact-label">Telefone</p>
+                <p class="contact-label">WhatsApp</p>
                 <p class="contact-value">+55 14 99899-1118</p>
+                
             </a>
         </div>
     </main>
