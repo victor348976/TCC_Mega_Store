@@ -166,18 +166,23 @@ while ($s = mysqli_fetch_assoc($resultSelos)) {
 $sql = "SELECT p.*, ct.nome_categoria, gen.nome_genero,
                (SELECT ip.caminho_imagem
                 FROM tb_imagem_produto ip
-                INNER JOIN tb_variacao_produto vp2 ON vp2.id_variacao = ip.id_variacao
+                INNER JOIN tb_variacao_produto vp2
+                    ON vp2.id_variacao = ip.id_variacao
                 WHERE vp2.id_produto = p.id_produto
+                  AND vp2.estoque > 0
+                  AND (? = '' OR vp2.cor = ?)
+                  AND (? = '' OR vp2.tamanho = ?)
                 ORDER BY vp2.id_variacao
                 LIMIT 1) AS caminho_imagem
+
         FROM tb_produto p
         INNER JOIN tb_categoria ct ON ct.id_categoria = p.id_categoria
         INNER JOIN tb_genero gen ON gen.id_genero = p.id_genero
         WHERE p.id_categoria = 1
           AND p.ativo = 1";
 
-$parametros = [];
-$tipos = "";
+$parametros = [$cor, $cor, $tamanho, $tamanho];
+$tipos = "ssss";
 
 // Busca por nome
 if ($busca !== '') {
@@ -192,33 +197,28 @@ if ($genero !== '') {
     $parametros[] = $genero;
     $tipos .= "s";
 }
-
-// Filtro por cor
-if ($cor !== '') {
+// Filtros por cor e tamanho
+if ($cor !== '' || $tamanho !== '') {
     $sql .= " AND EXISTS (
                 SELECT 1
                 FROM tb_variacao_produto vp
                 WHERE vp.id_produto = p.id_produto
-                  AND vp.cor = ?
-                  AND vp.estoque > 0
-              )";
-    $parametros[] = $cor;
-    $tipos .= "s";
-}
+                  AND vp.estoque > 0";
 
-// Filtro por tamanho
-if ($tamanho !== '') {
-    $sql .= " AND EXISTS (
-                SELECT 1
-                FROM tb_variacao_produto vp
-                WHERE vp.id_produto = p.id_produto
-                  AND vp.tamanho = ?
-                  AND vp.estoque > 0
-              )";
-    $parametros[] = $tamanho;
-    $tipos .= "s";
-}
+    if ($cor !== '') {
+        $sql .= " AND vp.cor = ?";
+        $parametros[] = $cor;
+        $tipos .= "s";
+    }
 
+    if ($tamanho !== '') {
+        $sql .= " AND vp.tamanho = ?";
+        $parametros[] = $tamanho;
+        $tipos .= "s";
+    }
+
+    $sql .= ")";
+}
 // Filtro por selo
 if ($selo !== '') {
     $sql .= " AND p.selo = ?";

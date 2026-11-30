@@ -127,28 +127,29 @@ $selosLista = mysqli_fetch_all($selos, MYSQLI_ASSOC);
 // Consulta principal
 $sql = "SELECT
             p.*,
-            (
-                SELECT vp3.estoque
-                FROM tb_variacao_produto vp3
-                WHERE vp3.id_produto = p.id_produto
-                ORDER BY vp3.id_variacao
-                LIMIT 1
-            ) AS metragem_disponivel,
+            ct.nome_categoria,
             (
                 SELECT ip.caminho_imagem
                 FROM tb_variacao_produto vp2
-                LEFT JOIN tb_imagem_produto ip
+                INNER JOIN tb_imagem_produto ip
                     ON ip.id_variacao = vp2.id_variacao
                 WHERE vp2.id_produto = p.id_produto
+                  AND vp2.estoque > 0
+                  AND (? = '' OR vp2.cor = ?)
                 ORDER BY vp2.id_variacao
                 LIMIT 1
             ) AS caminho_imagem
+
         FROM tb_produto p
+
+        INNER JOIN tb_categoria ct
+            ON ct.id_categoria = p.id_categoria
+
         WHERE p.id_categoria = 13
           AND p.ativo = 1";
 
-$tipos = '';
-$parametros = [];
+$tipos = 'ss';
+$parametros = [$cor, $cor];
 
 // Busca pelo nome
 if ($busca !== '') {
@@ -156,7 +157,6 @@ if ($busca !== '') {
     $tipos .= 's';
     $parametros[] = "%$busca%";
 }
-
 // Filtro por cor
 if ($cor !== '') {
     $sql .= " AND EXISTS (
@@ -166,23 +166,30 @@ if ($cor !== '') {
                   AND vp.cor = ?
                   AND vp.estoque > 0
               )";
+
     $tipos .= 's';
     $parametros[] = $cor;
 }
 
 // Filtro por metragem mínima
 if ($metragem_min !== '' && is_numeric($metragem_min) && $metragem_min >= 0) {
-    $sql .= " AND (
-                SELECT vp.estoque
+    $sql .= " AND EXISTS (
+                SELECT 1
                 FROM tb_variacao_produto vp
                 WHERE vp.id_produto = p.id_produto
-                ORDER BY vp.id_variacao
-                LIMIT 1
-              ) >= ?";
+                  AND vp.estoque >= ?";
+
     $tipos .= 'd';
     $parametros[] = (float)$metragem_min;
-}
 
+    if ($cor !== '') {
+        $sql .= " AND vp.cor = ?";
+        $tipos .= 's';
+        $parametros[] = $cor;
+    }
+
+    $sql .= ")";
+}
 // Filtro por selo
 if ($selo !== '') {
     $sql .= " AND p.selo = ?";
