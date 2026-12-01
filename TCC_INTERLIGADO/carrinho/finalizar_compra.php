@@ -63,9 +63,10 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
     $listaIds = implode(',', $ids);
 
     $sql = "SELECT
-                p.id_produto,
-                p.nome_produto,
-                p.preco,
+    p.id_produto,
+    p.id_categoria,
+    p.nome_produto,
+    p.preco,
                 ct.nome_categoria,
                 gen.nome_genero,
                 vp.id_variacao,
@@ -91,6 +92,7 @@ function buscarItensCarrinho($con, $id_usuario, $ids)
 AND vp.id_variacao IN ($listaIds)
 GROUP BY
     p.id_produto,
+    p.id_categoria,
     p.nome_produto,
     p.preco,
     ct.nome_categoria,
@@ -1177,28 +1179,44 @@ foreach ($itens as $item) {
                             <?= htmlspecialchars($item['nome_produto']) ?>
                         </strong>
 
-                        <p>
-                            <?= htmlspecialchars($item['nome_categoria'] ?? '') ?>
-                            - <?= htmlspecialchars($item['nome_genero'] ?? '') ?>
-                        </p>
+                        <?php $isTecido = (int)$item['id_categoria'] === 13; ?>
 
-                        <p>
-                            Cor: <?= htmlspecialchars($item['cor']) ?>
-                            | Tamanho: <?= htmlspecialchars($item['tamanho']) ?>
-                        </p>
+<p>
+    <?= htmlspecialchars($item['nome_categoria'] ?? '') ?>
+    <?= $isTecido ? '' :  '- ' . htmlspecialchars($item['nome_genero']) ?>
+</p>
 
-                        <p>
-                            Quantidade: <?= (int) $item['qtd_carrinho'] ?>
-                        </p>
+<p>
+    Cor: <?= htmlspecialchars($item['cor']) ?>
 
-                        <strong>
-                            R$ <?= number_format(
-                                $item['preco'] * $item['qtd_carrinho'],
-                                2,
-                                ',',
-                                '.'
-                            ) ?>
-                        </strong>
+    <?php if (!$isTecido): ?>
+        | Tamanho: <?= htmlspecialchars($item['tamanho']) ?>
+    <?php endif; ?>
+</p>
+
+<p>
+    <?= $isTecido ? 'Metragem (metros):' : 'Quantidade:' ?>
+    <?= (int)$item['qtd_carrinho'] ?>
+</p>
+
+<p>
+    R$ <?= number_format(
+        $item['preco'],
+        2,
+        ',',
+        '.'
+    ) ?>
+    <?= $isTecido ? '/ metro' : '' ?>
+</p>
+
+<strong>
+    R$ <?= number_format(
+        $item['preco'] * $item['qtd_carrinho'],
+        2,
+        ',',
+        '.'
+    ) ?>
+</strong>
 
                     </div>
 
