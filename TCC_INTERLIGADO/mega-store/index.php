@@ -29,7 +29,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     <main id="app-main">
       <section class="hero" aria-label="Coleção Mega Store">
         <img
-          src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=2200&q=90"
+          src="bannerarte.jpeg"
           alt="Editorial de moda contemporânea em preto e branco"
         />
         <div class="hero-copy">
@@ -51,7 +51,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         <div class="category-grid">
           <a href="../mega-store/masculino.php" class="category-tile"
             ><img
-              src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1300&q=85"
+              src="h1.jpeg"
               alt="Editorial masculino em peças de alfaiataria"
               loading="lazy"
             />
@@ -65,7 +65,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             </div></a
           ><a href="../mega-store/feminino.php" class="category-tile"
             ><img
-              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1300&q=85"
+              src="m1c.jpeg"
               alt="Editorial feminino contemporâneo"
               loading="lazy"
             />
@@ -80,7 +80,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
           >
           <a href="../mega-store/calcados.php" class="category-tile"
             ><img
-              src="../home/img/product-blazer.png"
+              src="c1c.jpeg"
               alt="Seleção de calçados da Mega Store"
               loading="lazy"
             />
@@ -91,7 +91,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             </div></a
           ><a href="../mega-store/acessorios.php" class="category-tile"
             ><img
-              src="../home/img/product-silk.png"
+              src="a1c.jpeg"
               alt="Seleção de acessórios da Mega Store"
               loading="lazy"
             />
@@ -113,7 +113,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
       </section>
       <section class="kids-banner" id="tecidos">
         <img
-          src="../imagens_design/pivetes2.png"
+          src="crianca.jpeg"
           alt="Moda infantil em um momento de descoberta"
           loading="lazy"
         />
