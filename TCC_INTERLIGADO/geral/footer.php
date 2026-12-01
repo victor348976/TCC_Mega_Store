@@ -26,7 +26,7 @@
                         <li><a href='#'>FAQ</a></li>
                         <li><a href='#'>Entregas</a></li>
                         <li><a href='#'>Trocas & Devoluções</a></li>
-                        <li><a href='#'>Contato</a></li>
+                        <li><a href='../mega-store/contato.php'>Contato</a></li>
                     </ul>
                 </div>
                 <div class='footer__col'>

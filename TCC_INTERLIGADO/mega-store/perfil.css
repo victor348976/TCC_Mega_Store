@@ -420,3 +420,15 @@
         width: 100%;
     }
 }
+
+.erro-campo {
+    display: block;
+    color: #d93025;
+    font-size: 12px;
+    margin-top: 5px;
+    font-weight: 400;
+}
+
+.campo-invalido {
+    border-color: #d93025 !important;
+}

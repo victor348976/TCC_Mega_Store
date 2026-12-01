@@ -119,10 +119,11 @@ if ($acao === 'atualizar_usuario') {
             $numero <= 0 ||
             $bairro === '' ||
             $cidade === '' ||
-            strlen($estado) !== 2 ||
-            strlen($cep) !== 8
+            strlen($estado) !== 2
         ) {
             $erro = "Confira os dados do endereço.";
+        } elseif (strlen($cep) !== 8) {
+            $erro = "O CEP deve conter exatamente 8 números.";
         } else {
             if ($acao === 'adicionar_endereco') {
                 $sql = "INSERT INTO tb_endereco
@@ -334,7 +335,7 @@ foreach ($resultadoPedidos as $pedido) {
                 <p>Gerencie os dados da sua conta.</p>
             </div>
 
-            <form method="POST" class="card informacoes-card">
+            <form method="POST" class="card informacoes-card" novalidate>
                 <input type="hidden" name="acao" value="atualizar_usuario">
 
                 <div class="campo">
@@ -392,7 +393,7 @@ foreach ($resultadoPedidos as $pedido) {
             </div>
 
             <?php foreach ($enderecos as $endereco): ?>
-                <form method="POST" class="card endereco-card">
+                <form method="POST" class="card endereco-card" novalidate>
                     <input type="hidden" name="acao" value="editar_endereco">
                     <input type="hidden" name="id_endereco"
                         value="<?= (int) $endereco['id_endereco'] ?>">
@@ -401,43 +402,42 @@ foreach ($resultadoPedidos as $pedido) {
 
                     <div class="form-grid">
                         <div class="campo completo">
-                            <label>Rua</label>
-                            <input type="text" name="rua"
-                                value="<?= htmlspecialchars($endereco['rua']) ?>" required>
-                        </div>
+    <label>Rua</label>
+    <input type="text" name="rua" data-campo="rua"
+        value="<?= htmlspecialchars($endereco['rua']) ?>" required>
+</div>
 
                         <div class="campo">
-                            <label>Número</label>
-                            <input type="number" name="numero"
-                                value="<?= htmlspecialchars((string) $endereco['numero']) ?>"
-                                min="1" required>
-                        </div>
+    <label>Número</label>
+    <input type="number" name="numero"
+        value="<?= htmlspecialchars((string) $endereco['numero']) ?>"
+        min="1" required>
+</div>
+                        <div class="campo">
+    <label>Bairro</label>
+    <input type="text" name="bairro" data-campo="bairro"
+        value="<?= htmlspecialchars($endereco['bairro']) ?>" required>
+</div>
 
                         <div class="campo">
-                            <label>Bairro</label>
-                            <input type="text" name="bairro"
-                                value="<?= htmlspecialchars($endereco['bairro']) ?>" required>
-                        </div>
+    <label>Cidade</label>
+    <input type="text" name="cidade" data-campo="cidade"
+        value="<?= htmlspecialchars($endereco['cidade']) ?>" required>
+</div>
 
                         <div class="campo">
-                            <label>Cidade</label>
-                            <input type="text" name="cidade"
-                                value="<?= htmlspecialchars($endereco['cidade']) ?>" required>
-                        </div>
+    <label>Estado</label>
+    <input type="text" name="estado" data-campo="estado"
+        value="<?= htmlspecialchars($endereco['estado']) ?>"
+        maxlength="2" required>
+</div>
 
                         <div class="campo">
-                            <label>Estado</label>
-                            <input type="text" name="estado"
-                                value="<?= htmlspecialchars($endereco['estado']) ?>"
-                                maxlength="2" required>
-                        </div>
-
-                        <div class="campo">
-                            <label>CEP</label>
-                            <input type="text" name="cep"
-                                value="<?= htmlspecialchars($endereco['cep']) ?>"
-                                maxlength="8" required>
-                        </div>
+    <label>CEP</label>
+    <input type="text" name="cep" data-campo="cep"
+        value="<?= htmlspecialchars($endereco['cep']) ?>"
+        maxlength="8" required>
+</div>
 
                         <div class="campo">
                             <label>Complemento</label>
@@ -450,48 +450,49 @@ foreach ($resultadoPedidos as $pedido) {
                 </form>
             <?php endforeach; ?>
 
-            <form method="POST" class="card">
+            <form method="POST" class="card" novalidate>
                 <input type="hidden" name="acao" value="adicionar_endereco">
 
                 <h3>Adicionar novo endereço</h3>
 
                 <div class="form-grid">
-                    <div class="campo completo">
-                        <label>Rua</label>
-                        <input type="text" name="rua" required>
-                    </div>
+    <div class="campo completo">
+        <label>Rua</label>
+        <input type="text" name="rua" data-campo="rua" required>
+    </div>
 
-                    <div class="campo">
-                        <label>Número</label>
-                        <input type="number" name="numero" min="1" required>
-                    </div>
+    <div class="campo">
+        <label>Número</label>
+        <input type="number" name="numero" min="1" required>
+    </div>
 
-                    <div class="campo">
-                        <label>Bairro</label>
-                        <input type="text" name="bairro" required>
-                    </div>
+    <div class="campo">
+        <label>Bairro</label>
+        <input type="text" name="bairro" data-campo="bairro" required>
+    </div>
 
-                    <div class="campo">
-                        <label>Cidade</label>
-                        <input type="text" name="cidade" required>
-                    </div>
+    <div class="campo">
+        <label>Cidade</label>
+        <input type="text" name="cidade" data-campo="cidade" required>
+    </div>
 
-                    <div class="campo">
-                        <label>Estado</label>
-                        <input type="text" name="estado" maxlength="2" required>
-                    </div>
+    <div class="campo">
+        <label>Estado</label>
+        <input type="text" name="estado" data-campo="estado"
+            maxlength="2" required>
+    </div>
 
-                    <div class="campo">
-                        <label>CEP</label>
-                        <input type="text" name="cep" maxlength="8" required>
-                    </div>
+    <div class="campo">
+        <label>CEP</label>
+        <input type="text" name="cep" data-campo="cep"
+            maxlength="8" required>
+    </div>
 
-                    <div class="campo">
-                        <label>Complemento</label>
-                        <input type="text" name="complemento">
-                    </div>
-                </div>
-
+    <div class="campo">
+        <label>Complemento</label>
+        <input type="text" name="complemento">
+    </div>
+</div>
                 <button type="submit" class="btn">Cadastrar endereço</button>
             </form>
 
@@ -575,6 +576,145 @@ function mostrarSecao(id, botao) {
     document.getElementById(id).classList.add('ativa');
     botao.classList.add('ativo');
 }
+function mostrarSecao(id, botao) {
+    document.querySelectorAll('.secao').forEach(secao => {
+        secao.classList.remove('ativa');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('ativo');
+    });
+
+    document.getElementById(id).classList.add('ativa');
+    botao.classList.add('ativo');
+}
+
+// Validação personalizada dos formulários
+document.querySelectorAll('form[novalidate]').forEach(form => {
+
+    const campos = form.querySelectorAll('input[required]');
+
+    function validarCampo(campo) {
+        const valor = campo.value.trim();
+        const numero = valor.replace(/\D/g, '');
+        let erro = '';
+
+        if (valor === '') {
+            const mensagens = {
+                nome: 'Preencha seu nome.',
+                cpf: 'Preencha o CPF.',
+                telefone: 'Preencha o telefone.',
+                rua: 'Preencha a rua.',
+                numero: 'Informe o número.',
+                bairro: 'Preencha o bairro.',
+                cidade: 'Preencha a cidade.',
+                estado: 'Informe o estado.',
+                cep: 'Preencha o CEP.'
+            };
+
+            erro = mensagens[campo.name] || 'Preencha este campo.';
+
+        } else if (campo.name === 'cpf' && numero.length !== 11) {
+            erro = 'O CPF deve conter 11 números.';
+
+        } else if (campo.name === 'telefone' && ![10, 11].includes(numero.length)) {
+            erro = 'Informe um telefone válido.';
+
+        } else if (campo.name === 'cep' && numero.length !== 8) {
+            erro = 'O CEP deve conter exatamente 8 números.';
+
+        } else if (campo.name === 'estado' && valor.length !== 2) {
+            erro = 'Informe a sigla do estado.';
+
+        } else if (campo.name === 'numero' && Number(valor) <= 0) {
+            erro = 'Informe um número válido.';
+        }
+
+        let mensagem = campo.parentElement.querySelector('.erro-campo');
+
+        if (!mensagem) {
+            mensagem = document.createElement('small');
+            mensagem.className = 'erro-campo';
+            campo.insertAdjacentElement('afterend', mensagem);
+        }
+
+        mensagem.textContent = erro;
+        mensagem.style.display = erro ? 'block' : 'none';
+
+        campo.classList.toggle('campo-invalido', erro !== '');
+
+        return erro === '';
+    }
+
+    campos.forEach(campo => {
+
+        campo.addEventListener('blur', () => {
+            validarCampo(campo);
+        });
+
+        campo.addEventListener('input', () => {
+            validarCampo(campo);
+        });
+
+    });
+
+    form.addEventListener('submit', function(event) {
+        let valido = true;
+
+        campos.forEach(campo => {
+            if (!validarCampo(campo)) {
+                valido = false;
+            }
+        });
+
+        if (!valido) {
+            event.preventDefault();
+        }
+    });
+
+});
+// Busca automática de endereço pelo CEP
+document.querySelectorAll('.endereco-card, form[novalidate]').forEach(form => {
+
+    if (!form.querySelector('[data-campo="cep"]')) {
+        return;
+    }
+
+    const campoCEP = form.querySelector('[data-campo="cep"]');
+
+    campoCEP.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 8);
+    });
+
+    campoCEP.addEventListener('blur', async function() {
+
+        const cep = this.value.replace(/\D/g, '');
+
+        if (cep.length !== 8) {
+            return;
+        }
+
+        try {
+            const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            const dados = await resposta.json();
+
+            if (dados.erro) {
+                alert('CEP não encontrado.');
+                return;
+            }
+
+            form.querySelector('[data-campo="rua"]').value = dados.logradouro || '';
+            form.querySelector('[data-campo="bairro"]').value = dados.bairro || '';
+            form.querySelector('[data-campo="cidade"]').value = dados.localidade || '';
+            form.querySelector('[data-campo="estado"]').value = dados.uf || '';
+
+        } catch (erro) {
+            alert('Não foi possível consultar o CEP. Tente novamente.');
+        }
+
+    });
+
+});
 </script>
 <?php include('../geral/footer.php'); ?>
 </body>
