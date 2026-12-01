@@ -25,7 +25,7 @@
     $data = date('Y/m/d');
     //echo "$data";
      if(isset($_POST["cadastrar"])){
-       $user="User#".rand(100000, 999999);//$_POST["user"];
+       $user="";//$_POST["user"];
        $mail = isset($_POST["mail"]) ? trim($_POST["mail"]) : '';
        $tel = isset($_POST["tel"]) ? trim($_POST["tel"]) : '';
        $telefone = preg_replace('/\D/', '', $tel);

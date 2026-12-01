@@ -180,16 +180,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$pagamento) {
 
     $formaPagamento = (int) ($_POST['forma_pagamento'] ?? 0);
 
-    echo "<pre>";
-var_dump([
-    'nome' => $nome,
-    'email' => $email,
-    'cpf_enviado' => $cpf,
-    'cpf_banco' => $cpfAtual,
-    'cpf_validado' => $cpfJaCadastrado,
-    'telefone' => $telefone,
-    'telefone_tamanho' => strlen($telefone)
-]);
 echo "</pre>";
 /* Validação dos dados pessoais */
 $cpfAtual = preg_replace('/\D/', '', $usuario['cpf'] ?? '');
