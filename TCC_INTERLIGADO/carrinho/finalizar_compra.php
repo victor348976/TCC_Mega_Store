@@ -494,12 +494,29 @@ $dadosPagamento = null;
 if ($pagamento > 0) {
 
     $sql = "SELECT
+            v.id_venda,
             v.status_venda,
             v.valor_total,
-            pg.id_forma_pagamento
+            v.data_pedido,
+            pg.id_forma_pagamento,
+            u.nome_usuario,
+            u.email,
+            u.cpf,
+            u.numero,
+            e.rua,
+            e.numero AS numero_endereco,
+            e.bairro,
+            e.cidade,
+            e.estado,
+            e.cep,
+            e.complemento
         FROM tb_venda v
         INNER JOIN tb_pagamento pg
             ON pg.id_venda = v.id_venda
+        INNER JOIN tb_usuario u
+            ON u.id_usuario = v.id_usuario
+        INNER JOIN tb_endereco e
+            ON e.id_endereco = v.id_endereco
         WHERE v.id_venda = ?
         AND v.id_usuario = ?
         LIMIT 1";
@@ -520,6 +537,31 @@ if ($pagamento > 0) {
     );
 
     mysqli_stmt_close($stmt);
+
+    $produtosPagamento = [];
+
+    if ($dadosPagamento) {
+        $sqlProdutos = "SELECT pv.quantidade,
+                               pv.preco_unitario,
+                               p.nome_produto,
+                               vp.cor,
+                               vp.tamanho
+                        FROM tb_produto_venda pv
+                        INNER JOIN tb_variacao_produto vp
+                            ON vp.id_variacao = pv.id_variacao
+                        INNER JOIN tb_produto p
+                            ON p.id_produto = vp.id_produto
+                        WHERE pv.id_venda = ?";
+
+        $stmtProdutos = mysqli_prepare($con, $sqlProdutos);
+        mysqli_stmt_bind_param($stmtProdutos, "i", $pagamento);
+        mysqli_stmt_execute($stmtProdutos);
+        $produtosPagamento = mysqli_fetch_all(
+            mysqli_stmt_get_result($stmtProdutos),
+            MYSQLI_ASSOC
+        );
+        mysqli_stmt_close($stmtProdutos);
+    }
 }
 
 /* Busca os produtos para exibição */
@@ -798,63 +840,339 @@ foreach ($itens as $item) {
 
         <?php elseif ((int) $dadosPagamento['id_forma_pagamento'] === 1): ?>
 
-            <h3>Boleto demonstrativo</h3>
+            <?php
+            $vencimentoBoleto = date('Y-m-d', strtotime('+3 days'));
+            $cpfBoleto = preg_replace('/\D/', '', $dadosPagamento['cpf'] ?? '');
 
-            <div style="
-                border:1px dashed #999;
-                padding:20px;
-                margin-top:20px;
-                text-align:left;
-            ">
+            if (strlen($cpfBoleto) === 11) {
+                $cpfFormatado = substr($cpfBoleto, 0, 3) . '.'
+                    . substr($cpfBoleto, 3, 3) . '.'
+                    . substr($cpfBoleto, 6, 3) . '-'
+                    . substr($cpfBoleto, 9, 2);
+            } else {
+                $cpfFormatado = $dadosPagamento['cpf'] ?: 'Não informado';
+            }
 
-                <h2 style="text-align:center;">
-                    MEGA STORE
-                </h2>
+            $cepBoleto = preg_replace('/\D/', '', $dadosPagamento['cep'] ?? '');
+            $cepFormatado = strlen($cepBoleto) === 8
+                ? substr($cepBoleto, 0, 5) . '-' . substr($cepBoleto, 5, 3)
+                : 'Não informado';
 
-                <p>
-                    <strong>Pedido:</strong>
-                    #<?= $pagamento ?>
-                </p>
+            $sequencia = str_pad((string) $pagamento, 10, '0', STR_PAD_LEFT);
+            $valorCentavos = (int) round(((float) $dadosPagamento['valor_total']) * 100);
+            $codigoLivre = $sequencia . str_pad((string) $valorCentavos, 10, '0', STR_PAD_LEFT);
 
-                <p>
-                    <strong>Valor:</strong>
-                    R$ <?= number_format(
-                        $dadosPagamento['valor_total'],
-                        2,
-                        ',',
-                        '.'
-                    ) ?>
-                </p>
+            $linhaDigitavel = substr($codigoLivre, 0, 5) . '.'
+                . substr($codigoLivre, 5, 5) . ' '
+                . substr($codigoLivre, 10, 5) . '.'
+                . substr($codigoLivre, 15, 6) . ' '
+                . substr($codigoLivre, 21, 5) . '.'
+                . substr($codigoLivre, 26, 6) . ' '
+                . substr($codigoLivre, 32, 1) . ' '
+                . str_pad((string) $valorCentavos, 14, '0', STR_PAD_LEFT);
 
-                <p>
-                    <strong>Vencimento:</strong>
-                    <?= date('d/m/Y', strtotime('+3 days')) ?>
-                </p>
+            $barcode = str_pad($codigoLivre . str_pad((string) $valorCentavos, 14, '0', STR_PAD_LEFT), 44, '0');
+            ?>
 
-                <p>
-                    <strong>Linha digitável:</strong>
-                </p>
+            <style>
+                .boleto-area {
+                    width: 100%;
+                    max-width: 820px;
+                    margin: 20px auto 0;
+                    background: #fff;
+                    color: #111;
+                    border: 1px solid #222;
+                    text-align: left;
+                    font-family: Arial, Helvetica, sans-serif;
+                }
 
-                <p style="
-                    word-break:break-all;
-                    font-family:monospace;
-                ">
-                    00000.00000 00000.000000 00000.000000 0 00000000000000
-                </p>
+                .boleto-cabecalho {
+                    display: grid;
+                    grid-template-columns: 150px 1fr 150px;
+                    align-items: center;
+                    min-height: 70px;
+                    border-bottom: 2px solid #111;
+                }
 
-                <p style="text-align:center; font-size:12px;">
-                    CÓDIGO FICTÍCIO PARA DEMONSTRAÇÃO
-                </p>
+                .boleto-logo,
+                .boleto-banco,
+                .boleto-vencimento {
+                    padding: 10px;
+                }
 
+                .boleto-logo {
+                    font-size: 22px;
+                    font-weight: 800;
+                    border-right: 1px solid #111;
+                }
+
+                .boleto-banco {
+                    text-align: center;
+                    font-size: 20px;
+                    font-weight: 800;
+                }
+
+                .boleto-vencimento {
+                    text-align: right;
+                    border-left: 1px solid #111;
+                }
+
+                .boleto-grade {
+                    display: grid;
+                    grid-template-columns: 2fr 1fr 1fr;
+                    border-bottom: 1px solid #111;
+                }
+
+                .boleto-campo {
+                    min-height: 55px;
+                    padding: 7px 10px;
+                    border-right: 1px solid #111;
+                }
+
+                .boleto-campo:last-child {
+                    border-right: none;
+                }
+
+                .boleto-campo small {
+                    display: block;
+                    margin-bottom: 3px;
+                    font-size: 9px;
+                    text-transform: uppercase;
+                }
+
+                .boleto-campo strong {
+                    font-size: 13px;
+                }
+
+                .boleto-itens {
+                    border-bottom: 1px solid #111;
+                }
+
+                .boleto-item {
+                    display: grid;
+                    grid-template-columns: 1fr 90px 90px;
+                    gap: 8px;
+                    padding: 8px 10px;
+                    border-bottom: 1px solid #ddd;
+                    font-size: 12px;
+                }
+
+                .boleto-item:last-child {
+                    border-bottom: none;
+                }
+
+                .boleto-dados {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    border-bottom: 1px solid #111;
+                }
+
+                .boleto-dados .boleto-campo {
+                    border-bottom: 1px solid #111;
+                }
+
+                .boleto-instrucoes {
+                    display: grid;
+                    grid-template-columns: 2fr 1fr;
+                    min-height: 110px;
+                }
+
+                .boleto-instrucoes div {
+                    padding: 10px;
+                    border-right: 1px solid #111;
+                    font-size: 12px;
+                }
+
+                .boleto-instrucoes div:last-child {
+                    border-right: none;
+                    text-align: right;
+                }
+
+                .linha-digitavel-boleto {
+                    padding: 12px 10px 5px;
+                    font-family: 'Courier New', monospace;
+                    font-size: 16px;
+                    font-weight: 700;
+                    text-align: center;
+                    word-break: break-word;
+                }
+
+                .codigo-barras {
+                    height: 72px;
+                    margin: 8px 12px 10px;
+                    background: repeating-linear-gradient(
+                        90deg,
+                        #111 0,
+                        #111 2px,
+                        #fff 2px,
+                        #fff 4px,
+                        #111 4px,
+                        #111 5px,
+                        #fff 5px,
+                        #fff 8px
+                    );
+                }
+
+                .boleto-acoes {
+                    display: flex;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-top: 15px;
+                }
+
+                .boleto-acoes button,
+                .boleto-acoes a {
+                    display: inline-block;
+                    padding: 12px 18px;
+                    border: 1px solid #222;
+                    border-radius: 6px;
+                    background: #222;
+                    color: #fff;
+                    font-size: 14px;
+                    text-decoration: none;
+                    cursor: pointer;
+                }
+
+                @media (max-width: 600px) {
+                    .boleto-cabecalho {
+                        grid-template-columns: 100px 1fr;
+                    }
+
+                    .boleto-vencimento {
+                        grid-column: 1 / -1;
+                        border-left: none;
+                        border-top: 1px solid #111;
+                    }
+
+                    .boleto-grade,
+                    .boleto-dados,
+                    .boleto-instrucoes {
+                        grid-template-columns: 1fr;
+                    }
+
+                    .boleto-campo,
+                    .boleto-instrucoes div {
+                        border-right: none;
+                        border-bottom: 1px solid #111;
+                    }
+
+                    .boleto-item {
+                        grid-template-columns: 1fr;
+                    }
+                }
+
+                @media print {
+                    body * {
+                        visibility: hidden;
+                    }
+
+                    .boleto-area,
+                    .boleto-area * {
+                        visibility: visible;
+                    }
+
+                    .boleto-area {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                        max-width: none;
+                        border: 1px solid #000;
+                    }
+
+                    .boleto-acoes {
+                        display: none;
+                    }
+                }
+            </style>
+
+            <h3>Boleto bancário</h3>
+
+            <div class="boleto-area" id="boletoImpresso">
+                <div class="boleto-cabecalho">
+                    <div class="boleto-logo">MEGA STORE</div>
+                    <div class="boleto-banco">Bancário | 237-2</div>
+                    <div class="boleto-vencimento">
+                        <small>Vencimento</small><br>
+                        <strong><?= date('d/m/Y', strtotime($vencimentoBoleto)) ?></strong>
+                    </div>
+                </div>
+
+                <div class="boleto-grade">
+                    <div class="boleto-campo">
+                        <small>Beneficiário</small>
+                        <strong>Mega Store Comércio de Produtos Ltda.</strong>
+                    </div>
+                    <div class="boleto-campo">
+                        <small>Nosso número</small>
+                        <strong><?= $sequencia ?></strong>
+                    </div>
+                    <div class="boleto-campo">
+                        <small>Valor do documento</small>
+                        <strong>R$ <?= number_format((float) $dadosPagamento['valor_total'], 2, ',', '.') ?></strong>
+                    </div>
+                </div>
+
+                <div class="boleto-dados">
+                    <div class="boleto-campo">
+                        <small>Pagador</small>
+                        <strong><?= htmlspecialchars($dadosPagamento['nome_usuario']) ?></strong>
+                    </div>
+                    <div class="boleto-campo">
+                        <small>CPF / CNPJ</small>
+                        <strong><?= htmlspecialchars($cpfFormatado) ?></strong>
+                    </div>
+                    <div class="boleto-campo">
+                        <small>Endereço</small>
+                        <strong>
+                            <?= htmlspecialchars($dadosPagamento['rua'] . ', ' . $dadosPagamento['numero_endereco'] . ', ' . $dadosPagamento['bairro']) ?>
+                        </strong>
+                    </div>
+                    <div class="boleto-campo">
+                        <small>Cidade / Estado / CEP</small>
+                        <strong>
+                            <?= htmlspecialchars($dadosPagamento['cidade'] . ' - ' . $dadosPagamento['estado'] . ' | CEP ' . $cepFormatado) ?>
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="boleto-itens">
+                    <?php foreach ($produtosPagamento as $produto): ?>
+                        <div class="boleto-item">
+                            <div>
+                                <strong><?= htmlspecialchars($produto['nome_produto']) ?></strong>
+                                <?= ($produto['cor'] !== '' ? ' — Cor: ' . htmlspecialchars($produto['cor']) : '') ?>
+                                <?= ($produto['tamanho'] !== '' ? ' — Tam.: ' . htmlspecialchars($produto['tamanho']) : '') ?>
+                            </div>
+                            <div>Qtd.: <?= (int) $produto['quantidade'] ?></div>
+                            <div>R$ <?= number_format((float) $produto['preco_unitario'] * (int) $produto['quantidade'], 2, ',', '.') ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="boleto-instrucoes">
+                    <div>
+                        <strong>Instruções:</strong><br>
+                        Após o vencimento, este boleto não poderá ser utilizado para pagamento.<br>
+                        Pedido: #<?= (int) $pagamento ?>
+                    </div>
+                    <div>
+                        <small>(=) Valor cobrado</small><br>
+                        <strong>R$ <?= number_format((float) $dadosPagamento['valor_total'], 2, ',', '.') ?></strong>
+                    </div>
+                </div>
+
+                <div class="linha-digitavel-boleto">
+                    <?= htmlspecialchars($linhaDigitavel) ?>
+                </div>
+                <div class="codigo-barras" title="<?= htmlspecialchars($barcode) ?>"></div>
             </div>
 
-            <p style="color:#a00000; margin-top:15px;">
-                <strong>
-                    ATENÇÃO: ESTE BOLETO NÃO POSSUI VALOR PARA PAGAMENTO.
-                </strong>
-            </p>
+            <div class="boleto-acoes">
+                <button type="button" onclick="window.print()">Imprimir boleto</button>
+            </div>
 
-                <?php endif; ?>
+        <?php endif; ?>
 
     </div>
 
@@ -1072,7 +1390,7 @@ foreach ($itens as $item) {
             value="1"
             <?= $formaPagamento === 1 ? 'checked' : '' ?>
         >
-        Boleto (demonstração)
+        Boleto
     </label>
 
     <label>
