@@ -246,7 +246,7 @@ if ($ordem === 'menor') {
 } elseif ($ordem === 'maior') {
     $sql .= " ORDER BY p.preco DESC";
 } else {
-    $sql .= " ORDER BY p.id_produto DESC";
+    $sql .= " ORDER BY RAND()";
 }
 
 // Executar consulta

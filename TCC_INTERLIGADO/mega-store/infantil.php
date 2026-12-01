@@ -228,7 +228,7 @@ if ($ordem === 'menor_preco') {
 } elseif ($ordem === 'maior_preco') {
     $sql .= " ORDER BY p.preco DESC";
 } else {
-    $sql .= " ORDER BY p.id_produto DESC";
+    $sql .= " ORDER BY RAND()";
 }
 
 $stmt = mysqli_prepare($con, $sql);

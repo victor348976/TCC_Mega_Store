@@ -1,9 +1,106 @@
 
-<?php
-if (session_status() !== PHP_SESSION_ACTIVE) {
+ <?php
+include('../geral/conexao.php');
+
+if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+$idUsuario = $_SESSION['id_usuario'] ?? null;
+
+// Salvar ou remover produto dos favoritos
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao_salvar'])) {
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (!$idUsuario) {
+        echo json_encode([
+            'sucesso' => false,
+            'login' => false
+        ]);
+        exit;
+    }
+
+    $idProduto = (int) ($_POST['id_produto'] ?? 0);
+
+    $stmt = mysqli_prepare(
+        $con,
+        'SELECT id_produto_salvo
+         FROM tb_produto_salvo
+         WHERE id_usuario = ? AND id_produto = ?
+         LIMIT 1'
+    );
+
+    mysqli_stmt_bind_param($stmt, 'ii', $idUsuario, $idProduto);
+    mysqli_stmt_execute($stmt);
+    $resultadoSalvo = mysqli_stmt_get_result($stmt);
+    $produtoSalvo = mysqli_fetch_assoc($resultadoSalvo);
+    mysqli_stmt_close($stmt);
+
+    if ($produtoSalvo) {
+
+        $stmt = mysqli_prepare(
+            $con,
+            'DELETE FROM tb_produto_salvo
+             WHERE id_usuario = ? AND id_produto = ?'
+        );
+
+        mysqli_stmt_bind_param($stmt, 'ii', $idUsuario, $idProduto);
+        $salvo = false;
+
+    } else {
+
+        $stmt = mysqli_prepare(
+            $con,
+            'INSERT INTO tb_produto_salvo (id_usuario, id_produto)
+             VALUES (?, ?)'
+        );
+
+        mysqli_stmt_bind_param($stmt, 'ii', $idUsuario, $idProduto);
+        $salvo = true;
+    }
+
+    $sucesso = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    echo json_encode([
+        'sucesso' => $sucesso,
+        'salvo' => $salvo
+    ]);
+
+    exit;
+}
+
+
+// Produtos novos ou exclusivos, escolhidos aleatoriamente
+$sql = "SELECT
+            p.id_produto,
+            p.nome_produto,
+            p.preco,
+            p.selo,
+            ct.nome_categoria,
+            ip.caminho_imagem
+        FROM tb_produto p
+        INNER JOIN tb_categoria ct
+            ON ct.id_categoria = p.id_categoria
+        INNER JOIN tb_variacao_produto vp
+            ON vp.id_produto = p.id_produto
+        INNER JOIN tb_imagem_produto ip
+            ON ip.id_variacao = vp.id_variacao
+        WHERE p.ativo = 1
+        AND p.id_categoria != 13
+          AND LOWER(TRIM(p.selo)) IN ('novo', 'exclusivo')
+          AND vp.id_variacao = (
+              SELECT MIN(vp2.id_variacao)
+              FROM tb_variacao_produto vp2
+              WHERE vp2.id_produto = p.id_produto
+          )
+        ORDER BY RAND()
+        LIMIT 6";
+
+$r = mysqli_query($con, $sql);
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
@@ -110,6 +207,71 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
           <p id="featured-description">Peças exclusivas selecionadas para você.</p>
         </div>
         <div class="product-grid" id="home-products"></div>
+        <div class='products__header reveal'>
+        </div>
+
+        <div class='products__grid'>
+
+    <?php while ($x = mysqli_fetch_assoc($r)):
+
+        $idProduto = (int) $x['id_produto'];
+        
+
+        $selo = strtolower(trim($x['selo']));
+    ?>
+
+        <article class='product-card reveal'>
+
+            <div class='product-card__image-wrapper'>
+
+                <a href='../mega-store/tela_produto.php?id_produto=<?= $idProduto ?>'>
+                    <img
+                        src='../produtos/uploads/<?= htmlspecialchars($x['caminho_imagem']) ?>'
+                        alt='<?= htmlspecialchars($x['nome_produto']) ?>'
+                        class='product-card__image'
+                    >
+                </a>
+
+                <span class='product-card__badge'>
+                    <?= ucfirst($selo) ?>
+                </span>
+
+                <button
+    type='button'
+    class='salvar-produto'
+    data-id='<?= $idProduto ?>'
+    aria-label='Salvar produto'
+>
+    <img
+        src='../imagens_design/img_nsalvo.png'
+        alt=''
+    >
+</button>
+
+            </div>
+
+            <a
+                href='../mega-store/tela_produto.php?id_produto=<?= $idProduto ?>'
+                class='product-card__info'
+            >
+                <h3 class='product-card__name'>
+                    <?= htmlspecialchars($x['nome_produto']) ?>
+                </h3>
+
+                <p class='product-card__category'>
+                    <?= htmlspecialchars($x['nome_categoria']) ?>
+                </p>
+
+                <p class='product-card__price'>
+                    R$ <?= number_format((float) $x['preco'], 2, ',', '.') ?>
+                </p>
+            </a>
+
+        </article>
+
+    <?php endwhile; ?>
+
+</div>
       </section>
       <section class="kids-banner" id="tecidos">
         <img
