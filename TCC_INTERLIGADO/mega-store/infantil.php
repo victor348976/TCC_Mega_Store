@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function() {
           <span class="eyebrow">Mega Store · Pequenos momentos</span>
           <h1>Feito para<br />descobrir</h1>
           <p>Conforto e liberdade para acompanhar cada nova aventura.</p>
-          <a class="button" href="#produtos">Explorar sessão</a>
+          <a class="button" href="#produtos">Explorar seção</a>
         </div>
       </section>
       <section class="container" id="produtos">

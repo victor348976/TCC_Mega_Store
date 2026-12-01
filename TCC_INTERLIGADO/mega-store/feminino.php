@@ -314,7 +314,7 @@ $resultado = mysqli_stmt_get_result($stmt);
           <span class="eyebrow">Mega Store · Coleção</span>
           <h1>Sessão<br />feminina</h1>
           <p>Design, atitude e a sofisticação que é só sua.</p>
-          <a class="button" href="#produtos">Explorar sessão</a>
+          <a class="button" href="#produtos">Explorar seção</a>
         </div>
       </section>
       <section class="container" id="produtos">

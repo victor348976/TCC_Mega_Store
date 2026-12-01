@@ -123,7 +123,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
           <p>
             Peças feitas para acompanhar o ritmo e a alegria de cada momento.
           </p>
-          <a class="button" href="../mega-store/infantil.php">Explorar sessão</a>
+          <a class="button" href="../mega-store/infantil.php">Explorar seção</a>
         </div>
       </section>
       <section class="section container" id="sobre">
