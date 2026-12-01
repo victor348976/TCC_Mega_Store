@@ -7,59 +7,9 @@
     'use strict';
 
     // ─── DOM References ───
-    const header       = document.getElementById('main-header');
     const nlForm       = document.getElementById('newsletter-form');
     const nlFeedback   = document.getElementById('newsletter-feedback');
     const reveals      = document.querySelectorAll('.reveal');
-
-    // ─── State ───
-    let lastScrollY    = 0;
-    let headerHidden   = false;
-    const scrollThreshold = 80;
-
-    /* ═════════════════════════════════════════════════════════
-       1. STICKY HEADER — Hide on scroll down, show on scroll up
-       ═════════════════════════════════════════════════════════ */
-    function handleScroll() {
-        const currentScrollY = window.scrollY;
-
-        // Don't hide if we're near the very top
-        if (currentScrollY <= scrollThreshold) {
-            if (headerHidden) {
-                header.classList.remove('header--hidden');
-                headerHidden = false;
-            }
-            lastScrollY = currentScrollY;
-            return;
-        }
-
-        // Scrolling DOWN → hide
-        if (currentScrollY > lastScrollY && !headerHidden) {
-            header.classList.add('header--hidden');
-            headerHidden = true;
-        }
-
-        // Scrolling UP → show
-        if (currentScrollY < lastScrollY && headerHidden) {
-            header.classList.remove('header--hidden');
-            headerHidden = false;
-        }
-
-        lastScrollY = currentScrollY;
-    }
-
-    // Throttle scroll handler for performance
-    let scrollTicking = false;
-    window.addEventListener('scroll', function () {
-        if (!scrollTicking) {
-            window.requestAnimationFrame(function () {
-                handleScroll();
-                scrollTicking = false;
-            });
-            scrollTicking = true;
-        }
-    }, { passive: true });
-
 
     /* ═════════════════════════════════════════════════════════
        2. REVEAL ON SCROLL (Intersection Observer)

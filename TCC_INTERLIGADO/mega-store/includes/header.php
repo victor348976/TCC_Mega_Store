@@ -35,4 +35,5 @@
         <span></span><span></span><span></span>
     </button>
 </header>
+<script src="../geral/js/cabecalho.js" defer></script>
 <script src="../mega-store/assets/js/menu.js" defer></script>

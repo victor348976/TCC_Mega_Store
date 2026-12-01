@@ -15,6 +15,7 @@ $usuarios = mysqli_fetch_all($usuariosSql, MYSQLI_ASSOC);
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="admin.css">
     <script src="admin.js" defer></script>
+    <script src="../geral/js/cabecalho.js" defer></script>
 </head>
 <body>
     <header class="header">

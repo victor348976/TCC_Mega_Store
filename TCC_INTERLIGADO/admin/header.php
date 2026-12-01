@@ -32,3 +32,4 @@ $linksAdmin = [
     </a>
   </div>
 </header>
+<script src="../geral/js/cabecalho.js" defer></script>

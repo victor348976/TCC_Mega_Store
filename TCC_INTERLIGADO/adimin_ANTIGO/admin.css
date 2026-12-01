@@ -59,7 +59,12 @@ a {
     background: var(--header-bg);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px)
+    -webkit-backdrop-filter: blur(16px);
+    transition: transform .45s cubic-bezier(.22, 1, .36, 1)
+}
+
+.header--hidden {
+    transform: translateY(-100%)
 }
 
 .header__inner {
@@ -912,5 +917,9 @@ th {
     *::after {
         scroll-behavior: auto !important;
         transition-duration: .01ms !important
+    }
+
+    .header {
+        transition-duration: .45s !important
     }
 }

@@ -1,5 +1,6 @@
 .store-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 30;
     display: flex;
     min-height: 84px;
@@ -11,6 +12,7 @@
     background: #ffffff;
     color: #111111;
     font-family: "DM Sans", Arial, sans-serif;
+    transition: transform .45s cubic-bezier(.22, 1, .36, 1);
 }
 
 .store-header a {
@@ -57,6 +59,29 @@
     font-weight: 400;
     letter-spacing: 2px;
     text-transform: uppercase;
+}
+
+.store-navigation a {
+    position: relative;
+    padding: 4px 0;
+}
+
+.store-navigation a::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s ease;
+}
+
+.store-navigation a:hover::after,
+.store-navigation a.is-active::after {
+    transform: scaleX(1);
 }
 
 .store-navigation a:hover,
@@ -304,12 +329,14 @@
 }
 
 .header__nav-link:hover,
+.header__nav-link.is-active,
 .header__account-link:hover,
 .header__icon-btn:hover {
     color: #000;
 }
 
 .header__nav-link:hover::after,
+.header__nav-link.is-active::after,
 .header__nav-link:focus-visible::after,
 .header__nav-link:active::after {
     transform: scaleX(1);
@@ -487,6 +514,7 @@
 }
 
 .mobile-nav .mobile-nav__link {
+    position: relative;
     display: inline-block;
     color: #000;
     font-family: "Playfair Display", Georgia, serif;
@@ -495,6 +523,23 @@
     letter-spacing: 3px;
     text-transform: uppercase;
     transition: opacity .3s ease, transform .2s ease;
+}
+
+.mobile-nav .mobile-nav__link::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.mobile-nav .mobile-nav__link.is-active::after {
+    transform: scaleX(1);
 }
 
 .mobile-nav .mobile-nav__link:hover,
@@ -508,7 +553,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .header,
     .header *,
     .header *::before,
     .header *::after,

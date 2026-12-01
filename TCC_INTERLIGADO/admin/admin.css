@@ -37,7 +37,11 @@ a {
   background: rgba(255, 255, 255, .92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transition: background .3s ease;
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), background .3s ease;
+}
+
+.header--hidden {
+  transform: translateY(-100%);
 }
 
 .header__inner {
