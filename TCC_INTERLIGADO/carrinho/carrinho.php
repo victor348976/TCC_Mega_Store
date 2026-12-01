@@ -536,7 +536,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 <body data-page="carrinho">
 
 <?php include ('../geral/head.php'); ?>
-
+<br><br>
 <main class="cart-container">
     <?php if (!$logado): ?>
 
