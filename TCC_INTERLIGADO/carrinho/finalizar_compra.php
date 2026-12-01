@@ -11,6 +11,7 @@ require_once __DIR__ . '/../geral/validar_cpf.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
     <title>Finalizar compra</title>
     <link rel="stylesheet" href="finalizar.css">
     <link rel="stylesheet" href="../geral/css/cabecalho.css">
