@@ -523,7 +523,7 @@ foreach ($resultadoPedidos as $pedido) {
 
                         <div class="pedido-topo">
                             <div>
-                                <h3>Pedido #<?= (int) $pedido['id_venda'] ?></h3>
+                                <h3>Nº do pedido #<?= (int) $pedido['id_venda'] ?></h3>
                                 <small>
                                     <?= date('d/m/Y', strtotime($pedido['data_pedido'])) ?>
                                 </small>
