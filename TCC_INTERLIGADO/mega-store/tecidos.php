@@ -129,6 +129,11 @@ $sql = "SELECT
             p.*,
             ct.nome_categoria,
             (
+                SELECT SUM(vp3.estoque)
+                FROM tb_variacao_produto vp3
+                WHERE vp3.id_produto = p.id_produto
+            ) AS metragem_disponivel,
+            (
                 SELECT ip.caminho_imagem
                 FROM tb_variacao_produto vp2
                 INNER JOIN tb_imagem_produto ip
