@@ -7,7 +7,7 @@ function carregarConfiguracaoEnv($caminhoEnv)
 
     $linhas = file($caminhoEnv, FILE_IGNORE_NEW_LINES);
     if ($linhas === false) {
-        error_log('Não foi possível ler o arquivo .env.');
+        error_log('Não foi possível ler o arquivo .env.resenha');
         return;
     }
 
@@ -33,7 +33,7 @@ function carregarConfiguracaoEnv($caminhoEnv)
         }
 
         if (!preg_match('/^(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/', $linha, $partes)) {
-            error_log('Linha inválida no arquivo .env: ' . ($indice + 1));
+            error_log('Linha inválida no arquivo .env.resenha: ' . ($indice + 1));
             continue;
         }
 
@@ -46,7 +46,7 @@ function carregarConfiguracaoEnv($caminhoEnv)
         if ($valor !== '' && ($valor[0] === '"' || $valor[0] === "'")) {
             $aspas = $valor[0];
             if (substr($valor, -1) !== $aspas) {
-                error_log('Valor sem aspas de fechamento no arquivo .env, linha ' . ($indice + 1));
+                error_log('Valor sem aspas de fechamento no arquivo .env.resenha, linha ' . ($indice + 1));
                 continue;
             }
             $valor = substr($valor, 1, -1);
@@ -61,4 +61,4 @@ function carregarConfiguracaoEnv($caminhoEnv)
     }
 }
 
-carregarConfiguracaoEnv(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env');
+carregarConfiguracaoEnv(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env.resenha');
