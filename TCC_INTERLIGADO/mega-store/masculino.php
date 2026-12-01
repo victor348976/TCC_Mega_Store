@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
         />
         <div class="hero-copy">
           <span class="eyebrow">Mega Store · Coleção</span>
-          <h1>Sessão<br />masculina</h1>
+          <h1>Seção<br />masculina</h1>
           <p>Atitude, conforto e a arte de se vestir bem.</p>
           <a class="button" href="#produtos">Explorar seção</a>
         </div>
