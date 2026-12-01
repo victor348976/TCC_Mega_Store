@@ -964,6 +964,7 @@ foreach ($itens as $item) {
                         <input
                             type="text"
                             name="rua"
+                            id="rua"
                             value="<?= htmlspecialchars($rua) ?>"
                             required
                         >
@@ -974,6 +975,7 @@ foreach ($itens as $item) {
                         <input
                             type="number"
                             name="numero"
+                            id="numero"
                             value="<?= htmlspecialchars((string) $numero) ?>"
                             min="1"
                             required
@@ -985,6 +987,7 @@ foreach ($itens as $item) {
                         <input
                             type="text"
                             name="bairro"
+                            id="bairro"
                             value="<?= htmlspecialchars($bairro) ?>"
                             required
                         >
@@ -995,6 +998,7 @@ foreach ($itens as $item) {
                         <input
                             type="text"
                             name="cidade"
+                            id="cidade"
                             value="<?= htmlspecialchars($cidade) ?>"
                             required
                         >
@@ -1005,6 +1009,7 @@ foreach ($itens as $item) {
                         <input
                             type="text"
                             name="estado"
+                            id="estado"
                             value="<?= htmlspecialchars($estado) ?>"
                             maxlength="2"
                             placeholder="SP"
@@ -1017,6 +1022,7 @@ foreach ($itens as $item) {
                         <input
                             type="text"
                             name="cep"
+                            id="cep"
                             value="<?= htmlspecialchars($cep) ?>"
                             maxlength="8"
                             placeholder="Somente números"
@@ -1298,6 +1304,41 @@ const campoCvv = document.getElementById('cvv');
 if (campoCvv) {
     campoCvv.addEventListener('input', function () {
         this.value = this.value.replace(/\D/g, '').slice(0, 4);
+    });
+}
+
+
+const campoCEP = document.getElementById('cep');
+
+if (campoCEP) {
+    campoCEP.addEventListener('input', function () {
+
+        let cep = this.value.replace(/\D/g, '').slice(0, 8);
+        this.value = cep;
+
+        if (cep.length === 8) {
+
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(resposta => resposta.json())
+                .then(dados => {
+
+                    if (dados.erro) {
+                        alert('CEP não encontrado.');
+                        return;
+                    }
+
+                    document.getElementById('rua').value = dados.logradouro || '';
+                    document.getElementById('bairro').value = dados.bairro || '';
+                    document.getElementById('cidade').value = dados.localidade || '';
+                    document.getElementById('estado').value = dados.uf || '';
+
+                    document.getElementById('numero').focus();
+
+                })
+                .catch(() => {
+                    alert('Não foi possível consultar o CEP.');
+                });
+        }
     });
 }
 </script>
