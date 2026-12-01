@@ -8,9 +8,6 @@
 
     // ─── DOM References ───
     const header       = document.getElementById('main-header');
-    const hamburger    = document.getElementById('hamburger-btn');
-    const mobileNav    = document.getElementById('mobile-nav');
-    const mobileLinks  = document.querySelectorAll('.mobile-nav__link');
     const nlForm       = document.getElementById('newsletter-form');
     const nlFeedback   = document.getElementById('newsletter-feedback');
     const reveals      = document.querySelectorAll('.reveal');
@@ -65,28 +62,7 @@
 
 
     /* ═════════════════════════════════════════════════════════
-       2. MOBILE NAVIGATION
-       ═════════════════════════════════════════════════════════ */
-    if (hamburger && mobileNav) {
-        hamburger.addEventListener('click', function () {
-            hamburger.classList.toggle('is-active');
-            mobileNav.classList.toggle('is-open');
-            document.body.style.overflow = mobileNav.classList.contains('is-open') ? 'hidden' : '';
-        });
-
-        // Close mobile nav when a link is clicked
-        mobileLinks.forEach(function (link) {
-            link.addEventListener('click', function () {
-                hamburger.classList.remove('is-active');
-                mobileNav.classList.remove('is-open');
-                document.body.style.overflow = '';
-            });
-        });
-    }
-
-
-    /* ═════════════════════════════════════════════════════════
-       3. REVEAL ON SCROLL (Intersection Observer)
+       2. REVEAL ON SCROLL (Intersection Observer)
        ═════════════════════════════════════════════════════════ */
     function initRevealObserver() {
         if (!('IntersectionObserver' in window)) {

@@ -63,23 +63,33 @@ if (!empty($_SESSION['id_usuario'])) {
     </a>
 
     <?php if (!empty($_SESSION['id_usuario'])) { ?>
-        <a href="../mega-store/perfil.php" class="header__icon-btn header__account-link">
+        <a href="../mega-store/perfil.php" class="header__account-link">
             @PERFIL
         </a>
     <?php } else { ?>
-        <a href="../auth/Cadastro_mega_store.php" class="header__icon-btn header__account-link">
+        <a href="../auth/Cadastro_mega_store.php" class="header__account-link">
             CADASTRE-SE
         </a>
     <?php } ?>
+    <button class="header__hamburger" id="header-menu-toggle" type="button"
+            aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
 </div>
 
         <!-- Mobile Nav Overlay -->
-        <div class='mobile-nav' id='mobile-nav'>
+        <div class='mobile-nav' id='mobile-nav' aria-hidden='true'>
             <ul class='mobile-nav__list'>
                 <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
                 <li><a href='../mega-store/tecidos.php' class='mobile-nav__link'>Tecidos</a></li>
                 <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
                 <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
+                <?php if (!empty($_SESSION['id_usuario'])) { ?>
+                    <li><a href="../mega-store/perfil.php" class="mobile-nav__link">Meu perfil</a></li>
+                <?php } else { ?>
+                    <li><a href="../auth/Cadastro_mega_store.php" class="mobile-nav__link">Cadastre-se</a></li>
+                <?php } ?>
             </ul>
         </div>
     </header>
+    <script defer src="../geral/js/cabecalho.js"></script>
