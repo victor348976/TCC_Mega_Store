@@ -13,8 +13,8 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 <link rel="icon" href="../imagens_design/megastore_icon.png">
 <title>Sobre nós | Mega Store</title>
 
-<link rel="stylesheet" href="../geral/css/cabecalho.css">
 <link rel="stylesheet" href="../mega-store/css/style.css">
+<link rel="stylesheet" href="../geral/css/cabecalho.css">
 <link rel="stylesheet" href="../geral/css/footer.css">
 
 <style>

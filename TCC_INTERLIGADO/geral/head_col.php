@@ -50,17 +50,16 @@ if (!empty($_SESSION['id_usuario'])) {
 
             <!-- Icons -->
             <div class='header__icons'>
-                <button class='header__icon-btn' id='perfil-btn' aria-label='Perfil'>
-                    <!-- Cart SVG -->
-                    <a href='../carrinho/carrinho.php'><svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>
+                <a class='header__icon-btn' href='../carrinho/carrinho.php' aria-label='Carrinho'>
+                    <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
                         <path d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'></path>
                         <line x1='3' y1='6' x2='21' y2='6'></line>
                         <path d='M16 10a4 4 0 0 1-8 0'></path>
-                    </svg></a>
+                    </svg>
                     <span class="header__cart-count" id="cart-count">
                         <?= $totalCarrinho ?>
                     </span>
-                </button>
+                </a>
 
                 <a
                     class="header__favorite-link"
@@ -71,26 +70,36 @@ if (!empty($_SESSION['id_usuario'])) {
                     <img src="../imagens_design/img_nsalvo.png" alt="Favoritos" width="20" height="20">
                 </a>
 
-                    <button class='header__icon-btn' id='cart-btn' aria-label='Carrinho'>
                     <?php if (!empty($_SESSION['id_usuario'])) { ?>
-        <a href="../mega-store/perfil.php" class="header__icon-btn header__account-link">
+        <a href="../mega-store/perfil.php" class="header__account-link">
             @PERFIL
         </a>
     <?php } else { ?>
-        <a href="../auth/Cadastro_mega_store.php" class="header__icon-btn header__account-link">
+        <a href="../auth/Cadastro_mega_store.php" class="header__account-link">
             CADASTRE-SE
         </a>
     <?php } ?>
-                    </button>
+                <button class="header__hamburger" id="header-menu-toggle" type="button"
+                        aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
         </div>
         <!-- Mobile Nav Overlay -->
-        <div class='mobile-nav' id='mobile-nav'>
+        <div class='mobile-nav' id='mobile-nav' aria-hidden='true'>
             <ul class='mobile-nav__list'>
-                <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
-                <li><a href='#tecidos' class='mobile-nav__link'>Tecidos</a></li>
-                <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
-                <li><a href='../mega-store/contato.php' class='mobile-nav__link'>Contato</a></li>
+                <li><a href='../mega-store/masculino.php' class='mobile-nav__link'>Masculino</a></li>
+                <li><a href='../mega-store/feminino.php' class='mobile-nav__link'>Feminino</a></li>
+                <li><a href='../mega-store/infantil.php' class='mobile-nav__link'>Infantil</a></li>
+                <li><a href='../mega-store/calcados.php' class='mobile-nav__link'>Calçados</a></li>
+                <li><a href='../mega-store/acessorios.php' class='mobile-nav__link'>Acessórios</a></li>
+                <li><a href="<?= !empty($_SESSION['id_usuario']) ? '../mega-store/favoritos.php' : '../auth/Cadastro_mega_store.php?modo=login' ?>" class="mobile-nav__link">Favoritos</a></li>
+                <?php if (!empty($_SESSION['id_usuario'])) { ?>
+                    <li><a href="../mega-store/perfil.php" class="mobile-nav__link">Meu perfil</a></li>
+                <?php } else { ?>
+                    <li><a href="../auth/Cadastro_mega_store.php" class="mobile-nav__link">Cadastre-se</a></li>
+                <?php } ?>
             </ul>
         </div>
     </header>
+    <script defer src="../geral/js/cabecalho.js"></script>
