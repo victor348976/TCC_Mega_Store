@@ -75,7 +75,7 @@ if (isset($_SESSION['id_usuario'])) {
 }
 /// Valores dos filtros
 $busca = trim($_GET['busca'] ?? '');
-$categoria = $_GET['categoria'] ?? '';
+$categoria = (int)($_GET['categoria'] ?? 0);
 $cor = trim($_GET['cor'] ?? '');
 $tamanho = trim($_GET['tamanho'] ?? '');
 $preco_min = $_GET['preco_min'] ?? '';
@@ -88,15 +88,6 @@ $sqlCategorias = "SELECT id_categoria, nome_categoria
                   ORDER BY nome_categoria";
 
 $categorias = mysqli_query($con, $sqlCategorias);
-$categoriasLista = mysqli_fetch_all($categorias, MYSQLI_ASSOC);
-
-$categoriaNome = '';
-foreach ($categoriasLista as $cat) {
-    if ((string)$cat['id_categoria'] === (string)$categoria) {
-        $categoriaNome = $cat['nome_categoria'];
-        break;
-    }
-}
 
 // Consulta das cores disponíveis
 $sqlCores = "SELECT DISTINCT vp.cor
@@ -110,7 +101,6 @@ $sqlCores = "SELECT DISTINCT vp.cor
              ORDER BY vp.cor";
 
 $cores = mysqli_query($con, $sqlCores);
-$coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 
 // Consulta dos tamanhos disponíveis
 $sqlTamanhos = "SELECT DISTINCT vp.tamanho
@@ -174,10 +164,10 @@ if ($busca !== '') {
 }
 
 // Filtro por categoria
-if ($categoria !== '' && is_numeric($categoria) && (int)$categoria > 0) {
+if ($categoria > 0) {
     $sql .= " AND p.id_categoria = ?";
     $tipos .= 'i';
-    $parametros[] = (int)$categoria;
+    $parametros[] = $categoria;
 }
 // Filtros por cor e tamanho
 if ($cor !== '' || $tamanho !== '') {
@@ -201,6 +191,13 @@ if ($cor !== '' || $tamanho !== '') {
 
     $sql .= ")";
 }
+// Filtro por selo
+if ($selo !== '') {
+    $sql .= " AND p.selo = ?";
+    $tipos .= 's';
+    $parametros[] = $selo;
+}
+
 // Filtro por selo
 if ($selo !== '') {
     $sql .= " AND p.selo = ?";
@@ -312,7 +309,7 @@ $resultado = mysqli_stmt_get_result($stmt);
         />
         <div class="hero-copy">
           <span class="eyebrow">Mega Store · Coleção</span>
-          <h1>Sessão<br />feminina</h1>
+          <h1>Seção<br />feminina</h1>
           <p>Design, atitude e a sofisticação que é só sua.</p>
           <a class="button" href="#produtos">Explorar seção</a>
         </div>
