@@ -28,6 +28,10 @@ if (!empty($_SESSION['id_usuario'])) {
         mysqli_stmt_close($stmtCarrinho);
     }
 }
+
+$sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
+    ? '#sobre'
+    : '#footer';
 ?>
  
  <header id='main-header' class='header'>
@@ -43,7 +47,7 @@ if (!empty($_SESSION['id_usuario'])) {
                 <ul class='header__nav-list'>
                     <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
                     <li><a href='../mega-store/tecidos.php' class='header__nav-link'>Tecidos</a></li>
-                    <li><a href='#sobre' class='header__nav-link'>Sobre</a></li>
+                    <li><a href='<?= $sobreHref ?>' class='header__nav-link'>Sobre</a></li>
                     <li><a href='../mega-store/contato.php' class='header__nav-link'>Contato</a></li>
                 </ul>
             </nav>
@@ -60,6 +64,15 @@ if (!empty($_SESSION['id_usuario'])) {
         <span class="header__cart-count" id="cart-count">
             <?= $totalCarrinho ?>
         </span>
+    </a>
+
+    <a
+        class="header__favorite-link"
+        href="<?= !empty($_SESSION['id_usuario']) ? '../mega-store/favoritos.php' : '../auth/Cadastro_mega_store.php?modo=login' ?>"
+        aria-label="Favoritos"
+        title="Favoritos"
+    >
+        <img src="../imagens_design/img_nsalvo.png" alt="Favoritos" width="20" height="20">
     </a>
 
     <?php if (!empty($_SESSION['id_usuario'])) { ?>
@@ -82,7 +95,7 @@ if (!empty($_SESSION['id_usuario'])) {
             <ul class='mobile-nav__list'>
                 <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
                 <li><a href='../mega-store/tecidos.php' class='mobile-nav__link'>Tecidos</a></li>
-                <li><a href='#sobre' class='mobile-nav__link'>Sobre</a></li>
+                <li><a href='<?= $sobreHref ?>' class='mobile-nav__link'>Sobre</a></li>
                 <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
                 <?php if (!empty($_SESSION['id_usuario'])) { ?>
                     <li><a href="../mega-store/perfil.php" class="mobile-nav__link">Meu perfil</a></li>

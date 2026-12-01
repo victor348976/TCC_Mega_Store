@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 </head>
 <body>
-    <?php include __DIR__ . '/../geral/head_col.php'; ?>
+       <?php include __DIR__ . '/../geral/head.php'; ?>
     <main>
         <section class="hero">
             <img

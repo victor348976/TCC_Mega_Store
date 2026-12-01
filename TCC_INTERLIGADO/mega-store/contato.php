@@ -148,7 +148,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../geral/head_col.php'; ?>
+    <?php include __DIR__ . '/../geral/head.php'; ?>
     <main class="contact-page">
         <div class="contact-heading">
             <span class="eyebrow">Mega Store · Atendimento</span>
