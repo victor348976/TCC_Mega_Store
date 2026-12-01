@@ -352,8 +352,13 @@ $resultado = mysqli_stmt_get_result($stmt);
         + Adicionar filtros
     </button>
 
-    <a href="acessorios.php#produtos" class="filter-reset">
-        Limpar filtros
+    <a
+        href="acessorios.php#produtos"
+        class="filter-clear"
+        title="Limpar pesquisa atual"
+        aria-label="Limpar pesquisa atual"
+    >
+        &times;
     </a>
 
     <!-- Mantenha o painel de filtros aqui dentro -->
