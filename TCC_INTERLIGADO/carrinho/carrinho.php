@@ -10,6 +10,41 @@ $erro = '';
 $logado = !empty($_SESSION['id_usuario']);
 $id_usuario = $logado ? (int)$_SESSION['id_usuario'] : 0;
 
+function corDoProdutoParaHex($nomeCor) {
+    $nome = mb_strtolower(trim((string)$nomeCor), 'UTF-8');
+    $nome = strtr($nome, [
+        'á'=>'a', 'à'=>'a', 'â'=>'a', 'ã'=>'a', 'ä'=>'a',
+        'é'=>'e', 'è'=>'e', 'ê'=>'e', 'ë'=>'e',
+        'í'=>'i', 'ì'=>'i', 'î'=>'i', 'ï'=>'i',
+        'ó'=>'o', 'ò'=>'o', 'ô'=>'o', 'õ'=>'o', 'ö'=>'o',
+        'ú'=>'u', 'ù'=>'u', 'û'=>'u', 'ü'=>'u',
+        'ç'=>'c'
+    ]);
+    $nome = str_replace(['-', '_'], ' ', $nome);
+    $nome = preg_replace('/\s+/', ' ', $nome);
+
+    $cores = [
+        'preto' => '#111111', 'branco' => '#ffffff', 'cinza' => '#808080',
+        'vermelho' => '#dc3545', 'vinho' => '#722f37', 'rosa' => '#ec4899',
+        'laranja' => '#f97316', 'amarelo' => '#facc15', 'bege' => '#d6c7a1',
+        'creme' => '#f5e6c8', 'marrom' => '#8b5a2b', 'marrom claro' => '#b68d65',
+        'jeans' => '#6f8faf', 'jeans escuro' => '#2f4f6f',
+        'verde' => '#22c55e', 'verde claro' => '#86efac', 'verde escuro' => '#166534',
+        'verde oliva' => '#808000',
+        'azul' => '#2563eb', 'azul claro' => '#60a5fa', 'azul escuro' => '#1e3a8a',
+        'azul marinho' => '#001f3f',
+        'celeste' => '#38bdf8', 'turquesa' => '#14b8a6',
+        'roxo' => '#7c3aed', 'lilas' => '#c4b5fd', 'lila' => '#c4b5fd',
+        'dourado' => '#d4af37', 'prata' => '#c0c0c0', 'estampado' => 'transparent'
+    ];
+
+    if ($nome === 'lilÃ¡s' || $nome === 'lilas') {
+        return '#c4b5fd';
+    }
+
+    return $cores[$nome] ?? '#cccccc';
+}
+
 // PROCESSAMENTO DAS QUANTIDADES E DA COMPRA
 if ($logado && (isset($_POST['atualizar']) || isset($_POST['comprar']))) {
 
@@ -529,6 +564,21 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         margin: 12px auto;
     }
 }
+
+.cart-color {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .cart-color__icon {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
+            border: 1px solid rgba(0, 0, 0, 0.18);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
     </style>
     <link rel="stylesheet" href="../geral/css/footer.css">
 </head>
@@ -651,7 +701,11 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     <div class="cart-card__details">
         Categoria: <?= htmlspecialchars($x['nome_categoria'] ?? '', ENT_QUOTES, 'UTF-8') ?><br>
         
-        Cor: <?= htmlspecialchars($x['cor'], ENT_QUOTES, 'UTF-8') ?><br>
+        Cor:
+        <span class="cart-color">
+            <?= htmlspecialchars($x['cor'], ENT_QUOTES, 'UTF-8') ?>
+            <span class="cart-color__icon" style="background: <?= corDoProdutoParaHex($x['cor']) ?>;"></span>
+        </span><br>
 
         <?php if (!$isTecido): ?>
             Tamanho: <?= htmlspecialchars($x['tamanho'], ENT_QUOTES, 'UTF-8') ?>
