@@ -1,4 +1,3 @@
-
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -142,12 +141,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['comprar'])) {
         exit;
     }
 
-    $sqlCarrinho = "INSERT INTO tb_carrinho
-                    (id_variacao, id_usuario, qtd_carrinho)
-                    VALUES (?, ?, ?)";
+    $sqlExistente = "SELECT qtd_carrinho
+                     FROM tb_carrinho
+                     WHERE id_variacao = ? AND id_usuario = ?
+                     LIMIT 1";
 
-    $stmtCarrinho = mysqli_prepare($con, $sqlCarrinho);
-    mysqli_stmt_bind_param($stmtCarrinho, "iii", $id_variacao, $id_usuario, $quantidade);
+    $stmtExistente = mysqli_prepare($con, $sqlExistente);
+    mysqli_stmt_bind_param($stmtExistente, "ii", $id_variacao, $id_usuario);
+    mysqli_stmt_execute($stmtExistente);
+
+    $resultadoExistente = mysqli_stmt_get_result($stmtExistente);
+    $itemExistente = mysqli_fetch_assoc($resultadoExistente);
+    mysqli_stmt_close($stmtExistente);
+
+    $quantidadeExistente = $itemExistente ? (int) $itemExistente['qtd_carrinho'] : 0;
+    $novaQuantidade = $quantidadeExistente + $quantidade;
+
+    if ($novaQuantidade > (int) $variacao['estoque']) {
+        echo json_encode([
+            'sucesso' => false,
+            'estoque' => false
+        ]);
+        exit;
+    }
+
+    if ($itemExistente) {
+        $sqlCarrinho = "UPDATE tb_carrinho
+                        SET qtd_carrinho = ?
+                        WHERE id_variacao = ? AND id_usuario = ?";
+        $stmtCarrinho = mysqli_prepare($con, $sqlCarrinho);
+        mysqli_stmt_bind_param($stmtCarrinho, "iii", $novaQuantidade, $id_variacao, $id_usuario);
+    } else {
+        $sqlCarrinho = "INSERT INTO tb_carrinho
+                        (id_variacao, id_usuario, qtd_carrinho)
+                        VALUES (?, ?, ?)";
+        $stmtCarrinho = mysqli_prepare($con, $sqlCarrinho);
+        mysqli_stmt_bind_param($stmtCarrinho, "iii", $id_variacao, $id_usuario, $quantidade);
+    }
 
     $sucesso = mysqli_stmt_execute($stmtCarrinho);
     mysqli_stmt_close($stmtCarrinho);
