@@ -135,7 +135,19 @@ $sqlTamanhos = "SELECT DISTINCT vp.tamanho
 
 $tamanhos = mysqli_query($con, $sqlTamanhos);
 $tamanhosLista = mysqli_fetch_all($tamanhos, MYSQLI_ASSOC);
+$tamanhosNumericos = [];
 
+foreach ($tamanhosLista as $t) {
+    $valor = trim($t['tamanho']);
+
+    if (is_numeric($valor)) {
+        $tamanhosNumericos[] = $valor;
+    }
+}
+
+usort($tamanhosNumericos, function ($a, $b) {
+    return (float)$a <=> (float)$b;
+});
 // Consulta dos selos disponíveis
 $sqlSelos = "SELECT DISTINCT p.selo
               FROM tb_produto p
@@ -248,6 +260,7 @@ if (!empty($parametros)) {
 
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
+$totalProdutos = mysqli_num_rows($resultado);
 ?>
 
 <!DOCTYPE html>
@@ -511,9 +524,12 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
             </form>
-<div class="products__grid">
-    <?php while ($x = mysqli_fetch_assoc($resultado)): ?>
-        <?php
+<?php if ($totalProdutos > 0) { ?>
+
+    <div class="products__grid">
+
+        <?php while ($x = mysqli_fetch_assoc($resultado)) {
+
             $idProduto = (int) $x['id_produto'];
             $estaSalvo = in_array($idProduto, $produtosSalvos);
 
@@ -521,63 +537,90 @@ $resultado = mysqli_stmt_get_result($stmt);
                            "&voltar=" . urlencode($_SERVER['REQUEST_URI']);
         ?>
 
-        <article class="product-card-container">
-            <div class="product-card reveal">
+            <article class="product-card-container">
+                <div class="product-card reveal">
 
-                <div class="product-card__image-wrapper">
-                    <a
-                        href="<?= htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8') ?>"
-                        class="product-card-link-overlay"
-                        aria-label="Ver <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
-                    ></a>
+                    <div class="product-card__image-wrapper">
 
-                    <img
-                        src="../produtos/uploads/<?= htmlspecialchars($x['caminho_imagem'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        alt="<?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
-                        class="product-card__image"
-                    >
+                        <a
+                            href="<?php echo htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8'); ?>"
+                            class="product-card-link-overlay"
+                            aria-label="Ver <?php echo htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8'); ?>"
+                        ></a>
 
-                    <?php if (in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo'])): ?>
-                        <span class="product-card__badge">
-                            <?= htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8') ?>
-                        </span>
-                    <?php endif; ?>
-
-                    <button
-                        type="button"
-                        class="salvar-produto"
-                        data-id="<?= $idProduto ?>"
-                        data-salvo="<?= $estaSalvo ? '1' : '0' ?>"
-                        aria-label="<?= $estaSalvo ? 'Remover dos salvos' : 'Salvar produto' ?>"
-                    >
                         <img
-                            src="<?= $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png' ?>"
-                            alt="<?= $estaSalvo ? 'Produto salvo' : 'Salvar produto' ?>"
+                            src="../produtos/uploads/<?php echo htmlspecialchars($x['caminho_imagem'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="<?php echo htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8'); ?>"
+                            class="product-card__image"
                         >
-                    </button>
+
+                        <?php if (in_array(strtolower(trim($x['selo'] ?? '')), ['novo', 'exclusivo'])) { ?>
+                            <span class="product-card__badge">
+                                <?php echo htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        <?php } ?>
+
+                        <button
+                            type="button"
+                            class="salvar-produto"
+                            data-id="<?php echo $idProduto; ?>"
+                            data-salvo="<?php echo $estaSalvo ? '1' : '0'; ?>"
+                            aria-label="<?php echo $estaSalvo ? 'Remover dos salvos' : 'Salvar produto'; ?>"
+                        >
+                            <img
+                                src="<?php echo $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png'; ?>"
+                                alt=""
+                            >
+                        </button>
+
+                    </div>
+
+                    <a
+                        href="<?php echo htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8'); ?>"
+                        class="product-card__info"
+                    >
+                        <h3 class="product-card__name">
+                            <?php echo htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8'); ?>
+                        </h3>
+
+                        <p class="product-card__category">
+                            <?php echo htmlspecialchars($x['nome_categoria'], ENT_QUOTES, 'UTF-8'); ?>
+                        </p>
+
+                        <p class="product-card__price">
+                            R$ <?php echo number_format((float)$x['preco'], 2, ',', '.'); ?>
+                        </p>
+                    </a>
+
                 </div>
+            </article>
 
-                <a
-                    href="<?= htmlspecialchars($linkProduto, ENT_QUOTES, 'UTF-8') ?>"
-                    class="product-card__info"
-                >
-                    <h3 class="product-card__name">
-                        <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
-                    </h3>
+        <?php } ?>
 
-                    <p class="product-card__category">
-                        <?= htmlspecialchars($x['nome_categoria'], ENT_QUOTES, 'UTF-8') ?>
-                    </p>
+    </div>
 
-                    <p class="product-card__price">
-                        R$ <?= number_format((float) $x['preco'], 2, ',', '.') ?>
-                    </p>
-                </a>
+<?php } else { ?>
 
-            </div>
-        </article>
-    <?php endwhile; ?>
-</div>
+    <div class="nenhum-resultado">
+        <span class="nenhum-resultado__eyebrow">Mega Store · Busca</span>
+
+        <div class="nenhum-resultado__icone">
+            <span>⌕</span>
+        </div>
+
+        <h2>Nenhum produto encontrado</h2>
+
+        <p>
+            Não encontramos produtos com os filtros aplicados.
+            Que tal ajustar sua busca e tentar novamente?
+        </p>
+
+        <a href="calcados.php#produtos" class="nenhum-resultado__botao">
+            Limpar filtros
+        </a>
+    </div>
+
+<?php } ?>
 
         </section>
 

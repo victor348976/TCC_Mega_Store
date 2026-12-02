@@ -82,9 +82,14 @@ $ordem = $_GET['ordem'] ?? '';
 $selo = trim($_GET['selo'] ?? '');
 
 // Consulta das categorias
-$sqlCategorias = "SELECT id_categoria, nome_categoria
-                  FROM tb_categoria
-                  ORDER BY nome_categoria";
+$sqlCategorias = "SELECT DISTINCT ct.id_categoria, ct.nome_categoria
+                  FROM tb_categoria ct
+                  INNER JOIN tb_produto p
+                    ON p.id_categoria = ct.id_categoria
+                  WHERE p.id_genero IN (1, 4)
+                    AND p.ativo = 1
+                    AND p.id_categoria != 13
+                  ORDER BY ct.nome_categoria";
 
 $categorias = mysqli_query($con, $sqlCategorias);
 
@@ -117,6 +122,37 @@ $tamanhos = mysqli_query($con, $sqlTamanhos);
 $categoriasLista = mysqli_fetch_all($categorias, MYSQLI_ASSOC);
 $coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
 $tamanhosLista = mysqli_fetch_all($tamanhos, MYSQLI_ASSOC);
+
+// Separa tamanhos por letras e numéricos
+$tamanhosLetras = [];
+$tamanhosNumericos = [];
+
+foreach ($tamanhosLista as $t) {
+    $valor = trim($t['tamanho']);
+
+    if (is_numeric($valor)) {
+        $tamanhosNumericos[] = $valor;
+    } else {
+        $tamanhosLetras[] = $valor;
+    }
+}
+
+// Ordena os tamanhos
+$ordemLetras = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'];
+
+usort($tamanhosLetras, function ($a, $b) use ($ordemLetras) {
+    $posA = array_search(strtoupper($a), $ordemLetras);
+    $posB = array_search(strtoupper($b), $ordemLetras);
+
+    $posA = $posA === false ? 999 : $posA;
+    $posB = $posB === false ? 999 : $posB;
+
+    return $posA <=> $posB;
+});
+
+usort($tamanhosNumericos, function ($a, $b) {
+    return (float)$a <=> (float)$b;
+});
 
 // Consulta principal
 $sql = "SELECT
@@ -228,6 +264,7 @@ if (!empty($parametros)) {
 
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
+$totalProdutos = mysqli_num_rows($resultado);
 // Produtos salvos pelo usuário
 $produtosSalvos = [];
 
@@ -416,20 +453,36 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
 
                 <div class="filter-field">
-                    <label for="tamanho">Tamanho</label>
-                    <select name="tamanho" id="tamanho">
-                        <option value="">Todos os tamanhos</option>
+    <label for="tamanho_letra">Tamanho por letra</label>
+    <select name="tamanho" id="tamanho_letra">
+        <option value="">Todos os tamanhos</option>
 
-                        <?php foreach ($tamanhosLista as $t) { ?>
-                            <option
-                                value="<?php echo htmlspecialchars($t['tamanho']); ?>"
-                                <?php echo $tamanho === $t['tamanho'] ? 'selected' : ''; ?>
-                            >
-                                <?php echo htmlspecialchars($t['tamanho']); ?>
-                            </option>
-                        <?php } ?>
-                    </select>
-                </div>
+        <?php foreach ($tamanhosLetras as $t) { ?>
+            <option
+                value="<?php echo htmlspecialchars($t); ?>"
+                <?php echo $tamanho === $t ? 'selected' : ''; ?>
+            >
+                <?php echo htmlspecialchars($t); ?>
+            </option>
+        <?php } ?>
+    </select>
+</div>
+
+<div class="filter-field">
+    <label for="tamanho_numero">Tamanho numérico</label>
+    <select id="tamanho_numero">
+        <option value="">Todas as numerações</option>
+
+        <?php foreach ($tamanhosNumericos as $t) { ?>
+            <option
+                value="<?php echo htmlspecialchars($t); ?>"
+                <?php echo $tamanho === $t ? 'selected' : ''; ?>
+            >
+                <?php echo htmlspecialchars($t); ?>
+            </option>
+        <?php } ?>
+    </select>
+</div>
 
                 <div class="filter-field">
                     <label for="selo">Tag</label>
@@ -495,10 +548,13 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     </div>
 
-</form><div class="products__grid">
-    <?php
-    while ($x = mysqli_fetch_assoc($resultado)) {
-        if ($x['ativo'] == 1) {
+</form>
+<?php if ($totalProdutos > 0) { ?>
+
+    <div class="products__grid">
+
+        <?php
+        while ($x = mysqli_fetch_assoc($resultado)) {
 
             $idProduto = (int)$x['id_produto'];
             $estaSalvo = in_array($idProduto, $produtosSalvos);
@@ -564,11 +620,32 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
             ";
         }
-    }
-    ?>
-</div>
-      </section>
-      <section class="section">
+        ?>
+
+    </div>
+
+<?php } else { ?>
+
+    <div class="nenhum-resultado">
+        <span class="nenhum-resultado__eyebrow">Mega Store · Busca</span>
+
+        <div class="nenhum-resultado__icone">
+            <span>⌕</span>
+        </div>
+
+        <h2>Nenhum produto encontrado</h2>
+
+        <p>
+            Não encontramos produtos com os filtros aplicados.
+            Que tal ajustar sua busca e tentar novamente?
+        </p>
+
+        <a href="masculino.php#produtos" class="nenhum-resultado__botao">
+            Limpar filtros
+        </a>
+    </div>
+
+<?php } ?>
         <div class="editorial">
           <img
             src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=2000&q=85"
@@ -635,6 +712,30 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
         } catch (erro) {
             alert('Ocorreu um erro ao tentar salvar o produto.');
         }
+    });
+
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const tamanhoLetra = document.getElementById('tamanho_letra');
+    const tamanhoNumero = document.getElementById('tamanho_numero');
+
+    tamanhoLetra.addEventListener('change', function() {
+        tamanhoNumero.value = '';
+    });
+
+    tamanhoNumero.addEventListener('change', function() {
+        tamanhoLetra.value = '';
+
+        tamanhoLetra.removeAttribute('name');
+        tamanhoNumero.name = 'tamanho';
+    });
+
+    tamanhoLetra.addEventListener('change', function() {
+        tamanhoNumero.removeAttribute('name');
+        tamanhoLetra.name = 'tamanho';
     });
 
 });

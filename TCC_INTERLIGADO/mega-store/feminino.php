@@ -83,9 +83,16 @@ $preco_max = $_GET['preco_max'] ?? '';
 $ordem = $_GET['ordem'] ?? '';
 $selo = $_GET['selo'] ?? '';
 // Consulta das categorias
-$sqlCategorias = "SELECT id_categoria, nome_categoria
-                  FROM tb_categoria
-                  ORDER BY nome_categoria";
+$sqlCategorias = "SELECT DISTINCT ct.id_categoria, ct.nome_categoria
+                  FROM tb_categoria ct
+                  INNER JOIN tb_produto p
+                    ON p.id_categoria = ct.id_categoria
+                  WHERE p.id_genero IN (2, 4)
+                    AND p.ativo = 1
+                    AND p.id_categoria != 13
+                  ORDER BY ct.nome_categoria";
+
+$categorias = mysqli_query($con, $sqlCategorias);
 
 $categorias = mysqli_query($con, $sqlCategorias);
 
@@ -127,6 +134,45 @@ $sqlSelos = "SELECT DISTINCT p.selo
 
 $selos = mysqli_query($con, $sqlSelos);
 $selosLista = mysqli_fetch_all($selos, MYSQLI_ASSOC);
+
+$selos = mysqli_query($con, $sqlSelos);
+
+$categoriasLista = mysqli_fetch_all($categorias, MYSQLI_ASSOC);
+$coresLista = mysqli_fetch_all($cores, MYSQLI_ASSOC);
+$tamanhosLista = mysqli_fetch_all($tamanhos, MYSQLI_ASSOC);
+$selosLista = mysqli_fetch_all($selos, MYSQLI_ASSOC);
+
+// Separa tamanhos por letras e numéricos
+$tamanhosLetras = [];
+$tamanhosNumericos = [];
+
+foreach ($tamanhosLista as $t) {
+    $valor = trim($t['tamanho']);
+
+    if (is_numeric($valor)) {
+        $tamanhosNumericos[] = $valor;
+    } else {
+        $tamanhosLetras[] = $valor;
+    }
+}
+
+// Ordena os tamanhos
+$ordemLetras = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'];
+
+usort($tamanhosLetras, function ($a, $b) use ($ordemLetras) {
+    $posA = array_search(strtoupper($a), $ordemLetras);
+    $posB = array_search(strtoupper($b), $ordemLetras);
+
+    $posA = $posA === false ? 999 : $posA;
+    $posB = $posB === false ? 999 : $posB;
+
+    return $posA <=> $posB;
+});
+
+usort($tamanhosNumericos, function ($a, $b) {
+    return (float)$a <=> (float)$b;
+});
+
 // Consulta principal
 $sql = "SELECT
             p.*,
@@ -191,12 +237,6 @@ if ($cor !== '' || $tamanho !== '') {
 
     $sql .= ")";
 }
-// Filtro por selo
-if ($selo !== '') {
-    $sql .= " AND p.selo = ?";
-    $tipos .= 's';
-    $parametros[] = $selo;
-}
 
 // Filtro por selo
 if ($selo !== '') {
@@ -242,6 +282,7 @@ if (!empty($parametros)) {
 
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
+$totalProdutos = mysqli_num_rows($resultado);
 ?>
 
 
@@ -261,10 +302,11 @@ $resultado = mysqli_stmt_get_result($stmt);
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="../geral/css/cabecalho.css" />
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-    const painel = document.getElementById('painelFiltros');
-    const abrir = document.getElementById('abrirFiltros');
-    const fechar = document.getElementById('fecharFiltros');
+       document.addEventListener('DOMContentLoaded', function() {
+
+    const painelFiltros = document.getElementById('painelFiltros');
+    const abrirFiltros = document.getElementById('abrirFiltros');
+    const fecharFiltros = document.getElementById('fecharFiltros');
 
     if (painelFiltros && abrirFiltros && fecharFiltros) {
 
@@ -349,7 +391,7 @@ $resultado = mysqli_stmt_get_result($stmt);
     </button>
 
     <a
-        href="masculino.php#produtos"
+        href="feminino.php#produtos"
         class="filter-clear"
         title="Limpar pesquisa atual"
         aria-label="Limpar pesquisa atual"
@@ -411,30 +453,52 @@ $resultado = mysqli_stmt_get_result($stmt);
                 </div>
 
                 <div class="filter-field">
-                    <label for="tamanho">Tamanho</label>
-                    <select name="tamanho" id="tamanho">
-                        <option value="">Todos os tamanhos</option>
+    <label for="tamanho_letra">Tamanho por letra</label>
+    <select name="tamanho" id="tamanho_letra">
+        <option value="">Todos os tamanhos</option>
 
-                        <?php foreach ($tamanhosLista as $t) { ?>
-                            <option
-                                value="<?php echo htmlspecialchars($t['tamanho']); ?>"
-                                <?php echo $tamanho === $t['tamanho'] ? 'selected' : ''; ?>
-                            >
-                                <?php echo htmlspecialchars($t['tamanho']); ?>
-                            </option>
-                        <?php } ?>
-                    </select>
-                </div>
+        <?php foreach ($tamanhosLetras as $t) { ?>
+            <option
+                value="<?php echo htmlspecialchars($t); ?>"
+                <?php echo $tamanho === $t ? 'selected' : ''; ?>
+            >
+                <?php echo htmlspecialchars($t); ?>
+            </option>
+        <?php } ?>
+    </select>
+</div>
+
+<div class="filter-field">
+    <label for="tamanho_numero">Tamanho numérico</label>
+    <select id="tamanho_numero">
+        <option value="">Todas as numerações</option>
+
+        <?php foreach ($tamanhosNumericos as $t) { ?>
+            <option
+                value="<?php echo htmlspecialchars($t); ?>"
+                <?php echo $tamanho === $t ? 'selected' : ''; ?>
+            >
+                <?php echo htmlspecialchars($t); ?>
+            </option>
+        <?php } ?>
+    </select>
+</div>
 
                 <div class="filter-field">
-                    <label for="selo">Tag</label>
-                    <select name="selo" id="selo">
-                        <option value="">Todas as tags</option>
-                        <option value="Exclusivo" <?php echo $selo === 'Exclusivo' ? 'selected' : ''; ?>>
-                            Exclusivo
-                        </option>
-                    </select>
-                </div>
+    <label for="selo">Tag</label>
+    <select name="selo" id="selo">
+        <option value="">Todas as tags</option>
+
+        <?php foreach ($selosLista as $s) { ?>
+            <option
+                value="<?php echo htmlspecialchars($s['selo']); ?>"
+                <?php echo $selo === $s['selo'] ? 'selected' : ''; ?>
+            >
+                <?php echo htmlspecialchars($s['selo']); ?>
+            </option>
+        <?php } ?>
+    </select>
+</div>
 
                 <div class="filter-field">
                     <label for="preco_min">Preço mínimo</label>
@@ -478,7 +542,7 @@ $resultado = mysqli_stmt_get_result($stmt);
             </div>
 
             <div class="filter-dialog-footer">
-                <a href="masculino.php#produtos" class="filter-reset">
+                <a href="feminino.php#produtos" class="filter-reset">
                     Limpar filtros
                 </a>
 
@@ -491,18 +555,23 @@ $resultado = mysqli_stmt_get_result($stmt);
     </div>
 
 </form>
-<div class="products__grid">
-    <?php
-    while ($x = mysqli_fetch_assoc($resultado)) {
-        if ($x['ativo'] == 1) {
+<?php if ($totalProdutos > 0) { ?>
+
+    <div class="products__grid">
+
+        <?php
+        while ($x = mysqli_fetch_assoc($resultado)) {
+
             $idProduto = (int)$x['id_produto'];
             $estaSalvo = in_array($idProduto, $produtosSalvos);
 
             echo "
             <div class='product-card-container'>
+
                 <article class='product-card reveal'>
 
                     <div class='product-card__image-wrapper'>
+
                         <img
                             src='../produtos/uploads/".htmlspecialchars($x['caminho_imagem'], ENT_QUOTES, 'UTF-8')."'
                             alt='".htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8')."'
@@ -514,12 +583,6 @@ $resultado = mysqli_stmt_get_result($stmt);
                                 ".htmlspecialchars($x['selo'], ENT_QUOTES, 'UTF-8')."
                             </span>
                         " : "")."
-
-                        <a
-                            href='../mega-store/tela_produto.php?id_produto=".$idProduto."&amp;voltar=".urlencode($_SERVER['REQUEST_URI'])."'
-                            class='product-card-link-overlay'
-                            aria-label='Ver ".htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8')."'
-                        ></a>
 
                         <button
                             type='button'
@@ -533,9 +596,11 @@ $resultado = mysqli_stmt_get_result($stmt);
                                 alt=''
                             >
                         </button>
+
                     </div>
 
                     <div class='product-card__info'>
+
                         <h3 class='product-card__name'>
                             ".htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8')."
                         </h3>
@@ -547,15 +612,46 @@ $resultado = mysqli_stmt_get_result($stmt);
                         <p class='product-card__price'>
                             R$ ".number_format((float)$x['preco'], 2, ',', '.')."
                         </p>
+
                     </div>
 
+                    <a
+                        href='../mega-store/tela_produto.php?id_produto=".$idProduto."&amp;cor=".urlencode($cor)."&amp;voltar=".urlencode($_SERVER['REQUEST_URI'])."'
+                        class='product-card-link-overlay'
+                        aria-label='Ver ".htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8')."'
+                    ></a>
+
                 </article>
+
             </div>
             ";
         }
-    }
-    ?>
-</div>
+        ?>
+
+    </div>
+
+<?php } else { ?>
+
+    <div class="nenhum-resultado">
+        <span class="nenhum-resultado__eyebrow">Mega Store · Busca</span>
+
+        <div class="nenhum-resultado__icone">
+            <span>⌕</span>
+        </div>
+
+        <h2>Nenhum produto encontrado</h2>
+
+        <p>
+            Não encontramos produtos com os filtros aplicados.
+            Que tal ajustar sua busca e tentar novamente?
+        </p>
+
+        <a href="feminino.php#produtos" class="nenhum-resultado__botao">
+            Limpar filtros
+        </a>
+    </div>
+
+<?php } ?>
       </section>
       <section class="section">
         <div class="editorial">
@@ -725,6 +821,27 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
             alert('Ocorreu um erro ao atualizar seus produtos salvos.');
         });
     });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const tamanhoLetra = document.getElementById('tamanho_letra');
+    const tamanhoNumero = document.getElementById('tamanho_numero');
+
+    if (!tamanhoLetra || !tamanhoNumero) return;
+
+    tamanhoLetra.addEventListener('change', function() {
+        tamanhoNumero.value = '';
+        tamanhoNumero.removeAttribute('name');
+        tamanhoLetra.name = 'tamanho';
+    });
+
+    tamanhoNumero.addEventListener('change', function() {
+        tamanhoLetra.value = '';
+        tamanhoLetra.removeAttribute('name');
+        tamanhoNumero.name = 'tamanho';
+    });
+
 });
 </script>
   </body>
