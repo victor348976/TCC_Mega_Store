@@ -623,6 +623,128 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 .notificacao-carrinho.sucesso .notificacao-icone {
     background: #222;
 }
+.product-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.product-actions button {
+    flex: 1;
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.button-buy-now {
+    background: white;
+    color: #222;
+    border: 1px solid #222;
+    transition: 0.3s;
+}
+
+.button-buy-now:hover {
+    background: #222;
+    color: white;
+}
+
+@media (max-width: 480px) {
+    .product-actions {
+        flex-direction: column;
+    }
+}
+.modal-login {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.modal-login.ativa {
+    display: flex;
+}
+
+.modal-login-conteudo {
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    background: #fff;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    animation: aparecerModal 0.25s ease;
+}
+
+.modal-login-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 18px;
+    border: 1px solid #222;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.modal-login-conteudo h2 {
+    margin-bottom: 12px;
+    color: #222;
+    font-size: 22px;
+}
+
+.modal-login-conteudo p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.modal-login-acoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.modal-login-acoes button {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid #222;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.modal-login-acoes #confirmar-login {
+    background: #222;
+    color: #fff;
+}
+
+.modal-login-acoes button:hover {
+    opacity: 0.8;
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-login-acoes {
+        flex-direction: column;
+    }
+}
     </style>
     <link rel="stylesheet" href="../geral/css/footer.css">
       
@@ -639,6 +761,29 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     <button type="button" id="fechar-notificacao" aria-label="Fechar">
         &times;
     </button>
+</div>
+<div class="modal-login" id="modal-login">
+    <div class="modal-login-conteudo">
+        <span class="modal-login-icone">!</span>
+
+        <h2>Login necessário</h2>
+
+        <p>
+            Para realizar uma compra, você precisa estar logado.
+            Por isso, vamos direcionar você para a tela de login,
+            onde poderá entrar na sua conta ou realizar um cadastro.
+        </p>
+
+        <div class="modal-login-acoes">
+            <button type="button" id="cancelar-login">
+                Cancelar
+            </button>
+
+            <button type="button" id="confirmar-login">
+                Entrar ou cadastrar
+            </button>
+        </div>
+    </div>
 </div>
 <?php include __DIR__ . '/../geral/head_col.php'; ?>
 
@@ -744,9 +889,15 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 
     <input type="hidden" name="id_variacao" id="id_variacao">
 
+    <div class="product-actions">
     <button type="submit" class="button button-dark add-to-cart" name="comprar">
         Adicionar ao carrinho
     </button>
+
+    <button type="submit" class="button button-buy-now" name="comprar_agora">
+        Comprar agora
+    </button>
+</div>
 </form>
                 <?php echo"\n"?>
                 <small>
@@ -968,94 +1119,116 @@ if (corPadrao) {
 }
 
     // Adicionar ao carrinho
-    formularioCarrinho.addEventListener("submit", function(event) {
-        const idVariacao = document.getElementById("id_variacao").value;
-        const quantidade = parseInt(campoQuantidade.value);
-        const estoque = parseInt(campoQuantidade.max);
+   formularioCarrinho.addEventListener("submit", function(event) {
+    event.preventDefault();
 
-        if (!corSelecionada || (!isTecido && !tamanhoSelecionado) || !idVariacao) {
-            event.preventDefault();
+    const comprarAgora = event.submitter?.name === "comprar_agora";
+    const idVariacao = document.getElementById("id_variacao").value;
+    const quantidade = parseInt(campoQuantidade.value);
+    const estoque = parseInt(campoQuantidade.max);
 
-            mostrarNotificacao(
-                "Seleção incompleta",
-                isTecido
-                    ? "Selecione uma cor disponível."
-                    : "Selecione uma cor e um tamanho disponível.",
-                "erro"
-            );
+    if (!corSelecionada || (!isTecido && !tamanhoSelecionado) || !idVariacao) {
+        mostrarNotificacao(
+            "Seleção incompleta",
+            isTecido
+                ? "Selecione uma cor disponível."
+                : "Selecione uma cor e um tamanho disponível.",
+            "erro"
+        );
+        return;
+    }
 
-            return;
-        }
+    if (isNaN(quantidade) || quantidade < 1 || quantidade > estoque) {
+        mostrarNotificacao(
+            "Quantidade inválida",
+            isTecido
+                ? "Informe uma metragem entre 1 e " + estoque + " metros."
+                : "Informe uma quantidade entre 1 e " + estoque + " unidades.",
+            "erro"
+        );
+        return;
+    }
 
-        if (isNaN(quantidade) || quantidade < 1 || quantidade > estoque) {
-            event.preventDefault();
+    const dados = new FormData(formularioCarrinho);
+    dados.append("comprar", "1");
 
-            mostrarNotificacao(
-                "Quantidade inválida",
-                isTecido
-                    ? "Informe uma metragem entre 1 e " + estoque + " metros."
-                    : "Informe uma quantidade entre 1 e " + estoque + " unidades.",
-                "erro"
-            );
+    if (comprarAgora) {
+        dados.append("comprar_agora", "1");
+    }
 
-            return;
-        }
-
-        event.preventDefault();
-
-        const dados = new FormData(formularioCarrinho);
-        dados.append("comprar", "1");
-
-        fetch(window.location.href, {
-            method: "POST",
-            body: dados
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.login === false) {
+    fetch(window.location.href, {
+        method: "POST",
+        body: dados
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.login === false) {
+            if (comprarAgora) {
+                document.getElementById("modal-login").classList.add("ativa");
+            } else {
                 window.location.href = "../auth/Cadastro_mega_store.php?modo=login";
-                return;
             }
+            return;
+        }
 
-            if (data.estoque === false) {
-                mostrarNotificacao(
-                    "Estoque insuficiente",
-                    "A quantidade solicitada não está disponível.",
-                    "erro"
-                );
-                return;
-            }
-
-            if (!data.sucesso) {
-                mostrarNotificacao(
-                    "Não foi possível adicionar",
-                    "Ocorreu um problema ao adicionar o produto ao carrinho.",
-                    "erro"
-                );
-                return;
-            }
-
-            const contadorCarrinho = document.getElementById("cart-count");
-
-            if (contadorCarrinho) {
-                contadorCarrinho.textContent = data.total;
-            }
-
+        if (data.estoque === false) {
             mostrarNotificacao(
-                "Produto adicionado!",
-                isTecido
-                    ? "A metragem escolhida foi adicionada ao carrinho."
-                    : "Seu produto foi adicionado ao carrinho com sucesso."
-            );
-        })
-        .catch(() => {
-            mostrarNotificacao(
-                "Erro inesperado",
-                "Não foi possível concluir a operação. Tente novamente.",
+                "Estoque insuficiente",
+                "A quantidade solicitada não está disponível.",
                 "erro"
             );
-        });
+            return;
+        }
+
+        if (!data.sucesso) {
+            mostrarNotificacao(
+                "Não foi possível adicionar",
+                "Ocorreu um problema ao adicionar o produto ao carrinho.",
+                "erro"
+            );
+            return;
+        }
+
+        const contadorCarrinho = document.getElementById("cart-count");
+
+        if (contadorCarrinho) {
+            contadorCarrinho.textContent = data.total;
+        }
+
+        if (comprarAgora) {
+            window.location.href = "../carrinho/finalizar_compra.php";
+            return;
+        }
+
+        mostrarNotificacao(
+            "Produto adicionado!",
+            isTecido
+                ? "A metragem escolhida foi adicionada ao carrinho."
+                : "Seu produto foi adicionado ao carrinho com sucesso."
+        );
+    })
+    .    .catch(() => {
+        mostrarNotificacao(
+            "Erro inesperado",
+            "Não foi possível concluir a operação. Tente novamente.",
+            "erro"
+        );
     });
+});
+
+    // Controles do modal de login
+    const modalLogin = document.getElementById("modal-login");
+    const cancelarLogin = document.getElementById("cancelar-login");
+    const confirmarLogin = document.getElementById("confirmar-login");
+
+    cancelarLogin.addEventListener("click", function() {
+        modalLogin.classList.remove("ativa");
+    });
+
+    confirmarLogin.addEventListener("click", function() {
+        window.location.href = "../auth/Cadastro_mega_store.php?modo=login";
+    });
+
 });
 </script>
 <script>
