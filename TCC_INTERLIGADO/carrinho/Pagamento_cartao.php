@@ -415,7 +415,11 @@ foreach ($itensResumo as $item) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pagamento | Mega Store</title>
+    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
+    <title>Finalizar compra</title>
+    <link rel="stylesheet" href="finalizar.css">
+    <link rel="stylesheet" href="../geral/css/cabecalho.css">
+    <link rel="stylesheet" href="../geral/css/footer.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap">
     <style>
         * {
@@ -1690,5 +1694,6 @@ if (parcelasSelect) {
 </div>
 
 </div>
+<?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>
 </html>
