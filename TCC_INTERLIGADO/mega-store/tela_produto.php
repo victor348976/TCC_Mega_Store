@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 $paginaAnterior = $_GET['voltar'] ?? 'index.php';
+$corInicial = trim($_GET['cor'] ?? '');
 
 // Evita redirecionamentos para endereços externos
 if (
@@ -923,12 +924,18 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    const primeiraCor = document.querySelector('input[name="cor"]');
+    const corInicial = <?= json_encode($corInicial, JSON_UNESCAPED_UNICODE) ?>;
 
-    if (primeiraCor) {
-        primeiraCor.checked = true;
-        selecionarCor(primeiraCor);
-    }
+const primeiraCor = document.querySelector(
+    'input[name="cor"][value="' + CSS.escape(corInicial) + '"]'
+);
+
+const corPadrao = primeiraCor || document.querySelector('input[name="cor"]');
+
+if (corPadrao) {
+    corPadrao.checked = true;
+    selecionarCor(corPadrao);
+}
 
     // Adicionar ao carrinho
     formularioCarrinho.addEventListener("submit", function(event) {

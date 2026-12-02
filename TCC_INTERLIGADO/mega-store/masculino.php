@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
 
                     <a
-                        href='../mega-store/tela_produto.php?id_produto=".$idProduto."&amp;voltar=".urlencode($_SERVER['REQUEST_URI'])."'
+                        href='../mega-store/tela_produto.php?id_produto=".$idProduto."&amp;cor=".urlencode($cor)."&amp;voltar=".urlencode($_SERVER['REQUEST_URI'])."'
                         class='product-card-link-overlay'
                         aria-label='Ver ".htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8')."'
                     ></a>
