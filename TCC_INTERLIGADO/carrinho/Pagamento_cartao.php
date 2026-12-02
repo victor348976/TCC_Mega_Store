@@ -304,6 +304,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
 
                 mysqli_stmt_close($stmtProduto);
 
+/* Desconta do estoque os produtos comprados */
+$sqlEstoque = "UPDATE tb_variacao_produto
+               SET estoque = estoque - ?
+               WHERE id_variacao = ?
+               AND estoque >= ?";
+
+$stmtEstoque = mysqli_prepare($con, $sqlEstoque);
+
+if (!$stmtEstoque) {
+    throw new Exception("Não foi possível preparar a atualização do estoque.");
+}
+
+foreach ($itens as $item) {
+
+    $id_variacao = (int) $item['id_variacao'];
+    $quantidade = (int) $item['qtd_carrinho'];
+
+    mysqli_stmt_bind_param(
+        $stmtEstoque,
+        "iii",
+        $quantidade,
+        $id_variacao,
+        $quantidade
+    );
+
+    mysqli_stmt_execute($stmtEstoque);
+
+    if (mysqli_stmt_affected_rows($stmtEstoque) !== 1) {
+        mysqli_stmt_close($stmtEstoque);
+        throw new Exception(
+            "Estoque insuficiente para um ou mais produtos do pedido."
+        );
+    }
+}
+
+mysqli_stmt_close($stmtEstoque);
+
+
                 /* Registra o pagamento e o parcelamento */
                 $statusPagamento = 1;
                 $dataPagamento = date('Y-m-d');
@@ -868,6 +906,85 @@ foreach ($itensResumo as $item) {
     outline: none;
     cursor: pointer;
 }
+
+
+.resumo-parcelamento {
+    margin-top: 20px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .035);
+}
+
+.resumo-parcela-principal {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.resumo-legenda {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.resumo-parcela-principal strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: #171717;
+}
+
+.resumo-parcela-principal > span:last-child {
+    color: #888;
+    font-size: 11px;
+}
+
+.resumo-divisor {
+    height: 1px;
+    background: #eee;
+    margin: 20px 0;
+}
+
+.resumo-linha,
+.resumo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 13px;
+    font-size: 12px;
+}
+
+.resumo-linha span,
+.resumo-total span {
+    color: #888;
+}
+
+.resumo-linha strong {
+    color: #333;
+    font-weight: 500;
+}
+
+.resumo-total {
+    padding-top: 16px;
+    margin-top: 18px;
+    border-top: 1px solid #eee;
+}
+
+.resumo-total span {
+    color: #222;
+    font-weight: 600;
+}
+
+.resumo-total strong {
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+}
+
 /* Janela de processamento */
 
 .modal-processamento {
@@ -1043,9 +1160,36 @@ foreach ($itensResumo as $item) {
                 </option>
             <?php endforeach; ?>
         </select>
-        <p class="total-parcelado" id="detalhesParcelamento">
-    Total da compra: R$ <?= number_format($totalOriginal, 2, ',', '.') ?>
-</p>
+        
+<div class="resumo-parcelamento">
+    <div class="resumo-parcela-principal">
+        <span class="resumo-legenda">Valor por parcela</span>
+        <strong id="valorParcelado">R$ 0,00</strong>
+        <span id="quantidadeParcelas">1x de R$ 0,00</span>
+    </div>
+
+    <div class="resumo-divisor"></div>
+
+    <div class="resumo-linha">
+        <span>Valor original</span>
+        <strong id="valorOriginal">
+            R$ <?= number_format($totalOriginal, 2, ',', '.') ?>
+        </strong>
+    </div>
+
+    <div class="resumo-linha">
+        <span>Juros aplicados</span>
+        <strong id="jurosParcelamento">0%</strong>
+    </div>
+
+    <div class="resumo-total">
+        <span>Total a pagar</span>
+        <strong id="detalhesParcelamento">
+            R$ <?= number_format($totalOriginal, 2, ',', '.') ?>
+        </strong>
+    </div>
+</div>
+
     </div>
 
 <?php else: ?>
@@ -1364,38 +1508,52 @@ botaoDemo.addEventListener("click", function() {
     }, 1200);
 });
 
-    // ATUALIZAÇÃO DO PARCELAMENTO
-    const parcelasSelect = document.getElementById("parcelas");
-    const detalhesParcelamento = document.getElementById("detalhesParcelamento");
-    const valorParcelado = document.getElementById("valorParcelado");
+    
+// ATUALIZAÇÃO DO PARCELAMENTO
+const parcelasSelect = document.getElementById("parcelas");
+const detalhesParcelamento = document.getElementById("detalhesParcelamento");
+const valorParcelado = document.getElementById("valorParcelado");
+const quantidadeParcelas = document.getElementById("quantidadeParcelas");
+const valorOriginal = document.getElementById("valorOriginal");
+const jurosParcelamento = document.getElementById("jurosParcelamento");
 
-    function atualizarParcelamento() {
-        if (!parcelasSelect || !detalhesParcelamento || !valorParcelado) {
-            return;
-        }
-
-        const opcao = parcelasSelect.selectedOptions[0];
-        const total = Number(opcao.dataset.total);
-        const parcela = Number(opcao.dataset.parcela);
-        const taxa = Number(opcao.dataset.taxa);
-        const quantidade = Number(opcao.value);
-
-        const formatar = valor => valor.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
-
-        detalhesParcelamento.textContent =
-            `Total final: ${formatar(total)} | Juros: ${taxa}%`;
-
-        valorParcelado.textContent =
-            `${quantidade}x de ${formatar(parcela)} | Total: ${formatar(total)}`;
+function atualizarParcelamento() {
+    if (!parcelasSelect) {
+        return;
     }
 
-    if (parcelasSelect) {
-        parcelasSelect.addEventListener("change", atualizarParcelamento);
-        atualizarParcelamento();
-    }
+    const opcao = parcelasSelect.selectedOptions[0];
+
+    const total = Number(opcao.dataset.total);
+    const parcela = Number(opcao.dataset.parcela);
+    const taxa = Number(opcao.dataset.taxa);
+    const quantidade = Number(opcao.value);
+
+    const formatar = valor => valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+    valorParcelado.textContent = formatar(parcela);
+
+    quantidadeParcelas.textContent =
+        `${quantidade}x de ${formatar(parcela)}`;
+
+    valorOriginal.textContent =
+        formatar(Number(<?= json_encode($totalOriginal) ?>));
+
+    jurosParcelamento.textContent =
+        `${taxa}%`;
+
+    detalhesParcelamento.textContent =
+        formatar(total);
+}
+
+if (parcelasSelect) {
+    parcelasSelect.addEventListener("change", atualizarParcelamento);
+    atualizarParcelamento();
+}
+
 
     // INICIALIZAÇÃO
     selecionarFace("frente");

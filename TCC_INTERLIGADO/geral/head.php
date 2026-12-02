@@ -28,7 +28,36 @@ if (!empty($_SESSION['id_usuario'])) {
         mysqli_stmt_close($stmtCarrinho);
     }
 }
+$nomeExibicao = '';
 
+if (!empty($_SESSION['id_usuario'])) {
+    $id_usuario = (int) $_SESSION['id_usuario'];
+
+    $sqlUsuario = "SELECT nome_usuario, email
+                   FROM tb_usuario
+                   WHERE id_usuario = ?";
+
+    $stmtUsuario = mysqli_prepare($con, $sqlUsuario);
+
+    if ($stmtUsuario) {
+        mysqli_stmt_bind_param($stmtUsuario, "i", $id_usuario);
+        mysqli_stmt_execute($stmtUsuario);
+
+        $resultadoUsuario = mysqli_stmt_get_result($stmtUsuario);
+        $dadosUsuario = mysqli_fetch_assoc($resultadoUsuario);
+
+        if ($dadosUsuario) {
+            if (!empty(trim($dadosUsuario['nome_usuario'] ?? ''))) {
+                $partesNome = preg_split('/\s+/', trim($dadosUsuario['nome_usuario']));
+                $nomeExibicao = $partesNome[0];
+            } else {
+                $nomeExibicao = explode('@', $dadosUsuario['email'])[0];
+            }
+        }
+
+        mysqli_stmt_close($stmtUsuario);
+    }
+}
 $sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
     ? '#sobre'
     : '#footer';
@@ -75,15 +104,15 @@ $sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
         <img src="../imagens_design/img_nsalvo.png" alt="Favoritos" width="20" height="20">
     </a>
 
-    <?php if (!empty($_SESSION['id_usuario'])) { ?>
-        <a href="../mega-store/perfil.php" class="header__account-link">
-            @PERFIL
-        </a>
-    <?php } else { ?>
-        <a href="../auth/Cadastro_mega_store.php" class="header__account-link">
-            CADASTRE-SE
-        </a>
-    <?php } ?>
+   <?php if (!empty($_SESSION['id_usuario'])) { ?>
+    <a href="../mega-store/perfil.php" class="header__account-link">
+        @<?= htmlspecialchars($nomeExibicao ?: 'PERFIL', ENT_QUOTES, 'UTF-8') ?>
+    </a>
+<?php } else { ?>
+    <a href="../auth/Cadastro_mega_store.php" class="header__account-link">
+        CADASTRE-SE
+    </a>
+<?php } ?>
     <button class="header__hamburger" id="header-menu-toggle" type="button"
             aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false">
         <span></span><span></span><span></span>

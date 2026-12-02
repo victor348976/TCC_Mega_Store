@@ -1999,88 +1999,87 @@ $dataFormatada = date(
 
                 <div class="form-grid">
 
-                    <div class="campo completo">
-                        <label>Rua</label>
-                        <input
-                            type="text"
-                            name="rua"
-                            id="rua"
-                            value="<?= htmlspecialchars($rua) ?>"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>CEP</label>
+        <input
+            type="text"
+            name="cep"
+            id="cep"
+            value="<?= htmlspecialchars($cep) ?>"
+            maxlength="8"
+            placeholder="Somente números"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>Número</label>
-                        <input
-                            type="number"
-                            name="numero"
-                            id="numero"
-                            value="<?= htmlspecialchars((string) $numero) ?>"
-                            min="1"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Rua</label>
+        <input
+            type="text"
+            name="rua"
+            id="rua"
+            value="<?= htmlspecialchars($rua) ?>"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>Bairro</label>
-                        <input
-                            type="text"
-                            name="bairro"
-                            id="bairro"
-                            value="<?= htmlspecialchars($bairro) ?>"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Número</label>
+        <input
+            type="number"
+            name="numero"
+            id="numero"
+            value="<?= htmlspecialchars((string) $numero) ?>"
+            min="1"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>Cidade</label>
-                        <input
-                            type="text"
-                            name="cidade"
-                            id="cidade"
-                            value="<?= htmlspecialchars($cidade) ?>"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Bairro</label>
+        <input
+            type="text"
+            name="bairro"
+            id="bairro"
+            value="<?= htmlspecialchars($bairro) ?>"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>Estado</label>
-                        <input
-                            type="text"
-                            name="estado"
-                            id="estado"
-                            value="<?= htmlspecialchars($estado) ?>"
-                            maxlength="2"
-                            placeholder="SP"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Cidade</label>
+        <input
+            type="text"
+            name="cidade"
+            id="cidade"
+            value="<?= htmlspecialchars($cidade) ?>"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>CEP</label>
-                        <input
-                            type="text"
-                            name="cep"
-                            id="cep"
-                            value="<?= htmlspecialchars($cep) ?>"
-                            maxlength="8"
-                            placeholder="Somente números"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Estado</label>
+        <input
+            type="text"
+            name="estado"
+            id="estado"
+            value="<?= htmlspecialchars($estado) ?>"
+            maxlength="2"
+            placeholder="SP"
+            required
+        >
+    </div>
 
-                    <div class="campo">
-                        <label>Complemento</label>
-                        <input
-                            type="text"
-                            name="complemento"
-                            value="<?= htmlspecialchars($complemento) ?>"
-                        >
-                    </div>
+    <div class="campo completo">
+        <label>Complemento</label>
+        <input
+            type="text"
+            name="complemento"
+            value="<?= htmlspecialchars($complemento) ?>"
+        >
+    </div>
 
-                </div>
-
+</div>
             </section>
 
             <!-- PAGAMENTO -->

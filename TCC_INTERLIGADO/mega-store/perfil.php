@@ -209,7 +209,7 @@ mysqli_stmt_close($stmt);
 $sql = "SELECT *
         FROM tb_endereco
         WHERE id_usuario = ?
-        ORDER BY id_endereco DESC";
+        ORDER BY id_endereco ASC";
 
 $stmt = mysqli_prepare($con, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id_usuario);
@@ -398,59 +398,62 @@ foreach ($resultadoPedidos as $pedido) {
                 <p>Visualize e atualize seus endereços de entrega.</p>
             </div>
 
-            <?php foreach ($enderecos as $endereco): ?>
+            <?php foreach ($enderecos as $indice => $endereco): ?>
                 <form method="POST" class="card endereco-card" novalidate>
                     <input type="hidden" name="acao" value="editar_endereco">
                     <input type="hidden" name="id_endereco"
                         value="<?= (int) $endereco['id_endereco'] ?>">
 
-                    <h3>Endereço #<?= (int) $endereco['id_endereco'] ?></h3>
+                    <h3>Endereço #<?= $indice + 1 ?></h3>
 
                     <div class="form-grid">
-                        <div class="campo completo">
-    <label>Rua</label>
-    <input type="text" name="rua" data-campo="rua"
-        value="<?= htmlspecialchars($endereco['rua']) ?>" required>
-</div>
 
-                        <div class="campo">
-    <label>Número</label>
-    <input type="number" name="numero"
-        value="<?= htmlspecialchars((string) $endereco['numero']) ?>"
-        min="1" required>
-</div>
-                        <div class="campo">
-    <label>Bairro</label>
-    <input type="text" name="bairro" data-campo="bairro"
-        value="<?= htmlspecialchars($endereco['bairro']) ?>" required>
-</div>
+    <div class="campo">
+        <label>CEP</label>
+        <input type="text" name="cep" data-campo="cep"
+            value="<?= htmlspecialchars($endereco['cep']) ?>"
+            maxlength="8" required>
+    </div>
 
-                        <div class="campo">
-    <label>Cidade</label>
-    <input type="text" name="cidade" data-campo="cidade"
-        value="<?= htmlspecialchars($endereco['cidade']) ?>" required>
-</div>
+    <div class="campo">
+        <label>Rua</label>
+        <input type="text" name="rua" data-campo="rua"
+            value="<?= htmlspecialchars($endereco['rua']) ?>" required>
+    </div>
 
-                        <div class="campo">
-    <label>Estado</label>
-    <input type="text" name="estado" data-campo="estado"
-        value="<?= htmlspecialchars($endereco['estado']) ?>"
-        maxlength="2" required>
-</div>
+    <div class="campo">
+        <label>Número</label>
+        <input type="number" name="numero"
+            value="<?= htmlspecialchars((string) $endereco['numero']) ?>"
+            min="1" required>
+    </div>
 
-                        <div class="campo">
-    <label>CEP</label>
-    <input type="text" name="cep" data-campo="cep"
-        value="<?= htmlspecialchars($endereco['cep']) ?>"
-        maxlength="8" required>
-</div>
+    <div class="campo">
+        <label>Bairro</label>
+        <input type="text" name="bairro" data-campo="bairro"
+            value="<?= htmlspecialchars($endereco['bairro']) ?>" required>
+    </div>
 
-                        <div class="campo">
-                            <label>Complemento</label>
-                            <input type="text" name="complemento"
-                                value="<?= htmlspecialchars($endereco['complemento'] ?? '') ?>">
-                        </div>
-                    </div>
+    <div class="campo">
+        <label>Cidade</label>
+        <input type="text" name="cidade" data-campo="cidade"
+            value="<?= htmlspecialchars($endereco['cidade']) ?>" required>
+    </div>
+
+    <div class="campo">
+        <label>Estado</label>
+        <input type="text" name="estado" data-campo="estado"
+            value="<?= htmlspecialchars($endereco['estado']) ?>"
+            maxlength="2" required>
+    </div>
+
+    <div class="campo completo">
+        <label>Complemento</label>
+        <input type="text" name="complemento"
+            value="<?= htmlspecialchars($endereco['complemento'] ?? '') ?>">
+    </div>
+
+</div>
 
                     <button type="submit" class="btn">Salvar endereço</button>
                 </form>
@@ -462,6 +465,13 @@ foreach ($resultadoPedidos as $pedido) {
                 <h3>Adicionar novo endereço</h3>
 
                 <div class="form-grid">
+
+    <div class="campo">
+        <label>CEP</label>
+        <input type="text" name="cep" data-campo="cep"
+            maxlength="8" placeholder="00000000" required>
+    </div>
+
     <div class="campo completo">
         <label>Rua</label>
         <input type="text" name="rua" data-campo="rua" required>
@@ -488,16 +498,11 @@ foreach ($resultadoPedidos as $pedido) {
             maxlength="2" required>
     </div>
 
-    <div class="campo">
-        <label>CEP</label>
-        <input type="text" name="cep" data-campo="cep"
-            maxlength="8" required>
-    </div>
-
-    <div class="campo">
+    <div class="campo completo">
         <label>Complemento</label>
         <input type="text" name="complemento">
     </div>
+
 </div>
                 <button type="submit" class="btn">Cadastrar endereço</button>
             </form>
