@@ -1207,7 +1207,7 @@ if (corPadrao) {
                 : "Seu produto foi adicionado ao carrinho com sucesso."
         );
     })
-    .    .catch(() => {
+    .catch(() => {
         mostrarNotificacao(
             "Erro inesperado",
             "Não foi possível concluir a operação. Tente novamente.",
