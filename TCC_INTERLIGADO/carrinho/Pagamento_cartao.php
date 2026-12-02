@@ -1057,6 +1057,91 @@ foreach ($itensResumo as $item) {
     font-size: 12px;
     line-height: 1.7;
 }
+/* Modal de erro */
+.modal-erro {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: rgba(0, 0, 0, .65);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+}
+
+.modal-erro.ativo {
+    display: flex;
+}
+
+.modal-erro-conteudo {
+    width: 100%;
+    max-width: 390px;
+    padding: 38px 30px;
+    background: #fff;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, .2);
+    animation: aparecerErro .25s ease;
+}
+
+@keyframes aparecerErro {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-erro-icone {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 20px;
+    border: 1px solid #b52b2b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b52b2b;
+    font-size: 25px;
+}
+
+.modal-erro-conteudo h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: #171717;
+}
+
+.modal-erro-conteudo p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.modal-erro-conteudo button {
+    width: 100%;
+    padding: 14px;
+    background: #111;
+    color: #fff;
+    border: 1px solid #111;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.modal-erro-conteudo button:hover {
+    background: #fff;
+    color: #111;
+}
     </style>
 </head>
 <body>
@@ -1082,13 +1167,15 @@ foreach ($itensResumo as $item) {
     <div class="campo">
         <label for="nome">Titular do cartão</label>
         <input
-            type="text"
-            id="nome"
-            placeholder="NOME DO TITULAR"
-            maxlength="30"
-            autocomplete="cc-name"
-            required
-        >
+    type="text"
+    id="nome"
+    placeholder="NOME DO TITULAR"
+    maxlength="30"
+    autocomplete="cc-name"
+    pattern="[A-Za-zÀ-ÿ\s]+"
+    title="Digite somente letras e espaços."
+    required
+>
     </div>
 
     <div class="campo">
@@ -1207,11 +1294,6 @@ foreach ($itensResumo as $item) {
     <button type="button" class="botao" id="botaoDemo">
         Continuar demonstração
     </button>
-<?php if ($erro !== ''): ?>
-    <p style="color:#d93025; font-size:12px; margin-top:15px;">
-        <?= htmlspecialchars($erro) ?>
-    </p>
-<?php endif; ?>
 </form>
         </div>
 
@@ -1251,10 +1333,6 @@ foreach ($itensResumo as $item) {
         <span class="erro-validade" id="erroValidade"></span>
     </div>
 
-    <div style="position:absolute; right:30px; top:30px;">
-        <span class="bandeira">MC</span>
-    </div>
-
 </div>
                     <!-- VERSO -->
 
@@ -1292,6 +1370,21 @@ foreach ($itensResumo as $item) {
 
     </div>
 </section>
+<div class="modal-erro" id="modalErro">
+    <div class="modal-erro-conteudo">
+        <div class="modal-erro-icone">!</div>
+
+        <h3>Ops, algo deu errado</h3>
+
+        <p id="mensagemErro">
+            Confira os dados informados e tente novamente.
+        </p>
+
+        <button type="button" id="fecharModalErro">
+            Entendi
+        </button>
+    </div>
+</div>
 <script>
     const cartao = document.getElementById("cartao");
     const perspectiva = document.getElementById("perspectiva");
@@ -1305,10 +1398,35 @@ foreach ($itensResumo as $item) {
     const numeroCartao = document.getElementById("numeroCartao");
     const validadeCartao = document.getElementById("validadeCartao");
     const cvvCartao = document.getElementById("cvvCartao");
+    // MODAL DE ERRO
+const modalErro = document.getElementById("modalErro");
+const mensagemErro = document.getElementById("mensagemErro");
+const fecharModalErro = document.getElementById("fecharModalErro");
 
+function mostrarErro(mensagem) {
+    mensagemErro.textContent = mensagem;
+    modalErro.classList.add("ativo");
+}
+
+function fecharErro() {
+    modalErro.classList.remove("ativo");
+}
+
+fecharModalErro.addEventListener("click", fecharErro);
+
+modalErro.addEventListener("click", function(e) {
+    if (e.target === modalErro) {
+        fecharErro();
+    }
+});
     let faceSelecionada = "frente";
     let mouseSobreCartao = false;
+// Exibe erros retornados pelo processamento PHP
+const erroServidor = <?= json_encode($erro, JSON_UNESCAPED_UNICODE) ?>;
 
+if (erroServidor) {
+    mostrarErro(erroServidor);
+}
     // Controla qual face será exibida
     function atualizarFace() {
         let faceAtual = faceSelecionada;
@@ -1327,13 +1445,16 @@ foreach ($itensResumo as $item) {
     }
 
     // TITULAR
-    nome.addEventListener("input", function() {
-        nomeCartao.textContent = nome.value.trim() || "NOME DO TITULAR";
-    });
+nome.addEventListener("input", function() {
+    let valor = nome.value.replace(/[^A-Za-zÀ-ÿ\s]/g, "");
 
-    nome.addEventListener("focus", function() {
-        selecionarFace("frente");
-    });
+    nome.value = valor;
+    nomeCartao.textContent = valor.trim() || "NOME DO TITULAR";
+});
+
+nome.addEventListener("focus", function() {
+    selecionarFace("frente");
+});
 
     // NÚMERO: FORMATAÇÃO VISUAL EM GRUPOS
     numero.addEventListener("input", function() {
@@ -1452,26 +1573,26 @@ botaoDemo.addEventListener("click", function() {
     const validadeValida = validarValidade();
     const cvvLimpo = cvv.value.replace(/\D/g, "");
 
-    if (nomeTitular.length < 3) {
-        alert("Informe o nome do titular do cartão.");
+    if (!/^[A-Za-zÀ-ÿ\s]+$/.test(nomeTitular) || nomeTitular.length < 3) {
+        mostrarErro("Informe um nome de titular válido, utilizando somente letras e espaços.");
         nome.focus();
         return;
     }
 
     if (numeroLimpo.length !== 16) {
-        alert("Informe um número de cartão com 16 dígitos.");
+        mostrarErro("Informe um número de cartão com 16 dígitos.");
         numero.focus();
         return;
     }
 
     if (!validadeValida) {
-        alert("Confira a validade do cartão.");
+        mostrarErro("Confira a validade do cartão.");
         validade.focus();
         return;
     }
 
     if (cvvLimpo.length !== 3) {
-        alert("Informe um CVV com 3 dígitos.");
+        mostrarErro("Informe um CVV com 3 dígitos.");
         cvv.focus();
         return;
     }
@@ -1490,24 +1611,19 @@ botaoDemo.addEventListener("click", function() {
 
     modal.classList.add("ativo");
 
-    // Primeiro, exibe o carregamento
     setTimeout(function() {
-
-        // Depois, transforma o carregamento em confirmação
         carregamento.classList.add("concluido");
 
         titulo.textContent = "Pagamento aprovado!";
         descricao.textContent =
             "Seu pedido foi registrado com sucesso. Você será redirecionado.";
 
-        // Envia o formulário após a confirmação visual
         setTimeout(function() {
             form.submit();
         }, 800);
 
     }, 1200);
 });
-
     
 // ATUALIZAÇÃO DO PARCELAMENTO
 const parcelasSelect = document.getElementById("parcelas");

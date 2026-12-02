@@ -58,6 +58,7 @@ if (!empty($_SESSION['id_usuario'])) {
         mysqli_stmt_close($stmtUsuario);
     }
 }
+$nomeExibicao = mb_substr($nomeExibicao, 0, 10, 'UTF-8');
 ?>
  <header id='main-header' class='header'>
         <div class='header__inner'>
