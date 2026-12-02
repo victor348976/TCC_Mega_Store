@@ -4,18 +4,3 @@
     Require all denied
 </FilesMatch>
 
-# URLs amigáveis
-RewriteEngine On
-
-# Redireciona URLs com .php para URLs sem extensão
-RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
-RewriteRule ^(.+)\.php$ /$1 [R=301,L,NE]
-
-# Se o arquivo ou diretório existir, não altera a requisição
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-
-# Procura automaticamente o arquivo .php
-RewriteCond %{REQUEST_FILENAME}.php -f
-RewriteRule ^(.+?)/?$ $1.php [L]
