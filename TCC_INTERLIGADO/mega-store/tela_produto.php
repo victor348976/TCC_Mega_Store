@@ -1196,9 +1196,10 @@ if (corPadrao) {
         }
 
         if (comprarAgora) {
-            window.location.href = "../carrinho/finalizar_compra.php";
-            return;
-        }
+    window.location.href =
+        "../carrinho/finalizar_compra.php?itens[]=" + encodeURIComponent(idVariacao);
+    return;
+}
 
         mostrarNotificacao(
             "Produto adicionado!",
