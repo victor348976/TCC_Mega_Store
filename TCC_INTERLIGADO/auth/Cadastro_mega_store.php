@@ -19,6 +19,7 @@
             'tipo' => '',
             'texto' => ''
         );
+        $modoAtual = (($_GET['modo'] ?? '') === 'login') ? 'login' : 'cadastro';
    ?>
    <?php
    //CADASTRO USUUUUUUUUUUUU
@@ -141,6 +142,7 @@ if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
      }
      //LOGIN USUUUUUUUUUUUU
      if(isset($_POST["login"])){
+        $modoAtual = 'login';
                 $email = isset($_POST["loginmail"]) ? trim($_POST["loginmail"]) : '';
                 $senha = isset($_POST["loginsenha"]) ? $_POST["loginsenha"] : '';
                 $loginEmailErro = '';
@@ -208,7 +210,7 @@ if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
 
 <body>
     <?php include ('../geral/head.php'); ?>
-    <div class="container<?= (($_GET['modo'] ?? '') === 'login') ? ' sign-in-mode' : '' ?>" id="container">
+    <div class="container<?= $modoAtual === 'login' ? ' sign-in-mode' : '' ?>" id="container">
         <!-- lado esquerdo: area de cadastro -->
         <div class="form-container">
             <div class="forms-wrapper">
