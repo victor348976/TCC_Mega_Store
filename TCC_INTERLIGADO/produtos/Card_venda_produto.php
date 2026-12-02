@@ -1,4 +1,3 @@
-
 <?php
 include("../geral/conexao.php");
 $id_produto = isset($_GET['id_produto']) ? (int)$_GET['id_produto'] : 0;
@@ -323,18 +322,34 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 
         $id_usuario = $_SESSION['id_usuario'];
 
-        $sql_carrinho = "INSERT INTO tb_carrinho
-                (id_variacao,id_usuario,qtd_carrinho)
-                VALUES
-                ('$id_variacao','$id_usuario','$quantidade')";
-                $r= mysqli_query($con,$sql_carrinho);
-        //$sql_estoque = "UPDATE tb_variacao_produto
-        //        SET estoque = estoque - $quantidade
-        //        WHERE id_variacao = $id_variacao
-        //        AND id_produto = $id_produto
-        //        AND estoque >= $quantidade";        
-        //$r= mysqli_query($con,$sql_estoque);
-            
+        $sql_carrinho = "SELECT qtd_carrinho
+                         FROM tb_carrinho
+                         WHERE id_variacao = ? AND id_usuario = ?
+                         LIMIT 1";
+        $stmt_carrinho = mysqli_prepare($con, $sql_carrinho);
+        mysqli_stmt_bind_param($stmt_carrinho, "ii", $id_variacao, $id_usuario);
+        mysqli_stmt_execute($stmt_carrinho);
+        $resultado_carrinho = mysqli_stmt_get_result($stmt_carrinho);
+        $item_carrinho = mysqli_fetch_assoc($resultado_carrinho);
+        mysqli_stmt_close($stmt_carrinho);
+
+        if ($item_carrinho) {
+            $nova_quantidade = (int)$item_carrinho['qtd_carrinho'] + (int)$quantidade;
+            $sql_carrinho = "UPDATE tb_carrinho
+                             SET qtd_carrinho = ?
+                             WHERE id_variacao = ? AND id_usuario = ?";
+            $stmt_carrinho = mysqli_prepare($con, $sql_carrinho);
+            mysqli_stmt_bind_param($stmt_carrinho, "iii", $nova_quantidade, $id_variacao, $id_usuario);
+        } else {
+            $sql_carrinho = "INSERT INTO tb_carrinho
+                             (id_variacao, id_usuario, qtd_carrinho)
+                             VALUES (?, ?, ?)";
+            $stmt_carrinho = mysqli_prepare($con, $sql_carrinho);
+            mysqli_stmt_bind_param($stmt_carrinho, "iii", $id_variacao, $id_usuario, $quantidade);
+        }
+
+        $r = mysqli_stmt_execute($stmt_carrinho);
+        mysqli_stmt_close($stmt_carrinho);
     }
     }
     ?>
