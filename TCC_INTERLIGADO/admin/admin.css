@@ -1051,8 +1051,8 @@ textarea:focus {
     top: 16px;
     left: 16px;
     padding: 6px 14px;
-    background: var(--ink);
-    color: var(--bg);
+    background: #000;
+    color: #fff;
     font-size: 9px;
     font-weight: 500;
     letter-spacing: 2px;
@@ -1061,6 +1061,7 @@ textarea:focus {
 
 .admin-product-card__status.is-inactive {
     background: #757575;
+    color: #fff;
 }
 
 .admin-product-card__info {
