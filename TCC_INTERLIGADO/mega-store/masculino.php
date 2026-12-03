@@ -585,10 +585,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             data-salvo='".($estaSalvo ? '1' : '0')."'
                             aria-label='".($estaSalvo ? 'Remover dos salvos' : 'Salvar produto')."'
                         >
-                            <img
-                                src='../imagens_design/".($estaSalvo ? 'img_salvo.png' : 'img_nsalvo.png')."'
-                                alt=''
-                            >
+                            <svg class='salvar-produto__icon' viewBox='0 0 24 24' aria-hidden='true'>
+                                <path d='M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75V22l-6-4-6 4V3.75Z'/>
+                            </svg>
                         </button>
 
                     </div>
@@ -675,8 +674,6 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
         e.stopPropagation();
 
         const idProduto = this.dataset.id;
-        const imagem = this.querySelector('img');
-
         const dados = new FormData();
         dados.append('acao_salvar', '1');
         dados.append('id_produto', idProduto);
@@ -699,15 +696,11 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
                 return;
             }
 
-            if (resultado.salvo) {
-                imagem.src = '../imagens_design/img_salvo.png';
-                this.dataset.salvo = '1';
-                this.setAttribute('aria-label', 'Remover dos salvos');
-            } else {
-                imagem.src = '../imagens_design/img_nsalvo.png';
-                this.dataset.salvo = '0';
-                this.setAttribute('aria-label', 'Salvar produto');
-            }
+            this.dataset.salvo = resultado.salvo ? '1' : '0';
+            this.setAttribute(
+                'aria-label',
+                resultado.salvo ? 'Remover dos salvos' : 'Salvar produto'
+            );
 
         } catch (erro) {
             alert('Ocorreu um erro ao tentar salvar o produto.');

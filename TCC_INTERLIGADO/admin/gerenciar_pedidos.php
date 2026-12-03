@@ -4,6 +4,25 @@ include __DIR__ . '/../geral/conexao.php';
 
 $pedidos = [];
 $erroConsulta = '';
+$sucessoConsulta = isset($_GET['sucesso']);
+$statusPermitidos = [
+    'Pendente',
+    'Aguardando pagamento',
+    'Pago',
+    'Enviado',
+    'Entregue',
+    'Cancelado',
+];
+$statusBadge = static function ($status) {
+    $status = mb_strtoupper(trim((string) $status), 'UTF-8');
+    if ($status === 'PAGO' || $status === 'ENVIADO' || $status === 'ENTREGUE') {
+        return 'badge--ok';
+    }
+    if ($status === 'CANCELADO') {
+        return 'badge--cancelled';
+    }
+    return 'badge--muted';
+};
 $pedidosSql = mysqli_query(
     $con,
     "SELECT v.id_venda, v.data_pedido, v.status_venda, v.valor_total,
@@ -49,6 +68,10 @@ if ($pedidosSql) {
 
     <?php if ($erroConsulta !== ''): ?>
       <div class="alert-box error" role="alert"><?= htmlspecialchars($erroConsulta, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php elseif (isset($_GET['erro'])): ?>
+          <div class="alert-box error" role="alert">Não foi possível atualizar o pedido.</div>
+        <?php elseif ($sucessoConsulta): ?>
+          <div class="alert-box success" role="status">Status do pedido atualizado com sucesso.</div>
     <?php else: ?>
       <section class="card">
         <h2>Pedidos recentes</h2>
@@ -74,7 +97,19 @@ if ($pedidosSql) {
                     <td><?= !empty($pedido['data_pedido']) ? date('d/m/Y', strtotime($pedido['data_pedido'])) : '—' ?></td>
                     <td><?= (int) $pedido['quantidade_itens'] ?></td>
                     <td>R$ <?= number_format((float) $pedido['valor_total'], 2, ',', '.') ?></td>
-                    <td><span class="badge <?= mb_strtoupper($status, 'UTF-8') === 'PAGO' ? 'badge--ok' : 'badge--muted' ?>"><?= htmlspecialchars($status !== '' ? $status : 'Sem status', ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td>
+                      <span class="badge <?= $statusBadge($status) ?>"><?= htmlspecialchars($status !== '' ? $status : 'Sem status', ENT_QUOTES, 'UTF-8') ?></span>
+                      <form class="status-form" action="atualizar_pedido.php" method="post">
+                        <input type="hidden" name="id_venda" value="<?= (int) $pedido['id_venda'] ?>">
+                        <input type="hidden" name="origem" value="gerenciar_pedidos.php">
+                        <select name="status_venda" aria-label="Novo status do pedido #<?= (int) $pedido['id_venda'] ?>">
+                          <?php foreach ($statusPermitidos as $statusOpcao): ?>
+                            <option value="<?= htmlspecialchars($statusOpcao, ENT_QUOTES, 'UTF-8') ?>"<?= $status === $statusOpcao ? ' selected' : '' ?>><?= htmlspecialchars($statusOpcao, ENT_QUOTES, 'UTF-8') ?></option>
+                          <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn--o" type="submit">Salvar</button>
+                      </form>
+                    </td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>

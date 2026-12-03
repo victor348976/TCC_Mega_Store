@@ -12,6 +12,17 @@
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --content: 1400px;
   --section-space: clamp(68px, 8vw, 112px);
+  --error-bg: #fce8e8;
+  --error-color: #a00000;
+}
+:root[data-theme="dark"] {
+  --ink: #f5f5f5;
+  --gray: #bdbdbd;
+  --soft: #303030;
+  --paper: #1a1a1a;
+  --line: #383838;
+  --error-bg: #3a1c1c;
+  --error-color: #ffb4b4;
 }
 * {
   box-sizing: border-box;

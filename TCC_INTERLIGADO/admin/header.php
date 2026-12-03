@@ -3,16 +3,19 @@ $paginaAdminAtiva = isset($paginaAdminAtiva) && is_string($paginaAdminAtiva)
     ? $paginaAdminAtiva
     : '';
 
+$estaNaPastaAdmin = basename(dirname($_SERVER['SCRIPT_FILENAME'] ?? '')) === 'admin';
+$baseAdmin = $estaNaPastaAdmin ? '' : '../admin/';
+
 $linksAdmin = [
-    'produtos' => ['href' => 'index.php', 'label' => 'Produtos'],
-    'cadastro' => ['href' => 'cadastro_produto.php', 'label' => 'Cadastrar produto'],
-    'edicao' => ['href' => 'editar_produto.php', 'label' => 'Editar produtos'],
-    'pedidos' => ['href' => 'usuarios.php', 'label' => 'Pedidos e usuários'],
+    'produtos' => ['href' => $baseAdmin . 'index.php', 'label' => 'Produtos'],
+    'cadastro' => ['href' => $baseAdmin . 'cadastro_produto.php', 'label' => 'Cadastrar produto'],
+    'edicao' => ['href' => $baseAdmin . 'editar_produto.php', 'label' => 'Editar produtos'],
+    'pedidos' => ['href' => $baseAdmin . 'usuarios.php', 'label' => 'Pedidos e usuários'],
 ];
 ?>
 <header class="header">
   <div class="header__inner">
-    <a href="index.php" class="logo"><b>MEGA</b><span>STORE</span></a>
+    <a href="<?= htmlspecialchars($baseAdmin . 'index.php', ENT_QUOTES, 'UTF-8') ?>" class="logo"><b>MEGA</b><span>STORE</span></a>
     <ul class="nav">
       <?php foreach ($linksAdmin as $chave => $link): ?>
         <?php $ativo = $paginaAdminAtiva === $chave; ?>

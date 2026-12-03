@@ -392,7 +392,7 @@ button {
     transform: scale(1.04);
 }
 
-.product-card__badge {
+.product-card .product-card__badge {
     position: absolute;
     top: 16px;
     left: 16px;
@@ -400,8 +400,8 @@ button {
     font-weight: 500;
     letter-spacing: 2px;
     text-transform: uppercase;
-    background: var(--black);
-    color: var(--white);
+    background: #000;
+    color: #fff;
     padding: 6px 14px;
 }
 
@@ -794,13 +794,30 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 50%;
+    padding: 0;
+    border: 0;
+    background: transparent;
     cursor: pointer;
 }
 
-.salvar-produto img {
+.salvar-produto__icon {
     width: 22px;
     height: 22px;
-    object-fit: contain;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.salvar-produto[data-salvo="1"] .salvar-produto__icon {
+    fill: currentColor;
+}
+
+.product-card .salvar-produto {
+    color: #111;
+}
+
+.salvar-produto:hover {
+    background: transparent;
 }

@@ -303,8 +303,8 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             align-items: center;
             gap: 20px;
             padding: 16px;
-            border: 1px solid #e5e5e5;
-            background: white;
+            border: 1px solid var(--line);
+            background: var(--white);
             position: relative;
         }
 
@@ -313,7 +313,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             height: 145px;
             object-fit: cover;
             flex-shrink: 0;
-            background: #f4f4f4;
+            background: var(--soft);
         }
 
         .cart-card__info {
@@ -327,7 +327,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
         .cart-card__details {
-            color: #777;
+            color: var(--gray);
             font-size: 13px;
             line-height: 1.8;
         }
@@ -347,7 +347,9 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         .cart-card__quantity input {
             width: 65px;
             padding: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--line);
+            background: var(--white);
+            color: var(--black);
         }
 
         .cart-card__select {
@@ -358,9 +360,9 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
         .cart-summary {
-            border: 1px solid #e5e5e5;
+            border: 1px solid var(--line);
             padding: 25px;
-            background: #fafafa;
+            background: var(--paper);
             position: sticky;
             top: 25px;
         }
@@ -379,7 +381,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
         .summary-total {
-            border-top: 1px solid #ddd;
+            border-top: 1px solid var(--line);
             padding-top: 18px;
             margin-top: 20px;
             font-size: 18px;
@@ -391,9 +393,9 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             width: 100%;
             padding: 14px;
             margin-top: 15px;
-            border: 1px solid #111;
-            background: #111;
-            color: white;
+            border: 1px solid var(--black);
+            background: var(--black);
+            color: var(--white);
             cursor: pointer;
             text-align: center;
             font-size: 13px;
@@ -402,7 +404,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
         .cart-button--outline {
             background: transparent;
-            color: #111;
+            color: var(--black);
         }
 
         .cart-button:hover {
@@ -420,8 +422,8 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         .cart-error {
             padding: 12px;
             margin: 20px 0;
-            background: #fce8e8;
-            color: #a00000;
+            background: var(--error-bg);
+            color: var(--error-color);
         }
 
         .cart-empty {
@@ -429,8 +431,8 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     margin: 55px auto;
     padding: 75px 45px;
     text-align: center;
-    border: 1px solid #e5e5e5;
-    background: #fff;
+    border: 1px solid var(--line);
+    background: var(--white);
 }
 
 .cart-empty .eyebrow {
@@ -438,15 +440,15 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     margin-bottom: 22px;
     font-size: 12px;
     letter-spacing: 4px;
-    color: #757575;
+    color: var(--gray);
 }
 
 .cart-empty h2 {
-    font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+    font-family: var(--serif);
     font-size: clamp(27px, 3vw, 36px);
     font-weight: 500;
     margin-bottom: 20px;
-    color: #111;
+    color: var(--black);
 }
 
 .cart-empty p {
@@ -454,7 +456,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     margin: 0 auto 30px;
     font-size: 15px;
     line-height: 1.9;
-    color: #757575;
+    color: var(--gray);
 }
 
 .cart-login-button {
@@ -473,7 +475,8 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             border: 0;
             border-radius: 2px;
             box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
-            color: #111;
+            background: var(--white);
+            color: var(--black);
         }
 
         .cart-remove-modal::backdrop {
@@ -492,20 +495,20 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             margin: 0 auto 18px;
             display: grid;
             place-items: center;
-            border: 1px solid #dedede;
+            border: 1px solid var(--line);
             border-radius: 50%;
         }
 
         .cart-remove-modal__title {
             margin: 0 0 10px;
-            font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+            font-family: var(--serif);
             font-size: 27px;
             font-weight: 500;
         }
 
         .cart-remove-modal__text {
             margin: 0;
-            color: #757575;
+            color: var(--gray);
             font-size: 14px;
             line-height: 1.7;
         }
@@ -519,9 +522,9 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
         .cart-remove-modal__actions button {
             min-height: 46px;
-            border: 1px solid #111;
-            background: #fff;
-            color: #111;
+            border: 1px solid var(--black);
+            background: var(--white);
+            color: var(--black);
             cursor: pointer;
             font-size: 11px;
             font-weight: 600;
@@ -530,8 +533,8 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
         .cart-remove-modal__actions .cart-remove-modal__confirm {
-            background: #111;
-            color: #fff;
+            background: var(--black);
+            color: var(--white);
         }
 
         @media (max-width: 480px) {

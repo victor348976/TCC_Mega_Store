@@ -1,3 +1,15 @@
+:root {
+    --privacy-banner-muted: #aaa;
+    --privacy-banner-copy: #ccc;
+    --privacy-banner-border: #444;
+}
+
+:root[data-theme="dark"] {
+    --privacy-banner-muted: #555;
+    --privacy-banner-copy: #333;
+    --privacy-banner-border: #ddd;
+}
+
 .politica-container {
     width: 100%;
     background: var(--paper, #fafafa);
@@ -21,7 +33,7 @@
     font-weight: 500;
     letter-spacing: 4px;
     margin-bottom: 18px;
-    color: #aaa;
+    color: var(--privacy-banner-muted);
 }
 
 .politica-banner h1 {
@@ -34,7 +46,7 @@
 .politica-banner p {
     max-width: 620px;
     margin: 0 auto;
-    color: #ccc;
+    color: var(--privacy-banner-copy);
     font-size: 14px;
     line-height: 1.8;
 }
@@ -43,8 +55,8 @@
     display: inline-block;
     margin-top: 28px;
     padding-top: 16px;
-    border-top: 1px solid #444;
-    color: #aaa;
+    border-top: 1px solid var(--privacy-banner-border);
+    color: var(--privacy-banner-muted);
     font-size: 11px;
     letter-spacing: 1px;
 }
@@ -121,7 +133,7 @@
 
 .politica-numero {
     display: block;
-    color: #999;
+    color: var(--gray, #757575);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 2px;

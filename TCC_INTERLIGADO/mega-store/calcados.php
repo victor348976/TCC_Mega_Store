@@ -567,10 +567,9 @@ $totalProdutos = mysqli_num_rows($resultado);
                             data-salvo="<?php echo $estaSalvo ? '1' : '0'; ?>"
                             aria-label="<?php echo $estaSalvo ? 'Remover dos salvos' : 'Salvar produto'; ?>"
                         >
-                            <img
-                                src="<?php echo $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png'; ?>"
-                                alt=""
-                            >
+                            <svg class="salvar-produto__icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75V22l-6-4-6 4V3.75Z"/>
+                            </svg>
                         </button>
 
                     </div>
@@ -657,8 +656,6 @@ document.addEventListener('DOMContentLoaded', function () {
             e.stopPropagation();
 
             const idProduto = botao.dataset.id;
-            const imagem = botao.querySelector('img');
-
             const dados = new FormData();
             dados.append('acao_salvar', '1');
             dados.append('id_produto', idProduto);
@@ -680,14 +677,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 botao.dataset.salvo = data.salvo ? '1' : '0';
-
-                imagem.src = data.salvo
-                    ? '../imagens_design/img_salvo.png'
-                    : '../imagens_design/img_nsalvo.png';
-
-                imagem.alt = data.salvo
-                    ? 'Produto salvo'
-                    : 'Salvar produto';
 
                 botao.setAttribute(
                     'aria-label',

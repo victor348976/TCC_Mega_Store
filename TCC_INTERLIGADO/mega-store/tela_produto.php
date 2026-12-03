@@ -305,16 +305,17 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 .tamanho-btn {
     display: inline-block;
     padding: 10px 16px;
-    border: 1px solid #ccc;
-    background: white;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--black);
     cursor: pointer;
 }
 
 .color-option input:checked + span,
 .tamanho-btn.ativo {
-    background: black;
-    color: white;
-    border-color: black;
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
 }
 
 .tamanho-btn.indisponivel {
@@ -326,7 +327,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 #estoque-disponivel {
     display: block;
     margin-top: 8px;
-    color: #777;
+    color: var(--gray);
 }
     .product-card__image-wrapper {
     position: relative;
@@ -428,6 +429,11 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 
 .product-title-area h1 {
     margin: 0;
+    color: var(--black);
+    font-family: var(--serif);
+    font-size: clamp(30px, 3vw, 42px);
+    font-weight: 400;
+    line-height: 1.2;
 }
 
 .salvar-produto {
@@ -445,10 +451,18 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     cursor: pointer;
 }
 
-.salvar-produto img {
+.salvar-produto__icon {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.salvar-produto[data-salvo="1"] .salvar-produto__icon {
+    fill: currentColor;
 }
 .notificacao-carrinho {
     position: fixed;
@@ -461,9 +475,10 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     width: 350px;
     max-width: calc(100% - 40px);
     padding: 18px;
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-left: 4px solid #222;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--black);
     border-radius: 8px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
     opacity: 0;
@@ -485,8 +500,8 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     flex-shrink: 0;
     width: 32px;
     height: 32px;
-    background: #222;
-    color: #fff;
+    background: var(--black);
+    color: var(--white);
     border-radius: 50%;
     font-size: 18px;
 }
@@ -498,13 +513,13 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 .notificacao-conteudo strong {
     display: block;
     margin-bottom: 5px;
-    color: #222;
+    color: var(--black);
     font-size: 14px;
 }
 
 .notificacao-conteudo p {
     margin: 0;
-    color: #777;
+    color: var(--gray);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -514,13 +529,13 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     padding: 0;
     border: none;
     background: transparent;
-    color: #888;
+    color: var(--gray);
     font-size: 22px;
     cursor: pointer;
 }
 
 #fechar-notificacao:hover {
-    color: #000;
+    color: var(--black);
 }
 
 /* Seleção de quantidade */
@@ -531,7 +546,7 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 .quantity-section .field-title {
     display: block;
     margin-bottom: 12px;
-    color: #222;
+    color: var(--black);
     font-size: 13px;
     font-weight: 600;
 }
@@ -541,29 +556,29 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     align-items: center;
     width: 150px;
     height: 46px;
-    border: 1px solid #dedede;
+    border: 1px solid var(--line);
     border-radius: 5px;
     overflow: hidden;
-    background: #fff;
+    background: var(--white);
 }
 
 .quantity-control button {
     width: 42px;
     height: 100%;
     border: none;
-    background: #f7f7f7;
-    color: #222;
+    background: var(--gray-50);
+    color: var(--black);
     font-size: 20px;
     cursor: pointer;
     transition: background 0.2s;
 }
 
 .quantity-control button:hover:not(:disabled) {
-    background: #eaeaea;
+    background: var(--gray-100);
 }
 
 .quantity-control button:disabled {
-    color: #bbb;
+    color: var(--gray-400);
     cursor: not-allowed;
 }
 
@@ -573,8 +588,8 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     padding: 0;
     border: none;
     outline: none;
-    background: #fff;
-    color: #222;
+    background: var(--white);
+    color: var(--black);
     text-align: center;
     font-size: 14px;
     font-weight: 500;
@@ -599,11 +614,11 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #777;
+    background: var(--gray-500);
 }
 
 #estoque-disponivel {
-    color: #777;
+    color: var(--gray);
     font-size: 12px;
 }
 
@@ -617,11 +632,11 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 }
 
 .notificacao-carrinho.sucesso {
-    border-left-color: #222;
+    border-left-color: var(--black);
 }
 
 .notificacao-carrinho.sucesso .notificacao-icone {
-    background: #222;
+    background: var(--black);
 }
 .product-actions {
     display: flex;
@@ -636,15 +651,15 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 }
 
 .button-buy-now {
-    background: white;
-    color: #222;
-    border: 1px solid #222;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--black);
     transition: 0.3s;
 }
 
 .button-buy-now:hover {
-    background: #222;
-    color: white;
+    background: var(--black);
+    color: var(--white);
 }
 
 @media (max-width: 480px) {
@@ -672,7 +687,8 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     width: 100%;
     max-width: 430px;
     padding: 35px;
-    background: #fff;
+    background: var(--white);
+    color: var(--black);
     border-radius: 10px;
     text-align: center;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
@@ -686,19 +702,19 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     width: 48px;
     height: 48px;
     margin: 0 auto 18px;
-    border: 1px solid #222;
+    border: 1px solid var(--line);
     border-radius: 50%;
     font-size: 25px;
 }
 
 .modal-login-conteudo h2 {
     margin-bottom: 12px;
-    color: #222;
+    color: var(--black);
     font-size: 22px;
 }
 
 .modal-login-conteudo p {
-    color: #777;
+    color: var(--gray);
     font-size: 14px;
     line-height: 1.7;
 }
@@ -713,16 +729,16 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     flex: 1;
     min-height: 44px;
     padding: 10px;
-    border: 1px solid #222;
-    background: #fff;
-    color: #222;
+    border: 1px solid var(--black);
+    background: var(--white);
+    color: var(--black);
     cursor: pointer;
     transition: 0.2s;
 }
 
 .modal-login-acoes #confirmar-login {
-    background: #222;
-    color: #fff;
+    background: var(--black);
+    color: var(--white);
 }
 
 .modal-login-acoes button:hover {
@@ -814,10 +830,9 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
         data-salvo="<?= $estaSalvo ? '1' : '0' ?>"
         aria-label="<?= $estaSalvo ? 'Remover dos salvos' : 'Salvar produto' ?>"
     >
-        <img
-            src="<?= $estaSalvo ? '../imagens_design/img_salvo.png' : '../imagens_design/img_nsalvo.png' ?>"
-            alt="<?= $estaSalvo ? 'Produto salvo' : 'Salvar produto' ?>"
-        >
+        <svg class="salvar-produto__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75V22l-6-4-6 4V3.75Z"/>
+        </svg>
     </button>
 </div>
 
@@ -1239,8 +1254,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     botao.addEventListener('click', function () {
         const idProduto = botao.dataset.id;
-        const imagem = botao.querySelector('img');
-
         const dados = new FormData();
         dados.append('acao_salvar', '1');
         dados.append('id_produto', idProduto);
@@ -1262,14 +1275,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             botao.dataset.salvo = data.salvo ? '1' : '0';
-
-            imagem.src = data.salvo
-                ? '../imagens_design/img_salvo.png'
-                : '../imagens_design/img_nsalvo.png';
-
-            imagem.alt = data.salvo
-                ? 'Produto salvo'
-                : 'Salvar produto';
 
             botao.setAttribute(
                 'aria-label',

@@ -1,6 +1,89 @@
 (function () {
     'use strict';
 
+    const themeKey = 'mega-store-theme';
+    const root = document.documentElement;
+
+    function setTheme(theme, persist) {
+        const isDark = theme === 'dark';
+        root.dataset.theme = isDark ? 'dark' : 'light';
+
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(isDark));
+            button.setAttribute('aria-label', isDark ? 'Ativar modo claro' : 'Ativar modo escuro');
+            button.setAttribute('title', isDark ? 'Ativar modo claro' : 'Ativar modo escuro');
+            button.dataset.theme = isDark ? 'dark' : 'light';
+
+            const label = button.querySelector('[data-theme-label]');
+            if (label) label.textContent = isDark ? 'Modo claro' : 'Modo escuro';
+
+            const icon = button.querySelector('[data-theme-icon]');
+            if (icon) {
+                icon.innerHTML = isDark
+                    ? '<path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"></path>'
+                    : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>';
+            }
+        });
+
+        document.querySelectorAll('[data-current-theme]').forEach(function (label) {
+            label.textContent = isDark ? 'Escuro' : 'Claro';
+        });
+
+        if (persist) {
+            try {
+                localStorage.setItem(themeKey, isDark ? 'dark' : 'light');
+            } catch (error) {
+                // Mantem o tema ativo nesta pagina quando o armazenamento estiver indisponivel.
+            }
+        }
+    }
+
+    let storedTheme = null;
+    try {
+        storedTheme = localStorage.getItem(themeKey);
+    } catch (error) {
+        storedTheme = null;
+    }
+
+    const initialTheme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTheme(initialTheme, false);
+
+    function createThemeButton() {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'theme-toggle';
+        button.setAttribute('data-theme-toggle', '');
+        button.innerHTML = '<svg data-theme-icon viewBox="0 0 24 24" aria-hidden="true"></svg>';
+        button.addEventListener('click', function () {
+            setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+        });
+        return button;
+    }
+
+    document.querySelectorAll('.header__icons').forEach(function (icons) {
+        if (!icons.querySelector('[data-theme-toggle]')) {
+            const accountLink = icons.querySelector('.header__account-link');
+            const button = createThemeButton();
+            icons.insertBefore(button, accountLink || icons.lastElementChild);
+        }
+    });
+
+    document.querySelectorAll('.header__inner').forEach(function (inner) {
+        if (inner.querySelector('.logo') && !inner.querySelector('[data-theme-toggle]')) {
+            const profileLink = inner.querySelector('.admin-profile-link');
+            const button = createThemeButton();
+            if (profileLink) {
+                inner.insertBefore(button, profileLink);
+            } else {
+                inner.appendChild(button);
+            }
+        }
+    });
+
+    setTheme(initialTheme, false);
+
     const toggle = document.getElementById('header-menu-toggle');
     const menu = document.getElementById('mobile-nav');
 

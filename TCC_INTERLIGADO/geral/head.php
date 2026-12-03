@@ -102,7 +102,9 @@ $sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
         aria-label="Favoritos"
         title="Favoritos"
     >
-        <img src="../imagens_design/img_nsalvo.png" alt="Favoritos" width="20" height="20">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75V22l-6-4-6 4V3.75Z"></path>
+        </svg>
     </a>
 
    <?php if (!empty($_SESSION['id_usuario'])) { ?>

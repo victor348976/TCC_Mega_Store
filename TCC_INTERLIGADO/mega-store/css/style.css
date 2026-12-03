@@ -4,6 +4,7 @@
   --black: #000;
   --ink: #1a1a1a;
   --gray: #757575;
+  --gray-800: #303030;
   --soft: #eee;
   --paper: #fafafa;
   --white: #fff;
@@ -12,6 +13,13 @@
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --content: 1400px;
   --section-space: clamp(68px, 8vw, 112px);
+}
+:root[data-theme="dark"] {
+  --ink: #f5f5f5;
+  --gray: #bdbdbd;
+  --soft: #303030;
+  --paper: #1a1a1a;
+  --line: #383838;
 }
 * {
   box-sizing: border-box;
@@ -56,8 +64,8 @@ img {
   object-fit: cover;
 }
 ::selection {
-  background: #111;
-  color: #fff;
+  background: var(--black);
+  color: var(--white);
 }
 .announcement {
   height: 31px;
@@ -74,8 +82,9 @@ img {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: #fff;
-  border-bottom: 1px solid #eee;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  color: var(--black);
 }
 .header-main {
   height: 83px;
@@ -175,9 +184,9 @@ img {
   display: none;
   position: absolute;
   inset: 100% 0 auto;
-  background: #fff;
+  background: var(--white);
   padding: 20px 5.1% 23px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
   box-shadow: 0 12px 18px #0000000a;
 }
 .search-panel.open {
@@ -189,7 +198,7 @@ img {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #111;
+  border-bottom: 1px solid var(--black);
   padding: 9px 0;
 }
 .search-inner input {
@@ -198,6 +207,7 @@ img {
   flex: 1;
   font-family: var(--serif);
   font-size: 19px;
+  color: var(--black);
 }
 .search-inner button {
   border: 0;
@@ -317,14 +327,14 @@ main {
   border-color: #fff;
 }
 .button-dark {
-  background: #111;
-  color: #fff;
-  border-color: #111;
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
 }
 .button-dark:hover {
-  background: #444;
-  border-color: #444;
-  color: #fff;
+  background: var(--gray-800);
+  border-color: var(--gray-800);
+  color: var(--white);
 }
 .section {
   padding: var(--section-space) 0;
@@ -462,7 +472,7 @@ main {
   overflow-wrap: anywhere;
 }
 .product-price del {
-  color: #999;
+  color: var(--gray);
   font-weight: 400;
   margin-left: 6px;
 }
@@ -631,7 +641,7 @@ main {
   max-width: 430px;
   font-size: 12px;
   line-height: 1.85;
-  color: #666;
+  color: var(--gray);
   margin: 25px 0;
 }
 .field-label {
@@ -649,25 +659,27 @@ main {
 .size-option {
   width: 42px;
   height: 40px;
-  background: white;
-  border: 1px solid #ddd;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--black);
   cursor: pointer;
   font-size: 11px;
 }
 .size-option.selected,
 .size-option:hover {
-  border-color: #111;
+  border-color: var(--black);
 }
 .quantity-control {
   height: 42px;
   display: inline-flex;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
   align-items: center;
 }
 .quantity-control button {
   width: 38px;
   height: 40px;
-  background: #fff;
+  background: var(--white);
+  color: var(--black);
   border: 0;
   cursor: pointer;
 }
@@ -683,7 +695,7 @@ main {
 .notice {
   min-height: 18px;
   font-size: 11px;
-  color: #555;
+  color: var(--gray);
   margin-top: 12px;
 }
 .cart-layout {
@@ -748,14 +760,14 @@ main {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
-  color: #555;
+  color: var(--gray);
   font-size: 11px;
 }
 .summary-total {
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--line);
   margin-top: 9px;
   padding-top: 17px;
-  color: #111;
+  color: var(--black);
   font-weight: 600;
 }
 .summary .button {
@@ -770,7 +782,7 @@ main {
   font: 400 28px var(--serif);
 }
 .empty-state p {
-  color: #777;
+  color: var(--gray);
   font-size: 12px;
   margin-bottom: 25px;
 }
@@ -794,7 +806,7 @@ main {
 }
 .auth-panel > p {
   text-align: center;
-  color: #777;
+  color: var(--gray);
   font-size: 12px;
   margin: 0 0 32px;
 }
@@ -812,13 +824,14 @@ main {
 .form-field input {
   width: 100%;
   height: 44px;
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--black);
   padding: 0 12px;
   outline: none;
 }
 .form-field input:focus {
-  border-color: #111;
+  border-color: var(--black);
 }
 .auth-panel .button {
   width: 100%;
@@ -827,17 +840,17 @@ main {
 .auth-alternative {
   text-align: center;
   font-size: 11px;
-  color: #777;
+  color: var(--gray);
   margin-top: 22px;
 }
 .auth-alternative a {
-  color: #111;
+  color: var(--black);
   text-decoration: underline;
 }
 .form-message {
   font-size: 11px;
   min-height: 18px;
-  color: #555;
+  color: var(--gray);
   margin-top: 12px;
 }
 .category-chips {
@@ -847,14 +860,14 @@ main {
   margin: 18px auto 25px;
 }
 .category-chips a {
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
   padding: 10px 16px;
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }
 .category-chips a:hover {
-  border-color: #111;
+  border-color: var(--black);
 }
 @media (max-width: 1050px) {
   .header-main {
@@ -934,7 +947,8 @@ main {
     top: 100%;
     left: 0;
     right: 0;
-    background: #fff;
+    background: var(--white);
+    color: var(--black);
     padding: 0 6%;
     max-height: 0;
     overflow: hidden;
@@ -1391,12 +1405,12 @@ body:not(.header-over-hero) #app-main {
     min-width: 0;
     padding: 6px 2px;
     border: none !important;
-    border-bottom: 1px solid #b8b8b8 !important;
+    border-bottom: 1px solid var(--line) !important;
     border-radius: 0 !important;
     outline: none !important;
     box-shadow: none !important;
     background: transparent !important;
-    color: #333;
+    color: var(--black);
     font-family: var(--sans);
     font-size: 12px;
     font-weight: 400;
@@ -1405,7 +1419,7 @@ body:not(.header-over-hero) #app-main {
 
 #produtos .filter-row input:focus,
 #produtos .filter-row select:focus {
-    border-bottom-color: #111 !important;
+    border-bottom-color: var(--black) !important;
 }
 
 /* Busca */
@@ -1430,7 +1444,7 @@ body:not(.header-over-hero) #app-main {
 }
 
 #produtos .filter-row input::placeholder {
-    color: #888;
+    color: var(--gray);
     opacity: 1;
 }
 
@@ -1442,12 +1456,12 @@ body:not(.header-over-hero) #app-main {
     flex: 0 0 auto;
     height: 38px;
     padding: 0 22px;
-    border: 1px solid #111 !important;
+    border: 1px solid var(--black) !important;
     border-radius: 0 !important;
     outline: none !important;
     box-shadow: none !important;
-    background: #111 !important;
-    color: #fff !important;
+    background: var(--black) !important;
+    color: var(--white) !important;
     font-family: var(--sans);
     font-size: 9px;
     font-weight: 600;
@@ -1458,8 +1472,8 @@ body:not(.header-over-hero) #app-main {
 }
 
 #produtos .filter-row .filter-button:hover {
-    background: #fff !important;
-    color: #111 !important;
+    background: var(--white) !important;
+    color: var(--black) !important;
 }
 
 /* Limpar pesquisa */
@@ -1472,7 +1486,7 @@ body:not(.header-over-hero) #app-main {
     height: 28px;
     border: none;
     background: transparent;
-    color: #888;
+    color: var(--gray);
     font-size: 23px;
     font-weight: 300;
     line-height: 1;
@@ -1697,13 +1711,13 @@ body:not(.header-over-hero) #app-main {
         grid-template-columns: 1fr;
     }
 }
-.product-card__badge {
+.product-card .product-card__badge {
     position: absolute;
     top: 15px;
     left: 15px;
     padding: 7px 12px;
-    background: var(--black);
-    color: var(--white);
+    background: #000;
+    color: #fff;
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -1741,7 +1755,7 @@ body:not(.header-over-hero) #app-main {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.9);
+    background: transparent;
     border: none;
     border-radius: 50%;
     cursor: pointer;
@@ -1750,15 +1764,26 @@ body:not(.header-over-hero) #app-main {
 
 .salvar-produto:hover {
     transform: scale(1.12);
-    background: #fff;
+    background: transparent;
 }
 
-.salvar-produto img {
+.salvar-produto__icon {
     width: 100%;
     height: 100%;
-    object-fit: contain;
     display: block;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
+.salvar-produto[data-salvo="1"] .salvar-produto__icon {
+    fill: currentColor;
+}
+
+.product-card .salvar-produto {
+    color: #111;
 }
 
 /* Centralizar informações dos produtos */
@@ -1797,13 +1822,13 @@ body:not(.header-over-hero) #app-main {
     align-items: center;
     justify-content: center;
     text-align: center;
-    background: #fafafa;
-    border: 1px solid #e8e8e8;
+    background: var(--paper);
+    border: 1px solid var(--line);
 }
 
 .nenhum-resultado__eyebrow {
     margin-bottom: 25px;
-    color: #888;
+    color: var(--gray);
     font-size: 10px;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -1816,20 +1841,20 @@ body:not(.header-over-hero) #app-main {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #d5d5d5;
+    border: 1px solid var(--line);
     border-radius: 50%;
 }
 
 .nenhum-resultado__icone span {
-    color: #333;
-    font-family: Arial, sans-serif;
+    color: var(--black);
+    font-family: var(--sans);
     font-size: 35px;
     line-height: 1;
 }
 
 .nenhum-resultado h2 {
     margin-bottom: 12px;
-    color: #222;
+    color: var(--black);
     font-family: 'Playfair Display', serif;
     font-size: 27px;
     font-weight: 400;
@@ -1838,16 +1863,16 @@ body:not(.header-over-hero) #app-main {
 .nenhum-resultado p {
     max-width: 420px;
     margin-bottom: 28px;
-    color: #888;
+    color: var(--gray);
     font-size: 12px;
     line-height: 1.8;
 }
 
 .nenhum-resultado__botao {
     padding: 13px 28px;
-    border: 1px solid #222;
-    background: #222;
-    color: #fff;
+    border: 1px solid var(--black);
+    background: var(--black);
+    color: var(--white);
     font-size: 10px;
     letter-spacing: 1.5px;
     text-decoration: none;
@@ -1857,5 +1882,5 @@ body:not(.header-over-hero) #app-main {
 
 .nenhum-resultado__botao:hover {
     background: transparent;
-    color: #222;
+    color: var(--black);
 }

@@ -168,7 +168,6 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
         e.stopPropagation();
 
         const idProduto = this.dataset.id;
-        const imagem = this.querySelector('img');
 
         const dados = new FormData();
         dados.append('acao_salvar', '1');
@@ -194,13 +193,11 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
                 return;
             }
 
-            if (resultado.salvo) {
-                imagem.src = '../imagens_design/img_salvo.png';
-                this.setAttribute('aria-label', 'Remover dos salvos');
-            } else {
-                imagem.src = '../imagens_design/img_nsalvo.png';
-                this.setAttribute('aria-label', 'Salvar produto');
-            }
+            this.dataset.salvo = resultado.salvo ? '1' : '0';
+            this.setAttribute(
+                'aria-label',
+                resultado.salvo ? 'Remover dos salvos' : 'Salvar produto'
+            );
 
         } catch (erro) {
             console.error(erro);
