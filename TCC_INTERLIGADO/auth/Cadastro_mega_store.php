@@ -44,27 +44,10 @@
        if($telefone == ''){
          $telErro = 'Digite seu telefone';
        }
-       if(strlen($telefone ) != 11 && $tel != ''){
+       if ($tel !== '' && !in_array(strlen($telefone), [10, 11])) {
          $telErro = 'Digite um telefone válido';
-       }
-      // Verifica se o telefone já está cadastrado
-if ($telefone !== '' && in_array(strlen($telefone), [10, 11])) {
-    $sql = "SELECT id_usuario
-            FROM tb_usuario
-            WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
-            LIMIT 1";
-
-    $stmt = mysqli_prepare($con, $sql);
-    mysqli_stmt_bind_param($stmt, "s", $telefone);
-    mysqli_stmt_execute($stmt);
-
-    $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-
-    if ($telefoneExistente) {
-        $telErro = 'Este telefone já está cadastrado.';
-    }
-}
+        }
+      
        if($senha == ''){
          $senhaErro = 'Digite a senha';
        }

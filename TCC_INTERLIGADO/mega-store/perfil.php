@@ -27,6 +27,7 @@ if ($acao === 'logout') {
     header("Location: ../auth/Cadastro_mega_store.php");
     exit;
 }
+
 if ($acao === 'atualizar_usuario') {
     $nome = trim($_POST['nome'] ?? '');
     $cpf = preg_replace('/\D/', '', $_POST['cpf'] ?? '');
@@ -41,56 +42,50 @@ if ($acao === 'atualizar_usuario') {
     $usuarioAtual = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
 
-    $cpfAtual = preg_replace('/\D/', '', $usuarioAtual['cpf'] ?? '');
+    $cpfOriginal = $usuarioAtual['cpf'] ?? '';
+    $cpfAtual = preg_replace('/\D/', '', $cpfOriginal);
     $cpfJaCadastrado = validarCPF($cpfAtual);
 
-    if ($nome === '' || !validarCPF($cpf)) {
-        $erro = "Informe um nome e um CPF válido.";
+    // Mantém o CPF original caso já tenha sido validado
+    $cpfParaSalvar = $cpfJaCadastrado ? $cpfOriginal : $cpf;
 
-    } elseif (!in_array(strlen($telefone), [10, 11])) {
-        $erro = "Confira o telefone informado.";
+    if ($nome === '') {
+        $erro = "Informe seu nome.";
+
+    } elseif (!$cpfJaCadastrado && !validarCPF($cpf)) {
+        $erro = "Informe um CPF válido.";
 
     } elseif ($cpfJaCadastrado && $cpf !== $cpfAtual) {
         $erro = "O CPF já foi validado e não pode ser alterado.";
 
+    } elseif (!in_array(strlen($telefone), [10, 11])) {
+        $erro = "Confira o telefone informado.";
+
     } else {
-        // Verifica se o CPF pertence a outro usuário
-        $sql = "SELECT id_usuario
-                FROM tb_usuario
-                WHERE REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', ''), '/', '') = ?
-                AND id_usuario <> ?
-                LIMIT 1";
 
-        $stmt = mysqli_prepare($con, $sql);
-        mysqli_stmt_bind_param($stmt, "si", $cpf, $id_usuario);
-        mysqli_stmt_execute($stmt);
+        // Só verifica CPF duplicado quando ele ainda não foi validado
+        $cpfExistente = null;
 
-        $cpfExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-        mysqli_stmt_close($stmt);
-
-        if ($cpfExistente) {
-            $erro = "Este CPF já está cadastrado em outra conta.";
-
-        } else {
-            // Verifica se o telefone pertence a outro usuário
+        if (!$cpfJaCadastrado) {
             $sql = "SELECT id_usuario
                     FROM tb_usuario
-                    WHERE REPLACE(REPLACE(REPLACE(REPLACE(numero, '(', ''), ')', ''), '-', ''), ' ', '') = ?
+                    WHERE REPLACE(REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', ''), '/', '') = ?
                     AND id_usuario <> ?
                     LIMIT 1";
 
             $stmt = mysqli_prepare($con, $sql);
-            mysqli_stmt_bind_param($stmt, "si", $telefone, $id_usuario);
+            mysqli_stmt_bind_param($stmt, "si", $cpf, $id_usuario);
             mysqli_stmt_execute($stmt);
 
-            $telefoneExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+            $cpfExistente = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
             mysqli_stmt_close($stmt);
+        }
 
-            if ($telefoneExistente) {
-                $erro = "Este telefone já está cadastrado em outra conta.";
+                if ($cpfExistente) {
+            $erro = "Este CPF já está cadastrado em outra conta.";
 
-            } else {
-                // Atualiza os dados somente se todas as validações passaram
+        } else {
+            // Atualiza os dados do usuário
                 $sql = "UPDATE tb_usuario
                         SET nome_usuario = ?, cpf = ?, numero = ?
                         WHERE id_usuario = ?";
@@ -98,18 +93,29 @@ if ($acao === 'atualizar_usuario') {
                 $stmt = mysqli_prepare($con, $sql);
 
                 if ($stmt) {
-                    mysqli_stmt_bind_param($stmt, "sssi", $nome, $cpf, $telefone, $id_usuario);
-                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_bind_param(
+                        $stmt,
+                        "sssi",
+                        $nome,
+                        $cpfParaSalvar,
+                        $telefone,
+                        $id_usuario
+                    );
+
+                    $sucesso = mysqli_stmt_execute($stmt);
                     mysqli_stmt_close($stmt);
 
-                    $mensagem = "Informações atualizadas com sucesso!";
+                    if ($sucesso) {
+                        $mensagem = "Informações atualizadas com sucesso!";
+                    } else {
+                        $erro = "Não foi possível atualizar seus dados.";
+                    }
                 } else {
                     $erro = "Não foi possível atualizar seus dados.";
                 }
             }
         }
     }
-}
 
     if ($acao === 'adicionar_endereco' || $acao === 'editar_endereco') {
         $rua = trim($_POST['rua'] ?? '');
@@ -192,8 +198,7 @@ if ($acao === 'atualizar_usuario') {
             }
         }
     }
-}
-
+      }
 /* Dados do usuário */
 $sql = "SELECT nome_usuario, email, cpf, numero, tipo
         FROM tb_usuario

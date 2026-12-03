@@ -77,7 +77,7 @@ $sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
                 <ul class='header__nav-list'>
                     <li><a href='../mega-store' class='header__nav-link'>Coleções</a></li>
                     <li><a href='../mega-store/tecidos.php' class='header__nav-link'>Tecidos</a></li>
-                    <li><a href='<?= $sobreHref ?>' class='header__nav-link'>Sobre</a></li>
+                    <li><a href='../SOBRENOS/sobre_nos.php' class='header__nav-link'>Sobre</a></li>
                     <li><a href='../mega-store/contato.php' class='header__nav-link'>Contato</a></li>
                 </ul>
             </nav>
