@@ -368,17 +368,32 @@ mysqli_stmt_close($stmtEstoque);
                 mysqli_stmt_execute($stmtPagamento);
                 mysqli_stmt_close($stmtPagamento);
 
-                /* Remove os produtos comprados do carrinho */
-                $listaIds = implode(',', $ids);
+                /* Remove os produtos somente após a confirmação do pagamento */
 
-                $sql = "DELETE FROM tb_carrinho
-                        WHERE id_usuario = ?
-                        AND id_variacao IN ($listaIds)";
+$sql = "DELETE c
+        FROM tb_carrinho c
+        INNER JOIN tb_produto_venda pv
+            ON pv.id_variacao = c.id_variacao
+        INNER JOIN tb_venda v
+            ON v.id_venda = pv.id_venda
+        INNER JOIN tb_pagamento pg
+            ON pg.id_venda = v.id_venda
+        WHERE c.id_usuario = ?
+        AND v.id_venda = ?
+        AND v.status_venda = 'PAGO'
+        AND pg.status_pagamento = 1";
 
-                $stmt = mysqli_prepare($con, $sql);
-                mysqli_stmt_bind_param($stmt, "i", $id_usuario);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
+$stmt = mysqli_prepare($con, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "ii",
+    $id_usuario,
+    $id_venda
+);
+
+mysqli_stmt_execute($stmt);
+mysqli_stmt_close($stmt);
 
                 mysqli_commit($con);
 
@@ -1149,22 +1164,22 @@ foreach ($itensResumo as $item) {
     </style>
 </head>
 <body>
+<?php 
+$tituloPagamento = $formaPagamento === 2
+    ? 'Pagamento com cartão de crédito'
+    : 'Pagamento com cartão de débito';
 
+$urlVoltarPagamento = "javascript:window.location.replace('finalizar_compra.php?" .
+    http_build_query(['itens' => $ids]) .
+    "')";
+
+require_once __DIR__ . '/../geral/head_pagamento.php';
+?>
 <section class="pagamento">
     <div class="pagamento-container">
 
         <div class="formulario">
-
-            <a href="javascript:history.back()" class="voltar">
-                ← VOLTAR
-            </a>
-
-            <h1 class="titulo">Pagamento</h1>
-
-            <p class="descricao">
-                Uma experiência de pagamento sofisticada,
-                pensada em cada detalhe.
-            </p>
+           
 
             <form id="formCartao" method="POST" autocomplete="off">
 
@@ -1296,8 +1311,10 @@ foreach ($itensResumo as $item) {
 <input type="hidden" name="parcelas" id="parcelasEnviadas" value="1">
 
     <button type="button" class="botao" id="botaoDemo">
-        Continuar demonstração
-    </button>
+    <?= $formaPagamento === 2
+        ? 'Pagar com crédito'
+        : 'Pagar com débito' ?>
+</button>
 </form>
         </div>
 
@@ -1367,7 +1384,7 @@ foreach ($itensResumo as $item) {
             <span class="demo-tag">Visualização demonstrativa</span>
 
             <p class="cartao-instrucao">
-                Passe o mouse sobre o cartão para girar
+                Passe o mouse sobre o cartão para para conferir o outro lado
             </p>
 
         </div>

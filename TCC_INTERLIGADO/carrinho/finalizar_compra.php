@@ -20,7 +20,10 @@ require_once __DIR__ . '/../geral/validar_cpf.php';
 <body>
 
 <?php
-include __DIR__ . '/../geral/head.php';
+$pagamento = isset($_GET['pagamento']) ? (int) $_GET['pagamento'] : 0;
+
+$tituloPagamento = 'Finalizar compra';
+$urlVoltarPagamento = 'javascript:history.back()';
 
 if (!isset($_SESSION['id_usuario'])) {
     die("Você precisa estar logado para finalizar a compra.");
@@ -29,7 +32,6 @@ if (!isset($_SESSION['id_usuario'])) {
 $id_usuario = (int) $_SESSION['id_usuario'];
 
 $erro = "";
-$pagamento = isset($_GET['pagamento']) ? (int) $_GET['pagamento'] : 0;
 
 /* Simulação de pagamento via PIX ou boleto */
 if (
@@ -149,27 +151,54 @@ foreach ($produtosVenda as $produto) {
 
 mysqli_stmt_close($stmtEstoque);
 
+/* Atualiza o status do pagamento */
+$sql = "UPDATE tb_pagamento
+        SET status_pagamento = ?,
+            data_pagamento = ?
+        WHERE id_venda = ?";
 
-            $sql = "UPDATE tb_pagamento
-                    SET status_pagamento = ?,
-                        data_pagamento = ?
-                    WHERE id_venda = ?";
+$stmt = mysqli_prepare($con, $sql);
 
-            $stmt = mysqli_prepare($con, $sql);
-            mysqli_stmt_bind_param(
-                $stmt,
-                "isi",
-                $statusPagamento,
-                $dataPagamento,
-                $idVenda
-            );
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
+mysqli_stmt_bind_param(
+    $stmt,
+    "isi",
+    $statusPagamento,
+    $dataPagamento,
+    $idVenda
+);
 
-            mysqli_commit($con);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_close($stmt);
 
-            header("Location: finalizar_compra.php?pagamento=" . $idVenda);
-            exit;
+
+/* Remove do carrinho somente os produtos desta venda */
+$sql = "DELETE c
+        FROM tb_carrinho c
+        INNER JOIN tb_produto_venda pv
+            ON pv.id_variacao = c.id_variacao
+        WHERE c.id_usuario = ?
+        AND pv.id_venda = ?";
+
+$stmt = mysqli_prepare($con, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "ii",
+    $id_usuario,
+    $idVenda
+);
+
+mysqli_stmt_execute($stmt);
+mysqli_stmt_close($stmt);
+
+
+/* Confirma todas as alterações */
+mysqli_commit($con);
+
+/* Redireciona para a confirmação do pedido */
+header("Location: finalizar_compra.php?pagamento=" . $idVenda);
+exit;
+
 
         } catch (Throwable $e) {
             mysqli_rollback($con);
@@ -605,23 +634,10 @@ mysqli_stmt_bind_param(
 mysqli_stmt_execute($stmtPagamento);
 mysqli_stmt_close($stmtPagamento);
 
-            /* Remove somente os produtos comprados do carrinho */
-            $listaIds = implode(',', $ids);
-
-            $sql = "DELETE FROM tb_carrinho
-                    WHERE id_usuario = ?
-                    AND id_variacao IN ($listaIds)";
-
-            $stmt = mysqli_prepare($con, $sql);
-
-            mysqli_stmt_bind_param($stmt, "i", $id_usuario);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
-
             mysqli_commit($con);
 
            header("Location: finalizar_compra.php?pagamento=" . $id_venda);
-            exit;
+exit;
 
         }  catch (Throwable $e) {
 
@@ -684,6 +700,21 @@ if ($pagamento > 0) {
 
     mysqli_stmt_close($stmt);
 
+if ($dadosPagamento) {
+
+    $formaPagamentoAtual = (int) $dadosPagamento['id_forma_pagamento'];
+
+    if ($formaPagamentoAtual === 4) {
+        $tituloPagamento = 'Pagamento com PIX';
+    } elseif ($formaPagamentoAtual === 1) {
+        $tituloPagamento = 'Pagamento com boleto';
+    } elseif ($formaPagamentoAtual === 2) {
+        $tituloPagamento = 'Pagamento com cartão de crédito';
+    } elseif ($formaPagamentoAtual === 3) {
+        $tituloPagamento = 'Pagamento com cartão de débito';
+    }
+}
+
     $produtosPagamento = [];
 
     if ($dadosPagamento) {
@@ -717,7 +748,13 @@ if ($pagamento > 0) {
         mysqli_stmt_close($stmtProdutos);
     }
 }
-
+require_once __DIR__ . '/../geral/head_pagamento.php'; ?>
+<script>
+if (window.location.search.includes('pagamento=')) {
+    history.replaceState(null, '', window.location.href);
+}
+</script>
+<?php
 /* Busca os produtos para exibição */
 $itens = [];
 
@@ -732,7 +769,6 @@ foreach ($itens as $item) {
 }
 
 ?>
-
 <style>
     .checkout {
         display: grid;
@@ -1253,6 +1289,26 @@ foreach ($itens as $item) {
             grid-column: auto;
         }
     }
+    /* Ícone de pagamento aprovado */
+
+.carregamento-sucesso {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 25px;
+    border: 2px solid #315d3b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #315d3b;
+    font-size: 34px;
+    font-weight: 400;
+    animation: aparecerPagamento .3s ease;
+}
+
+.carregamento-sucesso::after {
+    content: "✓";
+}
 </style>
 
 <?php if ($pagamento && $dadosPagamento): ?>
@@ -1307,7 +1363,7 @@ $dataFormatada = date(
             <?= $statusPago ? '✓' : '…' ?>
         </div>
 
-        <small>MEGA STORE · PEDIDO #<?= (int) $pagamento ?></small>
+        <small>MEGA STORE · Nº PEDIDO #<?= (int) $pagamento ?></small>
 
         <h1>
             <?= $statusPago
@@ -1504,9 +1560,6 @@ $dataFormatada = date(
                 Seu pedido deverá chegar dentro deste período.
             </p>
 
-            <span>
-                Prazo estimado de 6 a 8 dias após a confirmação do pagamento.
-            </span>
 
         </div>
 
@@ -2002,11 +2055,11 @@ $dataFormatada = date(
 
     <div class="carregamento-conteudo">
 
-        <div class="carregamento-spinner"></div>
+        <div class="carregamento-spinner" id="iconeCarregamento"></div>
 
-        <h2>Processando pagamento</h2>
+        <h2 id="tituloCarregamento">Processando pagamento</h2>
 
-        <p>
+        <p id="textoCarregamento">
             Estamos validando seu pagamento.
             Aguarde um instante...
         </p>
@@ -2391,10 +2444,12 @@ if (campoCEP) {
         }
     });
 }
-
 function iniciarSimulacaoPagamento(formulario) {
 
     const carregamento = document.getElementById('carregamentoPagamento');
+    const icone = document.getElementById('iconeCarregamento');
+    const titulo = document.getElementById('tituloCarregamento');
+    const texto = document.getElementById('textoCarregamento');
     const botao = formulario.querySelector('button[type="submit"]');
 
     if (!carregamento) {
@@ -2409,12 +2464,21 @@ function iniciarSimulacaoPagamento(formulario) {
     }
 
     setTimeout(function () {
+
+        icone.className = 'carregamento-sucesso';
+
+        titulo.textContent = 'Pagamento aprovado!';
+
+        texto.textContent = 'Tudo certo! Estamos finalizando seu pedido...';
+
+    }, 3500);
+
+    setTimeout(function () {
         formulario.submit();
     }, 5000);
 
     return false;
 }
-
 </script>
 <?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>
