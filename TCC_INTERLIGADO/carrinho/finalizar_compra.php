@@ -644,6 +644,7 @@ if ($pagamento > 0) {
             pg.id_forma_pagamento,
             pg.parcelas,
             pg.taxa_juros,
+            pg.data_pagamento,
             u.nome_usuario,
             u.email,
             u.cpf,
@@ -1124,7 +1125,61 @@ foreach ($itens as $item) {
     font-size: 13px;
     line-height: 1.6;
 }
+/* ESTIMATIVA DE ENTREGA */
 
+.estimativa-entrega {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+}
+
+.entrega-icone {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #222;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+.entrega-conteudo {
+    flex: 1;
+}
+
+.entrega-conteudo small {
+    display: block;
+    color: #999;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    margin-bottom: 9px;
+}
+
+.entrega-conteudo h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.entrega-conteudo p {
+    color: #555;
+    font-size: 12px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.entrega-conteudo span {
+    display: block;
+    color: #999;
+    font-size: 10px;
+    line-height: 1.5;
+}
 @keyframes girarPagamento {
     to {
         transform: rotate(360deg);
@@ -1206,6 +1261,23 @@ foreach ($itens as $item) {
 $statusPago = strtoupper(trim($dadosPagamento['status_venda'])) === 'PAGO';
 $forma = (int) $dadosPagamento['id_forma_pagamento'];
 $mostrarResumo = $statusPago;
+/* Estimativa de entrega: 6 a 8 dias após a confirmação do pagamento */
+
+$dataEntregaInicial = null;
+$dataEntregaFinal = null;
+
+if ($statusPago && !empty($dadosPagamento['data_pagamento'])) {
+
+    $dataPagamentoConfirmado = new DateTime(
+        $dadosPagamento['data_pagamento']
+    );
+
+    $dataEntregaInicial = clone $dataPagamentoConfirmado;
+    $dataEntregaFinal = clone $dataPagamentoConfirmado;
+
+    $dataEntregaInicial->modify('+6 days');
+    $dataEntregaFinal->modify('+8 days');
+}
 $nomeForma = [
     1 => 'Boleto bancário',
     2 => 'Cartão de crédito',
@@ -1392,7 +1464,55 @@ $dataFormatada = date(
                 </div>
 
             </section>
+<?php if ($statusPago && $dataEntregaInicial && $dataEntregaFinal): ?>
 
+    <section class="confirmacao-bloco estimativa-entrega">
+
+        <div class="entrega-icone">⌖</div>
+
+        <div class="entrega-conteudo">
+
+            <small>PREVISÃO DE ENTREGA</small>
+
+            <h2>
+                <?= $dataEntregaInicial->format('d') ?>
+                a
+                <?= $dataEntregaFinal->format('d') ?>
+                de
+                <?php
+                $meses = [
+                    1 => 'janeiro',
+                    2 => 'fevereiro',
+                    3 => 'março',
+                    4 => 'abril',
+                    5 => 'maio',
+                    6 => 'junho',
+                    7 => 'julho',
+                    8 => 'agosto',
+                    9 => 'setembro',
+                    10 => 'outubro',
+                    11 => 'novembro',
+                    12 => 'dezembro'
+                ];
+
+                echo $meses[(int) $dataEntregaFinal->format('n')];
+                ?>
+                de <?= $dataEntregaFinal->format('Y') ?>
+            </h2>
+
+            <p>
+                Seu pedido deverá chegar dentro deste período.
+            </p>
+
+            <span>
+                Prazo estimado de 6 a 8 dias após a confirmação do pagamento.
+            </span>
+
+        </div>
+
+    </section>
+
+<?php endif; ?>
             <section class="confirmacao-bloco">
 
                 <h2>Informações do pagamento</h2>
