@@ -1374,3 +1374,21 @@ textarea:focus {
         grid-template-columns: 1fr;
     }
 }
+/* Pré-visualização das imagens no cadastro de produtos */
+.preview-imagens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.preview-imagens .preview-img {
+    width: 110px;
+    height: 130px;
+    flex: 0 0 110px;
+    object-fit: contain;
+    display: block;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    background-color: #f8f8f8;
+}
