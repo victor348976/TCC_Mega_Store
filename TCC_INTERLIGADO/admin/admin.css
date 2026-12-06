@@ -529,6 +529,7 @@ textarea:focus {
 .product-page .f textarea,
 .variation-fields input,
 .variation-fields select,
+.variation-image-field input[type="file"],
 .variation-count input {
     width: 100%;
     min-height: 48px;
@@ -558,6 +559,7 @@ textarea:focus {
 .product-page .f textarea:focus,
 .variation-fields input:focus,
 .variation-fields select:focus,
+.variation-image-field input[type="file"]:focus,
 .variation-count input:focus {
     outline: 1px solid var(--ink);
     outline-offset: 0;
@@ -583,47 +585,75 @@ textarea:focus {
     background: var(--bg);
 }
 
+.variation-layout {
+    display: grid;
+    grid-template-columns: minmax(230px, .9fr) minmax(0, 1.8fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.variation-image-field {
+    min-width: 0;
+}
+
 .variation-fields {
     display: grid;
-    grid-template-columns: minmax(130px, .7fr) minmax(110px, .45fr) minmax(200px, 1.5fr) auto;
-    align-items: center;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, .65fr) 42px;
+    align-items: start;
+    gap: 14px;
 }
 
-.variation-fields input[type="file"] {
-    padding: 9px;
-    font-size: 12px;
+.variation-fields > * {
+    min-width: 0;
 }
 
-.variation-size-area > .removeBtn {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
+.variation-field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--mut);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.variation-fields > .removeBtn {
+    align-self: start;
     width: 42px;
     height: 42px;
+    margin-top: 24px;
     border: 1px solid var(--bad);
     background: transparent;
     color: var(--bad);
     cursor: pointer;
-    font: 500 12px 'Inter', sans-serif;
+    font: 400 24px/1 'Inter', sans-serif;
     transition: color .2s ease, background .2s ease;
 }
 
-.variation-size-area > .removeBtn:hover {
+.variation-fields > .removeBtn:hover {
     background: var(--bad);
     color: var(--bg);
 }
 
+.variation-image-field input[type="file"] {
+    padding: 9px;
+    font-size: 12px;
+}
+
+.variation-image-field .preview-imagens {
+    gap: 8px;
+    margin-top: 8px;
+}
+
 .variation-size-area {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 42px;
+    grid-template-columns: minmax(0, 1fr);
     align-items: end;
-    column-gap: 12px;
     margin-top: 20px;
 }
 
 .variation-size-area > strong {
-    grid-column: 1 / -1;
+    grid-column: 1;
     display: block;
     margin-bottom: 9px;
     color: var(--mut);
@@ -660,8 +690,14 @@ textarea:focus {
     background: var(--hover);
 }
 
-.size-options input {
+.size-options input[type="checkbox"] {
     accent-color: var(--ink);
+    outline: none;
+}
+
+.size-options input[type="checkbox"]:focus,
+.size-options input[type="checkbox"]:active {
+    outline: none;
 }
 
 .variation-toolbar {
@@ -759,6 +795,58 @@ textarea:focus {
     background: var(--bg);
 }
 
+.edit-variation-layout {
+    display: grid;
+    grid-template-columns: minmax(230px, .9fr) minmax(0, 1.8fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.edit-variation-image {
+    min-width: 0;
+}
+
+.edit-variation-image input[type="file"] {
+    width: 100%;
+}
+
+.edit-variation-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, .65fr) 42px;
+    align-items: start;
+    gap: 14px;
+}
+
+.edit-variation-fields .f {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.edit-variation-size-field[hidden] {
+    display: none;
+}
+
+#generoField[hidden] {
+    display: none;
+}
+
+.edit-variation-size-field small {
+    display: block;
+    margin-top: 4px;
+    color: var(--mut);
+    font-size: 11px;
+}
+
+.edit-variation-size-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.edit-variation-size-controls .f {
+    margin-bottom: 0;
+}
+
 .edit-variation-more {
     margin-top: 12px;
 }
@@ -813,10 +901,18 @@ textarea:focus {
 
 .edit-image-preview {
     display: block;
-    max-width: 180px;
-    max-height: 180px;
+    width: 100%;
+    max-width: 240px;
+    height: 240px;
+    max-height: 240px;
     margin-top: 10px;
     object-fit: contain;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.edit-image-preview[hidden] {
+    display: none;
 }
 
 .autocomplete {
@@ -924,12 +1020,26 @@ textarea:focus {
         gap: 0;
     }
 
-    .variation-fields {
-        grid-template-columns: 1fr 1fr;
+    .edit-variation-layout {
+        grid-template-columns: 1fr;
     }
 
-    .variation-fields input[type="file"] {
-        grid-column: 1 / -1;
+    .edit-variation-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .variation-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .variation-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .variation-fields > .removeBtn {
+        grid-column: 2;
+        justify-self: end;
+        margin-top: 0;
     }
 
     .variation-toolbar > .btn {
@@ -1181,6 +1291,16 @@ textarea:focus {
     border-bottom-color: var(--ink) !important;
 }
 
+.admin-catalog .filter-row input:focus-visible,
+.admin-catalog .filter-row select:focus-visible,
+.admin-catalog .filter-row button:focus-visible,
+.admin-catalog .filter-row a:focus-visible,
+.admin-catalog .filter-dialog button:focus-visible,
+.admin-catalog .filter-dialog a:focus-visible {
+    outline: 2px solid var(--ink) !important;
+    outline-offset: 3px;
+}
+
 .admin-catalog .filter-search {
     flex: 1 1 180px;
     min-width: 150px;
@@ -1375,20 +1495,29 @@ textarea:focus {
     }
 }
 /* Pré-visualização das imagens no cadastro de produtos */
-.preview-imagens {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
+.variation-image-field .preview-imagens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    align-content: start;
+    gap: 10px;
+    max-height: 250px;
+    overflow: auto;
+    padding: 4px;
+    margin-top: 10px;
 }
 
-.preview-imagens .preview-img {
-    width: 110px;
-    height: 130px;
-    flex: 0 0 110px;
+.variation-image-field .preview-imagens:empty {
+    display: none;
+}
+
+.variation-image-field .preview-imagens .preview-img {
+    width: 100%;
+    height: 180px;
+    min-width: 0;
+    flex: none;
     object-fit: contain;
     display: block;
-    border: 1px solid #dedede;
-    border-radius: 8px;
-    background-color: #f8f8f8;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background-color: var(--card);
 }
