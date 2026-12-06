@@ -784,8 +784,9 @@ foreach ($itens as $item) {
     }
 
     .checkout-section {
-        background: #fff;
-        border: 1px solid #ddd;
+        background: var(--white);
+        color: var(--black);
+        border: 1px solid var(--line);
         border-radius: 10px;
         padding: 25px;
         margin-bottom: 20px;
@@ -820,8 +821,10 @@ foreach ($itens as $item) {
     .campo select {
         width: 100%;
         padding: 12px;
-        border: 1px solid #ccc;
+        border: 1px solid var(--line);
         border-radius: 6px;
+        background: var(--white);
+        color: var(--black);
         font-size: 14px;
         box-sizing: border-box;
     }
@@ -913,7 +916,7 @@ foreach ($itens as $item) {
     max-width: 1100px;
     margin: 65px auto 90px;
     padding: 0 25px;
-    color: #222;
+    color: var(--black);
 }
 
 .confirmacao-topo {
@@ -924,7 +927,7 @@ foreach ($itens as $item) {
 .confirmacao-icone {
     width: 68px;
     height: 68px;
-    border: 1px solid #222;
+    border: 1px solid var(--black);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -936,7 +939,7 @@ foreach ($itens as $item) {
 
 .confirmacao-topo small {
     display: block;
-    color: #888;
+    color: var(--gray-500);
     font-size: 10px;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -951,7 +954,7 @@ foreach ($itens as $item) {
 }
 
 .confirmacao-topo p {
-    color: #777;
+    color: var(--gray-600);
     font-size: 14px;
     line-height: 1.7;
 }
@@ -964,8 +967,9 @@ foreach ($itens as $item) {
 }
 
 .confirmacao-bloco {
-    background: #fff;
-    border: 1px solid #e8e8e8;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--line);
     padding: 28px;
     margin-bottom: 20px;
 }
@@ -985,7 +989,7 @@ foreach ($itens as $item) {
 
 .confirmacao-dado small {
     display: block;
-    color: #999;
+    color: var(--gray-500);
     font-size: 9px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -1017,7 +1021,7 @@ foreach ($itens as $item) {
     gap: 17px;
     align-items: center;
     padding: 17px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--line);
 }
 
 .item-confirmacao:last-child {
@@ -1038,7 +1042,7 @@ foreach ($itens as $item) {
 }
 
 .item-confirmacao p {
-    color: #777;
+    color: var(--gray-600);
     font-size: 11px;
     margin: 5px 0;
 }
@@ -1053,7 +1057,7 @@ foreach ($itens as $item) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--line);
     margin-top: 20px;
     padding-top: 20px;
     font-size: 14px;
@@ -1065,13 +1069,13 @@ foreach ($itens as $item) {
 }
 
 .confirmacao-endereco {
-    color: #666;
+    color: var(--gray-600);
     font-size: 13px;
     line-height: 1.9;
 }
 
 .confirmacao-pagamento {
-    color: #666;
+    color: var(--gray-600);
     font-size: 13px;
     line-height: 1.9;
 }
@@ -1090,25 +1094,25 @@ foreach ($itens as $item) {
     font-size: 11px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    border: 1px solid #222;
-    background: #222;
-    color: #fff;
+    border: 1px solid var(--black);
+    background: var(--black);
+    color: var(--white);
     transition: .3s;
 }
 
 .confirmacao-acoes a:hover {
     background: transparent;
-    color: #222;
+    color: var(--black);
 }
 
 .confirmacao-acoes a.secundario {
     background: transparent;
-    color: #222;
+    color: var(--black);
 }
 
 .confirmacao-acoes a.secundario:hover {
-    background: #222;
-    color: #fff;
+    background: var(--black);
+    color: var(--white);
 }
 
 
@@ -1133,7 +1137,8 @@ foreach ($itens as $item) {
     width: 90%;
     max-width: 380px;
     padding: 40px 30px;
-    background: #fff;
+    background: var(--white);
+    color: var(--black);
     text-align: center;
     border-radius: 12px;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
@@ -1144,8 +1149,8 @@ foreach ($itens as $item) {
     width: 48px;
     height: 48px;
     margin: 0 auto 25px;
-    border: 3px solid #e5e5e5;
-    border-top-color: #222;
+    border: 3px solid var(--line);
+    border-top-color: var(--black);
     border-radius: 50%;
     animation: girarPagamento .8s linear infinite;
 }
@@ -1157,7 +1162,7 @@ foreach ($itens as $item) {
 }
 
 .carregamento-conteudo p {
-    color: #888;
+    color: var(--gray-500);
     font-size: 13px;
     line-height: 1.6;
 }
@@ -1167,8 +1172,9 @@ foreach ($itens as $item) {
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    background: #ffffff;
-    border: 1px solid #e5e5e5;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--line);
 }
 
 .entrega-icone {
@@ -1178,7 +1184,7 @@ foreach ($itens as $item) {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #222;
+    border: 1px solid var(--black);
     border-radius: 50%;
     font-size: 23px;
 }
@@ -1189,7 +1195,7 @@ foreach ($itens as $item) {
 
 .entrega-conteudo small {
     display: block;
-    color: #999;
+    color: var(--gray-500);
     font-size: 9px;
     letter-spacing: 1.8px;
     margin-bottom: 9px;
@@ -1204,7 +1210,7 @@ foreach ($itens as $item) {
 }
 
 .entrega-conteudo p {
-    color: #555;
+    color: var(--gray-600);
     font-size: 12px;
     margin-bottom: 8px;
     line-height: 1.5;
@@ -1212,7 +1218,7 @@ foreach ($itens as $item) {
 
 .entrega-conteudo span {
     display: block;
-    color: #999;
+    color: var(--gray-500);
     font-size: 10px;
     line-height: 1.5;
 }
@@ -1617,7 +1623,7 @@ $dataFormatada = date(
 
             <h2>Pagamento via PIX</h2>
 
-            <p style="color:#777;font-size:13px;margin-bottom:15px;">
+            <p style="color:var(--gray-600);font-size:13px;margin-bottom:15px;">
                 Escaneie o QR Code ou copie o código abaixo para realizar o pagamento.
             </p>
 
@@ -1644,7 +1650,7 @@ $dataFormatada = date(
                 Copiar código PIX
             </button>
 
-            <p style="font-size:13px;color:#777;margin-top:15px;">
+            <p style="font-size:13px;color:var(--gray-600);margin-top:15px;">
                 Após realizar o pagamento, aguarde a confirmação do administrador da loja.
             </p>
 

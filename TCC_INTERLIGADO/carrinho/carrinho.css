@@ -72,7 +72,7 @@ img {
 }
 .announcement {
   height: 31px;
-  background: var(--black);
+  background: #111;
   color: #fff;
   display: grid;
   place-items: center;
@@ -85,8 +85,9 @@ img {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: #fff;
-  border-bottom: 1px solid #eee;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  color: var(--black);
 }
 .header-main {
   height: 83px;
@@ -186,7 +187,8 @@ img {
   display: none;
   position: absolute;
   inset: 100% 0 auto;
-  background: #fff;
+  background: var(--white);
+  color: var(--black);
   padding: 20px 5.1% 23px;
   border-top: 1px solid #eee;
   box-shadow: 0 12px 18px #0000000a;
@@ -323,7 +325,8 @@ main {
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 .button:hover {
-  background: #fff;
+  background: var(--white);
+  color: var(--black);
   color: #111;
   border-color: #fff;
 }
@@ -666,7 +669,7 @@ main {
   max-width: 430px;
   font-size: 12px;
   line-height: 1.85;
-  color: #666;
+  color: var(--gray);
   margin: 25px 0;
 }
 .field-label {
@@ -684,8 +687,9 @@ main {
 .size-option {
   width: 42px;
   height: 40px;
-  background: white;
-  border: 1px solid #ddd;
+  background: var(--white);
+  color: var(--black);
+  border: 1px solid var(--line);
   cursor: pointer;
   font-size: 11px;
 }
@@ -702,7 +706,8 @@ main {
 .quantity-control button {
   width: 38px;
   height: 40px;
-  background: #fff;
+  background: var(--white);
+  color: var(--black);
   border: 0;
   cursor: pointer;
 }
@@ -718,7 +723,7 @@ main {
 .notice {
   min-height: 18px;
   font-size: 11px;
-  color: #555;
+  color: var(--gray);
   margin-top: 12px;
 }
 .cart-layout {
@@ -803,7 +808,7 @@ main {
 }
 .cart-line p {
   font-size: 10px;
-  color: #777;
+  color: var(--gray);
   margin: 5px 0;
 }
 .cart-line .quantity-control {
@@ -814,7 +819,7 @@ main {
   border: 0;
   background: none;
   padding: 12px 0 0;
-  color: #777;
+  color: var(--gray);
   font-size: 10px;
   text-decoration: underline;
   cursor: pointer;
@@ -838,14 +843,14 @@ main {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
-  color: #555;
+  color: var(--gray);
   font-size: 11px;
 }
 .summary-total {
   border-top: 1px solid #ccc;
   margin-top: 9px;
   padding-top: 17px;
-  color: #111;
+  color: var(--black);
   font-weight: 600;
 }
 .summary .button {
@@ -860,7 +865,7 @@ main {
   font: 400 28px var(--serif);
 }
 .empty-state p {
-  color: #777;
+  color: var(--gray);
   font-size: 12px;
   margin-bottom: 25px;
 }
@@ -884,7 +889,7 @@ main {
 }
 .auth-panel > p {
   text-align: center;
-  color: #777;
+  color: var(--gray);
   font-size: 12px;
   margin: 0 0 32px;
 }
@@ -902,13 +907,14 @@ main {
 .form-field input {
   width: 100%;
   height: 44px;
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--black);
   padding: 0 12px;
   outline: none;
 }
 .form-field input:focus {
-  border-color: #111;
+  border-color: var(--black);
 }
 .auth-panel .button {
   width: 100%;
@@ -917,17 +923,17 @@ main {
 .auth-alternative {
   text-align: center;
   font-size: 11px;
-  color: #777;
+  color: var(--gray);
   margin-top: 22px;
 }
 .auth-alternative a {
-  color: #111;
+  color: var(--black);
   text-decoration: underline;
 }
 .form-message {
   font-size: 11px;
   min-height: 18px;
-  color: #555;
+  color: var(--gray);
   margin-top: 12px;
 }
 .category-chips {

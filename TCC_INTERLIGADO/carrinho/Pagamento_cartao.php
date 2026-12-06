@@ -476,7 +476,7 @@ foreach ($itensResumo as $item) {
 
         .voltar {
             text-decoration: none;
-            color: #777;
+            color: var(--gray-500);
             font-size: 12px;
             letter-spacing: 1px;
             display: inline-block;
@@ -485,7 +485,7 @@ foreach ($itensResumo as $item) {
         }
 
         .voltar:hover {
-            color: #000;
+            color: var(--black);
         }
 
         .titulo {
@@ -497,7 +497,7 @@ foreach ($itensResumo as $item) {
 
         .descricao {
             font-size: 13px;
-            color: #777;
+            color: var(--gray-500);
             line-height: 1.8;
             margin-bottom: 38px;
         }
@@ -511,7 +511,7 @@ foreach ($itensResumo as $item) {
             font-size: 11px;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: #777;
+            color: var(--gray-500);
             margin-bottom: 10px;
         }
 
@@ -523,13 +523,13 @@ foreach ($itensResumo as $item) {
             padding: 13px 0;
             font-family: 'Inter', sans-serif;
             font-size: 14px;
-            color: #222;
+            color: var(--black);
             outline: none;
             transition: border .3s;
         }
 
         .campo input:focus {
-            border-color: #111;
+            border-color: var(--black);
         }
 
         .campo input::placeholder {
@@ -537,7 +537,7 @@ foreach ($itensResumo as $item) {
         }
 
         .campo input[readonly] {
-            color: #999;
+            color: var(--gray-500);
             cursor: default;
         }
         .campo input.invalido {
@@ -921,7 +921,7 @@ foreach ($itensResumo as $item) {
     padding: 13px 0;
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: #222;
+    color: var(--black);
     outline: none;
     cursor: pointer;
 }
@@ -930,8 +930,9 @@ foreach ($itensResumo as $item) {
 .resumo-parcelamento {
     margin-top: 20px;
     padding: 22px;
-    background: #fff;
-    border: 1px solid #e8e8e8;
+    background: var(--white);
+    color: var(--black);
+    border: 1px solid var(--line);
     border-radius: 10px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, .035);
 }
@@ -943,7 +944,7 @@ foreach ($itensResumo as $item) {
 }
 
 .resumo-legenda {
-    color: #888;
+    color: var(--gray-500);
     font-size: 10px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
@@ -953,17 +954,17 @@ foreach ($itensResumo as $item) {
     font-family: 'Playfair Display', serif;
     font-size: 30px;
     font-weight: 500;
-    color: #171717;
+    color: var(--black);
 }
 
 .resumo-parcela-principal > span:last-child {
-    color: #888;
+    color: var(--gray-500);
     font-size: 11px;
 }
 
 .resumo-divisor {
     height: 1px;
-    background: #eee;
+    background: var(--line);
     margin: 20px 0;
 }
 
@@ -979,27 +980,27 @@ foreach ($itensResumo as $item) {
 
 .resumo-linha span,
 .resumo-total span {
-    color: #888;
+    color: var(--gray-500);
 }
 
 .resumo-linha strong {
-    color: #333;
+    color: var(--black);
     font-weight: 500;
 }
 
 .resumo-total {
     padding-top: 16px;
     margin-top: 18px;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--line);
 }
 
 .resumo-total span {
-    color: #222;
+    color: var(--black);
     font-weight: 600;
 }
 
 .resumo-total strong {
-    color: #111;
+    color: var(--black);
     font-size: 16px;
     font-weight: 600;
 }
@@ -1025,7 +1026,8 @@ foreach ($itensResumo as $item) {
     width: 100%;
     max-width: 360px;
     padding: 35px 25px;
-    background: #fff;
+    background: var(--white);
+    color: var(--black);
     text-align: center;
     border-radius: 8px;
 }
@@ -1034,14 +1036,14 @@ foreach ($itensResumo as $item) {
     width: 38px;
     height: 38px;
     margin: 0 auto 20px;
-    border: 3px solid #ddd;
-    border-top-color: #111;
+    border: 3px solid var(--line);
+    border-top-color: var(--black);
     border-radius: 50%;
     animation: girar .8s linear infinite;
 }
 
 .carregamento.concluido {
-    border: 3px solid #111;
+    border: 3px solid var(--black);
     animation: none;
     position: relative;
 }
@@ -1054,7 +1056,7 @@ foreach ($itensResumo as $item) {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    color: #111;
+    color: var(--black);
     font-weight: 600;
 }
 
@@ -1072,7 +1074,7 @@ foreach ($itensResumo as $item) {
 }
 
 .modal-processamento-conteudo p {
-    color: #777;
+    color: var(--gray-500);
     font-size: 12px;
     line-height: 1.7;
 }
@@ -1097,7 +1099,8 @@ foreach ($itensResumo as $item) {
     width: 100%;
     max-width: 390px;
     padding: 38px 30px;
-    background: #fff;
+    background: var(--white);
+    color: var(--black);
     border-radius: 12px;
     text-align: center;
     box-shadow: 0 25px 70px rgba(0, 0, 0, .2);
@@ -1133,11 +1136,11 @@ foreach ($itensResumo as $item) {
     font-size: 25px;
     font-weight: 400;
     margin-bottom: 12px;
-    color: #171717;
+    color: var(--black);
 }
 
 .modal-erro-conteudo p {
-    color: #777;
+    color: var(--gray-500);
     font-size: 12px;
     line-height: 1.8;
     margin-bottom: 25px;
@@ -1146,9 +1149,9 @@ foreach ($itensResumo as $item) {
 .modal-erro-conteudo button {
     width: 100%;
     padding: 14px;
-    background: #111;
-    color: #fff;
-    border: 1px solid #111;
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--black);
     font-family: 'Inter', sans-serif;
     font-size: 10px;
     letter-spacing: 2px;
@@ -1158,8 +1161,8 @@ foreach ($itensResumo as $item) {
 }
 
 .modal-erro-conteudo button:hover {
-    background: #fff;
-    color: #111;
+    background: var(--white);
+    color: var(--black);
 }
     </style>
 </head>

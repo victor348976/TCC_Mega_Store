@@ -27,8 +27,8 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 body{
-    background:#fff;
-    color:#1a1a1a;
+    background:var(--white);
+    color:var(--black);
     font-family:'Inter',Arial,sans-serif;
 }
 
@@ -110,7 +110,7 @@ body{
     font-size:.75rem;
     text-transform:uppercase;
     letter-spacing:4px;
-    color:#888;
+    color:var(--gray-500);
 }
 
 .about-intro h2{
@@ -124,7 +124,7 @@ body{
     max-width:650px;
     margin:25px auto 0;
     font-size:.95rem;
-    color:#666;
+    color:var(--gray-600);
     line-height:1.9;
 }
 
@@ -165,11 +165,11 @@ body{
     justify-content:center;
     align-items:center;
     padding:90px 8%;
-    background:#f8f8f8;
+    background:var(--off-white);
 }
 
 .about-section.reverse .about-text{
-    background:#fff;
+    background:var(--white);
 }
 
 .about-content{
@@ -180,7 +180,7 @@ body{
     display:block;
     font-size:.75rem;
     letter-spacing:4px;
-    color:#999;
+    color:var(--gray-500);
     margin-bottom:30px;
 }
 
@@ -197,13 +197,13 @@ body{
     display:block;
     width:55px;
     height:1px;
-    background:#000000;
+    background:var(--black);
     margin-top:30px;
 }
 
 .about-content p{
     line-height:2;
-    color:#555;
+    color:var(--gray-600);
     font-size:.95rem;
     font-weight:300;
     text-align:justify;

@@ -21,7 +21,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         .contact-page {
             min-height: 730px;
             padding: 110px 5% 120px;
-            background: #f7f6f3;
+            background: var(--off-white);
         }
 
         .contact-heading {
@@ -32,7 +32,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         .contact-heading .eyebrow {
             display: block;
             margin-bottom: 48px;
-            color: #222;
+            color: var(--gray-700);
             font-size: 9px;
             font-weight: 600;
             letter-spacing: .22em;
@@ -49,7 +49,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             width: 44px;
             height: 1px;
             margin: 19px auto 0;
-            background: #111;
+            background: var(--black);
             content: "";
         }
 
@@ -68,8 +68,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             align-items: center;
             justify-content: center;
             padding: 35px 22px;
-            border: 1px solid #e6e3de;
-            background: #fff;
+            border: 1px solid var(--gray-200);
+            background: var(--white);
+            color: var(--black);
             box-shadow: 0 14px 35px #17130b08;
             text-align: center;
             transition: transform .25s ease, box-shadow .25s ease;
@@ -103,7 +104,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
         .contact-label {
             margin: 0 0 12px;
-            color: #777;
+            color: var(--gray-500);
             font-size: 9px;
             letter-spacing: .18em;
             text-transform: uppercase;

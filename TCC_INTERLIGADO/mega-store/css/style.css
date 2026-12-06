@@ -69,7 +69,7 @@ img {
 }
 .announcement {
   height: 31px;
-  background: var(--black);
+  background: #111;
   color: #fff;
   display: grid;
   place-items: center;
@@ -725,7 +725,7 @@ main {
 }
 .cart-line p {
   font-size: 10px;
-  color: #777;
+  color: var(--gray);
   margin: 5px 0;
 }
 .cart-line .quantity-control {
@@ -736,7 +736,7 @@ main {
   border: 0;
   background: none;
   padding: 12px 0 0;
-  color: #777;
+  color: var(--gray);
   font-size: 10px;
   text-decoration: underline;
   cursor: pointer;
@@ -1127,15 +1127,7 @@ main {
     height: 98px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *:not(.header):not(.header *),
-  *:not(.header):not(.header *)::before,
-  *:not(.header):not(.header *)::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
-  }
-}
+
 
 /* Shared editorial footer, based on home/Tl_principal.html */
 :root {
@@ -1783,7 +1775,7 @@ body:not(.header-over-hero) #app-main {
 }
 
 .product-card .salvar-produto {
-    color: #111;
+    color: var(--black);
 }
 
 /* Centralizar informações dos produtos */

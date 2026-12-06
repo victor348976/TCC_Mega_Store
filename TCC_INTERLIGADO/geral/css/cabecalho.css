@@ -572,6 +572,10 @@
     transition: opacity .4s cubic-bezier(.22, 1, .36, 1), visibility .4s ease;
 }
 
+:root[data-theme="dark"] .mobile-nav {
+    background: rgba(17, 17, 17, .98);
+}
+
 .mobile-nav.is-open {
     opacity: 1;
     pointer-events: auto;
@@ -601,6 +605,10 @@
     letter-spacing: 3px;
     text-transform: uppercase;
     transition: opacity .3s ease, transform .2s ease;
+}
+
+:root[data-theme="dark"] .mobile-nav .mobile-nav__link {
+    color: #f5f5f5;
 }
 
 .mobile-nav .mobile-nav__link::after {

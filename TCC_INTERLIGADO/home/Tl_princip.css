@@ -815,7 +815,7 @@ button {
 }
 
 .product-card .salvar-produto {
-    color: #111;
+    color: var(--black);
 }
 
 .salvar-produto:hover {
