@@ -426,7 +426,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             color: var(--error-color);
         }
 
-        .cart-empty {
+        .cart-empty:not(.cart-empty--logged) {
     max-width: 850px;
     margin: 55px auto;
     padding: 75px 45px;
@@ -435,7 +435,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     background: var(--white);
 }
 
-.cart-empty .eyebrow {
+.cart-empty:not(.cart-empty--logged) .eyebrow {
     display: block;
     margin-bottom: 22px;
     font-size: 12px;
@@ -443,7 +443,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     color: var(--gray);
 }
 
-.cart-empty h2 {
+.cart-empty:not(.cart-empty--logged) h2 {
     font-family: var(--serif);
     font-size: clamp(27px, 3vw, 36px);
     font-weight: 500;
@@ -451,7 +451,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     color: var(--black);
 }
 
-.cart-empty p {
+.cart-empty:not(.cart-empty--logged) p {
     max-width: 560px;
     margin: 0 auto 30px;
     font-size: 15px;
@@ -548,16 +548,16 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         }
 
 @media (max-width: 600px) {
-    .cart-empty {
+    .cart-empty:not(.cart-empty--logged) {
         margin: 30px auto;
         padding: 50px 22px;
     }
 
-    .cart-empty h2 {
+    .cart-empty:not(.cart-empty--logged) h2 {
         font-size: 26px;
     }
 
-    .cart-empty p {
+    .cart-empty:not(.cart-empty--logged) p {
         font-size: 14px;
     }
 
@@ -590,7 +590,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
 <?php include ('../geral/head.php'); ?>
 <br><br>
-<main class="cart-container">
+<main class="cart-container<?= $logado ? ' cart-container--logged' : '' ?>">
     <?php if (!$logado): ?>
 
     <section class="cart-empty">
@@ -615,9 +615,11 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     </section>
 
 <?php else: ?>
-    <span class="eyebrow">A coleção</span>
-    <h1>Seu carrinho</h1>
-    <p>Confira suas peças antes de finalizar a compra.</p>
+    <header class="cart-heading">
+        <span class="eyebrow">Sua seleção</span>
+        <h1>Seu carrinho</h1>
+        <p>Confira suas peças antes de finalizar a compra.</p>
+    </header>
 
     <?php if ($erro != ''): ?>
         <div class="cart-error">
@@ -797,12 +799,13 @@ while ($x = mysqli_fetch_assoc($resultado)) {
 
     <?php else: ?>
 
-        <div class="cart-empty">
-            <h2>Seu carrinho está vazio.</h2>
-            <p>Explore nossa coleção e encontre sua próxima peça favorita.</p>
-            <a href="../mega-store/index.php" class="cart-button">
-                Explorar coleção
-            </a>
+        <div class="cart-empty cart-empty--logged">
+            <div>
+                <span class="eyebrow">Carrinho vazio</span>
+                <h2>Seu carrinho está vazio</h2>
+                <p>Explore as coleções e encontre sua próxima peça favorita.</p>
+                <a href="../mega-store/index.php#destaques" class="button button-dark">Ver coleção</a>
+            </div>
         </div>
 
     <?php endif; ?>
