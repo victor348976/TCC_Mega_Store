@@ -671,6 +671,30 @@ if (!isset($_POST['aceito_termos_login'])) {
         }
     });
 </script>
+<script>
+    document.querySelectorAll('.toggle-password').forEach(botao => {
+        botao.addEventListener('click', () => {
+            const idInput = botao.dataset.target;
+            const input = document.getElementById(idInput);
+            const imagem = botao.querySelector('img');
+
+            if (!input) return;
+
+            const mostrandoSenha = input.type === 'password';
+
+            input.type = mostrandoSenha ? 'text' : 'password';
+
+            imagem.src = mostrandoSenha ? 'olho_ab.png' : 'olho_fx.png';
+
+            imagem.alt = mostrandoSenha ? 'Ocultar senha' : 'Mostrar senha';
+
+            botao.setAttribute(
+                'aria-label',
+                mostrandoSenha ? 'Ocultar senha' : 'Mostrar senha'
+            );
+        });
+    });
+</script>
 <?php include __DIR__ . '/../geral/footer.php'; ?>
 </body>
 </html>
