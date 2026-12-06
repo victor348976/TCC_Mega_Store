@@ -14,6 +14,8 @@
         $repsenhaErro = '';
         $loginEmailErro = '';
         $loginSenhaErro = '';
+        $termosErro = '';
+
 
         $alerta = array(
             'tipo' => '',
@@ -34,9 +36,14 @@
        $repsenha = isset($_POST["repsenha"]) ? $_POST["repsenha"] : '';
 
        $mailErro = '';
-       $telErro = '';
-       $senhaErro = '';
-       $repsenhaErro = '';
+$telErro = '';
+$senhaErro = '';
+$repsenhaErro = '';
+$termosErro = '';
+
+if (!isset($_POST['aceito_termos_cadastro'])) {
+    $termosErro = 'Você precisa concordar com os Termos e Condições.';
+}
 
        if($mail == ''){
          $mailErro = 'Digite seu email';
@@ -109,7 +116,13 @@
         $mailErro = 'Este email já está cadastrado';
       }
 
-       if($mailErro == '' && $telErro == '' && $senhaErro == '' && $repsenhaErro == ''){
+       if (
+    $mailErro == '' &&
+    $telErro == '' &&
+    $senhaErro == '' &&
+    $repsenhaErro == '' &&
+    $termosErro == ''
+) {
         $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
         $sql = "INSERT INTO tb_usuario (nome_usuario, email, senha, numero, tipo, data_cadastro, modo_tela) 
                 VALUES ('$user', '$mail', '$senha_hash', '$telefone', '0', '$data', '0')";
@@ -130,7 +143,12 @@
                 $senha = isset($_POST["loginsenha"]) ? $_POST["loginsenha"] : '';
                 $loginEmailErro = '';
                 $loginSenhaErro = '';
+                $termosErro = '';
+                $loginTermosErro = '';
 
+if (!isset($_POST['aceito_termos_login'])) {
+    $loginTermosErro = 'Você precisa concordar com os Termos e Condições.';
+}
                 if($email == ''){
                     $loginEmailErro = 'Digite o email';
                 }
@@ -138,7 +156,11 @@
                     $loginSenhaErro = 'Digite a senha';
                 }
 
-                if($loginEmailErro == '' && $loginSenhaErro == ''){
+                if (
+    $loginEmailErro == '' &&
+    $loginSenhaErro == '' &&
+    $loginTermosErro == ''
+) {
                     $sql = "SELECT * 
                             FROM tb_usuario 
                             WHERE email = '$email'";
@@ -252,6 +274,36 @@
                         <?php endif; ?>
                     </div>
 
+<div class="termos-aceite">
+    <label for="aceitoTermosCadastro">
+        <input
+            type="checkbox"
+            id="aceitoTermosCadastro"
+            name="aceito_termos_cadastro"
+            value="1"
+            disabled
+        >
+
+        <span>
+            Li e concordo com os
+            <a href="#" id="abrirTermos">
+                Termos e Condições
+            </a>
+            da Mega Store.
+        </span>
+    </label>
+
+    <span id="statusTermos" class="status-termos">
+        Para se cadastrar, abra e leia os termos até o final.
+    </span>
+
+    <?php if (!empty($termosErro)): ?>
+        <div class="zara-field-error" role="alert">
+            <?= htmlspecialchars($termosErro) ?>
+        </div>
+    <?php endif; ?>
+</div>
+
                     <button type="submit" class="btn solid" name="cadastrar">Cadastrar-se</button>
 
                     <div class="divider">
@@ -292,7 +344,30 @@
         <div class="zara-field-error" role="alert"><?= htmlspecialchars($loginSenhaErro) ?></div>
     <?php endif; ?>
 </div>
+<div class="termos-aceite">
+    <label for="aceitoTermosLogin">
+        <input
+            type="checkbox"
+            id="aceitoTermosLogin"
+            name="aceito_termos_login"
+            value="1"
+        >
 
+        <span>
+            Li e concordo com os
+            <a href="#" id="abrirTermosLogin">
+    Termos e Condições
+</a>
+            da Mega Store.
+        </span>
+    </label>
+
+    <?php if (!empty($loginTermosErro)): ?>
+        <div class="zara-field-error" role="alert">
+            <?= htmlspecialchars($loginTermosErro) ?>
+        </div>
+    <?php endif; ?>
+</div>
                     <button type="submit" class="btn solid" name="login">Fazer Login</button>
                     <a href="esquece_senha.php" style="text-decoration: underline;">Esqueceu sua senha?</a>
 
@@ -329,6 +404,173 @@
     </div>
 </div>
     </div>
+<!-- POP-UP DOS TERMOS -->
+<div class="modal-termos" id="modalTermos">
+    <div class="modal-termos-conteudo">
+        <div class="modal-termos-cabecalho">
+            <div>
+                <h2>Termos e Condições</h2>
+                <p>Mega Store | Condições de utilização</p>
+            </div>
+
+            <button type="button" id="fecharTermos" aria-label="Fechar">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-termos-texto" id="textoTermos">
+
+            <h3>1. Apresentação</h3>
+            <p>
+                Bem-vindo à Mega Store! Estes Termos e Condições estabelecem
+                as regras básicas para utilização da nossa plataforma,
+                realização de compras e acesso aos serviços disponibilizados.
+                Ao criar uma conta, o usuário declara estar ciente das
+                condições apresentadas neste documento.
+            </p>
+
+            <h3>2. Cadastro e responsabilidade do usuário</h3>
+            <p>
+                Para utilizar determinadas funcionalidades, é necessário
+                realizar um cadastro. O usuário compromete-se a fornecer
+                informações verdadeiras, completas e atualizadas, sendo
+                responsável pela utilização de sua conta e pela manutenção
+                da confidencialidade de sua senha.
+            </p>
+            <p>
+                Cada usuário deve utilizar seus próprios dados de acesso
+                e comunicar à equipe da Mega Store caso identifique
+                qualquer utilização não autorizada de sua conta.
+            </p>
+
+            <h3>3. Produtos e informações</h3>
+            <p>
+                A Mega Store disponibiliza produtos de diferentes categorias,
+                incluindo roupas, acessórios, calçados e tecidos.
+                As imagens, descrições, cores, tamanhos e demais características
+                são apresentados para auxiliar o consumidor na escolha.
+            </p>
+            <p>
+                As tonalidades exibidas podem apresentar pequenas diferenças
+                em relação ao produto físico, dependendo das configurações
+                de tela utilizadas pelo consumidor.
+            </p>
+            <p>
+                Os tecidos são comercializados por metro, enquanto os demais
+                produtos seguem suas respectivas unidades e variações.
+            </p>
+
+            <h3>4. Preços, carrinho e pedidos</h3>
+            <p>
+                Os valores apresentados na plataforma correspondem aos preços
+                informados para cada produto. O usuário pode adicionar,
+                remover e alterar quantidades de produtos no carrinho antes
+                de concluir a compra.
+            </p>
+            <p>
+                A inclusão de um produto no carrinho ou na lista de favoritos
+                não representa, por si só, a conclusão de uma compra
+                ou a reserva definitiva do produto.
+            </p>
+            <p>
+                Após a finalização, as informações do pedido poderão ser
+                consultadas na área de perfil do usuário.
+            </p>
+
+            <h3>5. Formas de pagamento</h3>
+            <p>
+                A plataforma apresenta opções de pagamento como PIX,
+                boleto bancário e cartões de débito e crédito.
+                As condições de parcelamento, quando disponíveis,
+                serão apresentadas durante a finalização da compra.
+            </p>
+            <p>
+                O usuário deve conferir os dados informados antes de
+                confirmar seu pedido.
+            </p>
+
+            <h3>6. Entrega</h3>
+            <p>
+                As informações de entrega são calculadas com base nos dados
+                fornecidos pelo usuário e nas condições apresentadas
+                durante a compra. É responsabilidade do consumidor informar
+                corretamente o endereço de destino.
+            </p>
+            <p>
+                O andamento do pedido poderá ser acompanhado pela área
+                de pedidos da conta.
+            </p>
+
+            <h3>7. Privacidade e proteção de dados</h3>
+            <p>
+                As informações fornecidas durante o cadastro e a utilização
+                da plataforma são utilizadas para permitir o funcionamento
+                dos serviços, a identificação do usuário, o processamento
+                de pedidos e a comunicação relacionada às compras.
+            </p>
+            <p>
+                O tratamento de dados pessoais deve respeitar a legislação
+                aplicável, especialmente a Lei Geral de Proteção de Dados
+                Pessoais (LGPD), e as condições descritas na Política
+                de Privacidade da Mega Store.
+            </p>
+
+            <h3>8. Segurança da conta</h3>
+            <p>
+                O usuário é responsável por manter seus dados de acesso
+                protegidos e não compartilhar sua senha com terceiros.
+                A Mega Store poderá adotar medidas para proteger a plataforma
+                e prevenir acessos indevidos.
+            </p>
+
+            <h3>9. Utilização adequada</h3>
+            <p>
+                O usuário compromete-se a utilizar a plataforma de maneira
+                legítima, sem tentar comprometer seu funcionamento,
+                acessar informações de terceiros sem autorização
+                ou realizar atividades que prejudiquem outros usuários.
+            </p>
+
+            <h3>10. Alterações nos termos</h3>
+            <p>
+                Estes Termos e Condições poderão ser atualizados para
+                acompanhar mudanças nos serviços, funcionalidades
+                ou exigências legais. A versão vigente deverá estar
+                disponível para consulta na plataforma.
+            </p>
+
+            <h3>11. Contato</h3>
+            <p>
+                Em caso de dúvidas, solicitações ou problemas relacionados
+                à utilização da plataforma, o usuário poderá entrar em
+                contato com a equipe da Mega Store por meio dos canais
+                disponibilizados na página de contato.
+            </p>
+
+            <h3>12. Concordância</h3>
+            <p>
+                Ao marcar a opção de concordância e concluir o cadastro,
+                o usuário declara que teve acesso a estes Termos e Condições,
+                que leu seu conteúdo e que concorda com as condições
+                apresentadas.
+            </p>
+
+            <p class="termos-final">
+                Obrigado por escolher a Mega Store!
+            </p>
+        </div>
+
+        <div class="modal-termos-rodape">
+    <p id="avisoLeitura">
+        Leia até o final do documento para liberar a concordância.
+    </p>
+
+    <button type="button" id="confirmarTermos">
+        Fechar termos
+    </button>
+</div>
+    </div>
+</div>
 
 
 <script>
@@ -355,23 +597,78 @@
   });
 </script>
 <script>
-    document.querySelectorAll('.toggle-password').forEach(botao => {
-        botao.addEventListener('click', () => {
-            const input = document.getElementById(botao.dataset.target);
-            const imagem = botao.querySelector('img');
+    const modalTermos = document.getElementById('modalTermos');
 
-            if (input.type === 'password') {
-                input.type = 'text';
-                imagem.src = 'olho_ab.png';
-                imagem.alt = 'Ocultar senha';
-                botao.setAttribute('aria-label', 'Ocultar senha');
-            } else {
-                input.type = 'password';
-                imagem.src = 'olho_fx.png';
-                imagem.alt = 'Mostrar senha';
-                botao.setAttribute('aria-label', 'Mostrar senha');
-            }
-        });
+    const abrirTermosCadastro = document.getElementById('abrirTermos');
+    const abrirTermosLogin = document.getElementById('abrirTermosLogin');
+    const fecharTermos = document.getElementById('fecharTermos');
+
+    const textoTermos = document.getElementById('textoTermos');
+    const checkboxCadastro = document.getElementById('aceitoTermosCadastro');
+    const checkboxLogin = document.getElementById('aceitoTermosLogin');
+
+    const confirmarTermos = document.getElementById('confirmarTermos');
+    const avisoLeitura = document.getElementById('avisoLeitura');
+    const statusTermos = document.getElementById('statusTermos');
+
+    let termosLidos = false;
+
+    // Abre o mesmo pop-up pelo cadastro ou pelo login
+    function abrirModalTermos(event) {
+        event.preventDefault();
+
+        modalTermos.classList.add('ativo');
+        document.body.style.overflow = 'hidden';
+    }
+
+    abrirTermosCadastro.addEventListener('click', abrirModalTermos);
+    abrirTermosLogin.addEventListener('click', abrirModalTermos);
+
+    // Fecha o pop-up
+    function fecharModalTermos() {
+        modalTermos.classList.remove('ativo');
+        document.body.style.overflow = '';
+    }
+
+    fecharTermos.addEventListener('click', fecharModalTermos);
+    confirmarTermos.addEventListener('click', fecharModalTermos);
+
+    // Permite fechar com ESC
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modalTermos.classList.contains('ativo')) {
+            fecharModalTermos();
+        }
+    });
+
+    // Somente a caixa do cadastro depende da leitura até o final
+    textoTermos.addEventListener('scroll', () => {
+        const chegouAoFinal =
+            textoTermos.scrollTop + textoTermos.clientHeight >=
+            textoTermos.scrollHeight - 10;
+
+        if (chegouAoFinal && !termosLidos) {
+            termosLidos = true;
+
+            checkboxCadastro.disabled = false;
+
+            avisoLeitura.textContent =
+                'Leitura concluída! A concordância já está liberada para o cadastro.';
+
+            avisoLeitura.style.color = '#315d3b';
+        }
+    });
+
+    // Atualiza o status do cadastro
+    checkboxCadastro.addEventListener('change', () => {
+        if (checkboxCadastro.checked) {
+            statusTermos.textContent = '✓ Termos lidos e aceitos.';
+            statusTermos.classList.add('aceito');
+        } else {
+            statusTermos.textContent =
+                'Para se cadastrar, abra e leia os termos até o final.';
+
+            statusTermos.classList.remove('aceito');
+        }
     });
 </script>
 <?php include __DIR__ . '/../geral/footer.php'; ?>
