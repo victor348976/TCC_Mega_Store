@@ -7,10 +7,17 @@ $categoriaRecebida = $_GET['categoria'] ?? '';
 $categoria = is_scalar($categoriaRecebida) ? (int) $categoriaRecebida : 0;
 $corRecebida = $_GET['cor'] ?? '';
 $cor = is_string($corRecebida) ? trim($corRecebida) : '';
-$tamanhoRecebido = $_GET['tamanho'] ?? '';
-$tamanho = is_string($tamanhoRecebido) ? trim($tamanhoRecebido) : '';
-$seloRecebido = $_GET['selo'] ?? '';
-$selo = is_string($seloRecebido) ? trim($seloRecebido) : '';
+$idProdutoRecebido = $_GET['id_produto'] ?? '';
+$idProduto = is_scalar($idProdutoRecebido) ? trim((string) $idProdutoRecebido) : '';
+$idProdutoValido = is_scalar($idProdutoRecebido)
+    && ($idProduto === '' || ctype_digit($idProduto) && (int) $idProduto > 0);
+$idProdutoConsulta = $idProdutoValido && $idProduto !== '' ? (int) $idProduto : 0;
+$statusRecebido = $_GET['status'] ?? '';
+$status = is_string($statusRecebido) && in_array($statusRecebido, ['ativo', 'inativo'], true)
+    ? $statusRecebido
+    : '';
+$generoRecebido = $_GET['genero'] ?? '';
+$genero = is_scalar($generoRecebido) ? (int) $generoRecebido : 0;
 $precoMinRecebido = $_GET['preco_min'] ?? '';
 $precoMin = is_string($precoMinRecebido) ? trim($precoMinRecebido) : '';
 $precoMaxRecebido = $_GET['preco_max'] ?? '';
@@ -19,17 +26,27 @@ $ordemRecebida = $_GET['ordem'] ?? '';
 $ordem = is_string($ordemRecebida) && in_array($ordemRecebida, ['menor_preco', 'maior_preco'], true)
     ? $ordemRecebida
     : '';
+$filtrosAtivos = count(array_filter([
+    $categoria > 0,
+    $cor !== '',
+    $idProdutoConsulta > 0,
+    $status !== '',
+    $genero > 0,
+    $precoMin !== '',
+    $precoMax !== '',
+]));
 
 $produtos = [];
 $categorias = [];
 $cores = [];
-$tamanhos = [];
-$selos = [];
+$generos = [];
 $erroCarregamento = '';
 
 $precoMinValido = $precoMin === '' || is_numeric($precoMin) && (float) $precoMin >= 0;
 $precoMaxValido = $precoMax === '' || is_numeric($precoMax) && (float) $precoMax >= 0;
-if (!$precoMinValido || !$precoMaxValido) {
+if (!$idProdutoValido) {
+    $erroCarregamento = 'Informe um ID de produto válido.';
+} elseif (!$precoMinValido || !$precoMaxValido) {
     $erroCarregamento = 'Informe uma faixa de preço válida.';
 } elseif ($precoMin !== '' && $precoMax !== '' && (float) $precoMin > (float) $precoMax) {
     $erroCarregamento = 'O preço mínimo não pode ser maior que o preço máximo.';
@@ -47,29 +64,14 @@ if (!$con) {
          WHERE vp.cor IS NOT NULL AND vp.cor <> ''
          ORDER BY vp.cor"
     );
-    $tamanhosSql = mysqli_query(
-        $con,
-        "SELECT DISTINCT vp.tamanho
-         FROM tb_variacao_produto vp
-         INNER JOIN tb_produto p ON p.id_produto = vp.id_produto
-         WHERE vp.tamanho IS NOT NULL AND vp.tamanho <> ''
-         ORDER BY vp.tamanho"
-    );
-    $selosSql = mysqli_query(
-        $con,
-        "SELECT DISTINCT selo
-         FROM tb_produto
-         WHERE selo IS NOT NULL AND selo <> ''
-         ORDER BY selo"
-    );
+    $generosSql = mysqli_query($con, 'SELECT id_genero, nome_genero FROM tb_genero ORDER BY nome_genero');
 
-    if (!$categoriasSql || !$coresSql || !$tamanhosSql || !$selosSql) {
+    if (!$categoriasSql || !$coresSql || !$generosSql) {
         $erroCarregamento = 'Não foi possível carregar as opções de filtro.';
     } else {
         $categorias = mysqli_fetch_all($categoriasSql, MYSQLI_ASSOC);
         $cores = mysqli_fetch_all($coresSql, MYSQLI_ASSOC);
-        $tamanhos = mysqli_fetch_all($tamanhosSql, MYSQLI_ASSOC);
-        $selos = mysqli_fetch_all($selosSql, MYSQLI_ASSOC);
+        $generos = mysqli_fetch_all($generosSql, MYSQLI_ASSOC);
     }
 
     if ($erroCarregamento === '') {
@@ -105,15 +107,20 @@ if (!$con) {
             $tipos .= 's';
             $parametros[] = $cor;
         }
-        if ($tamanho !== '') {
-            $sql .= ' AND EXISTS (SELECT 1 FROM tb_variacao_produto vp WHERE vp.id_produto = p.id_produto AND vp.tamanho = ?)';
-            $tipos .= 's';
-            $parametros[] = $tamanho;
+        if ($idProdutoConsulta > 0) {
+            $sql .= ' AND p.id_produto = ?';
+            $tipos .= 'i';
+            $parametros[] = $idProdutoConsulta;
         }
-        if ($selo !== '') {
-            $sql .= ' AND p.selo = ?';
-            $tipos .= 's';
-            $parametros[] = $selo;
+        if ($status !== '') {
+            $sql .= ' AND p.ativo = ?';
+            $tipos .= 'i';
+            $parametros[] = $status === 'ativo' ? 1 : 0;
+        }
+        if ($genero > 0) {
+            $sql .= ' AND p.id_genero = ?';
+            $tipos .= 'i';
+            $parametros[] = $genero;
         }
         if ($precoMin !== '') {
             $sql .= ' AND p.preco >= ?';
@@ -190,12 +197,14 @@ if (!$con) {
     </header>
 
     <section class="admin-catalog" id="produtos">
-      <form method="get" action="index.php#produtos" class="filter-row">
+      <form method="get" action="index.php#produtos" class="filter-row" novalidate>
         <div class="filter-search">
           <input type="text" name="busca" placeholder="Buscar produto..." value="<?= htmlspecialchars($busca, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar produto">
         </div>
         <button type="submit" class="filter-button">Pesquisar</button>
-        <button type="button" class="filter-button filter-open" id="abrirFiltros">+ Adicionar filtros</button>
+        <button type="button" class="filter-button filter-open" id="abrirFiltros" aria-controls="painelFiltros" aria-expanded="false">
+          <?= $filtrosAtivos > 0 ? 'Filtros (' . $filtrosAtivos . ')' : '+ Adicionar filtros' ?>
+        </button>
         <a href="index.php#produtos" class="filter-clear" title="Limpar filtros" aria-label="Limpar filtros">&times;</a>
 
         <div class="filter-overlay" id="painelFiltros" hidden>
@@ -232,23 +241,24 @@ if (!$con) {
                 </select>
               </div>
               <div class="filter-field">
-                <label for="tamanho">Tamanho</label>
-                <select name="tamanho" id="tamanho">
-                  <option value="">Todos os tamanhos</option>
-                  <?php foreach ($tamanhos as $item): ?>
-                    <option value="<?= htmlspecialchars($item['tamanho'], ENT_QUOTES, 'UTF-8') ?>" <?= $tamanho === $item['tamanho'] ? 'selected' : '' ?>>
-                      <?= htmlspecialchars($item['tamanho'], ENT_QUOTES, 'UTF-8') ?>
-                    </option>
-                  <?php endforeach; ?>
+                <label for="id_produto">ID do produto</label>
+                <input type="number" name="id_produto" id="id_produto" min="1" step="1" placeholder="Ex.: 123" value="<?= htmlspecialchars($idProduto, ENT_QUOTES, 'UTF-8') ?>">
+              </div>
+              <div class="filter-field">
+                <label for="status">Status</label>
+                <select name="status" id="status">
+                  <option value="">Ativos e inativos</option>
+                  <option value="ativo" <?= $status === 'ativo' ? 'selected' : '' ?>>Ativos</option>
+                  <option value="inativo" <?= $status === 'inativo' ? 'selected' : '' ?>>Inativos</option>
                 </select>
               </div>
               <div class="filter-field">
-                <label for="selo">Selo</label>
-                <select name="selo" id="selo">
-                  <option value="">Todos os selos</option>
-                  <?php foreach ($selos as $item): ?>
-                    <option value="<?= htmlspecialchars($item['selo'], ENT_QUOTES, 'UTF-8') ?>" <?= $selo === $item['selo'] ? 'selected' : '' ?>>
-                      <?= htmlspecialchars($item['selo'], ENT_QUOTES, 'UTF-8') ?>
+                <label for="genero">Gênero</label>
+                <select name="genero" id="genero">
+                  <option value="">Todos os gêneros</option>
+                  <?php foreach ($generos as $item): ?>
+                    <option value="<?= (int) $item['id_genero'] ?>" <?= $genero === (int) $item['id_genero'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars($item['nome_genero'], ENT_QUOTES, 'UTF-8') ?>
                     </option>
                   <?php endforeach; ?>
                 </select>
@@ -282,7 +292,7 @@ if (!$con) {
       <?php if ($erroCarregamento !== ''): ?>
         <div class="product-error" role="alert"><?= htmlspecialchars($erroCarregamento, ENT_QUOTES, 'UTF-8') ?></div>
       <?php elseif ($produtos): ?>
-        <p class="admin-product-count"><?= count($produtos) ?> <?= count($produtos) === 1 ? 'produto encontrado' : 'produtos encontrados' ?></p>
+        <p class="admin-product-count" role="status" aria-live="polite"><?= count($produtos) ?> <?= count($produtos) === 1 ? 'produto encontrado' : 'produtos encontrados' ?></p>
         <div class="admin-product-grid" aria-label="Catálogo de produtos">
           <?php foreach ($produtos as $produto): ?>
             <?php
@@ -311,7 +321,7 @@ if (!$con) {
           <?php endforeach; ?>
         </div>
       <?php else: ?>
-        <div class="empty-state">Nenhum produto encontrado com esses filtros. <a href="index.php#produtos">Limpar filtros &rarr;</a></div>
+        <div class="empty-state" role="status" aria-live="polite">Nenhum produto encontrado com esses filtros. <a href="index.php#produtos">Limpar filtros &rarr;</a></div>
       <?php endif; ?>
     </section>
   </main>
@@ -320,19 +330,23 @@ if (!$con) {
       const painelFiltros = document.getElementById('painelFiltros');
       const abrirFiltros = document.getElementById('abrirFiltros');
       const fecharFiltros = document.getElementById('fecharFiltros');
+      const dialogoFiltros = painelFiltros && painelFiltros.querySelector('.filter-dialog');
+      const formularioFiltros = abrirFiltros && abrirFiltros.closest('form');
 
-      if (!painelFiltros || !abrirFiltros || !fecharFiltros) {
+      if (!painelFiltros || !abrirFiltros || !fecharFiltros || !dialogoFiltros || !formularioFiltros) {
         return;
       }
 
       function fecharPainel() {
         painelFiltros.hidden = true;
+        abrirFiltros.setAttribute('aria-expanded', 'false');
         document.body.classList.remove('no-scroll');
         abrirFiltros.focus();
       }
 
       abrirFiltros.addEventListener('click', function() {
         painelFiltros.hidden = false;
+        abrirFiltros.setAttribute('aria-expanded', 'true');
         document.body.classList.add('no-scroll');
         fecharFiltros.focus();
       });
@@ -345,7 +359,48 @@ if (!$con) {
       document.addEventListener('keydown', function(evento) {
         if (evento.key === 'Escape' && !painelFiltros.hidden) {
           fecharPainel();
+          return;
         }
+
+        if (evento.key === 'Tab' && !painelFiltros.hidden) {
+          const focaveis = dialogoFiltros.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])');
+          const primeiro = focaveis[0];
+          const ultimo = focaveis[focaveis.length - 1];
+
+          if (evento.shiftKey && document.activeElement === primeiro) {
+            evento.preventDefault();
+            ultimo.focus();
+          } else if (!evento.shiftKey && document.activeElement === ultimo) {
+            evento.preventDefault();
+            primeiro.focus();
+          }
+        }
+      });
+
+      const precoMinimo = document.getElementById('preco_min');
+      const precoMaximo = document.getElementById('preco_max');
+      formularioFiltros.addEventListener('submit', function(evento) {
+        const minimo = precoMinimo.value === '' ? null : precoMinimo.valueAsNumber;
+        const maximo = precoMaximo.value === '' ? null : precoMaximo.valueAsNumber;
+        precoMaximo.setCustomValidity(
+          minimo !== null && maximo !== null && minimo > maximo
+            ? 'O preço máximo deve ser igual ou maior que o preço mínimo.'
+            : ''
+        );
+
+        if (!formularioFiltros.checkValidity()) {
+          evento.preventDefault();
+          if (painelFiltros.hidden) {
+            abrirFiltros.click();
+          }
+          formularioFiltros.reportValidity();
+        }
+      });
+      precoMinimo.addEventListener('input', function() {
+        precoMaximo.setCustomValidity('');
+      });
+      precoMaximo.addEventListener('input', function() {
+        precoMaximo.setCustomValidity('');
       });
     });
   </script>

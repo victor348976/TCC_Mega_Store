@@ -164,115 +164,100 @@ $erro      = '';
     class="var-block"
   >
 
-    <div class="variation-fields">
-
-      <div class="color-field">
-    <div class="autocomplete">
+    <div class="variation-layout">
+      <div class="variation-image-field">
+        <label class="variation-field-label" for="imagens__IDX__">Imagens</label>
         <input
-            type="text"
-            class="buscarCor"
-            placeholder="Digite ou selecione uma cor..."
-            autocomplete="off"
-            required
-        >
-
-        <div class="autocomplete-list"></div>
-    </div>
-
-    <select name="var_cor[]" style="display:none;">
-        <option value="">Selecione a cor</option>
-        <option value="Azul">Azul</option>
-        <option value="Azul-claro">Azul-claro</option>
-        <option value="Azul-marinho">Azul-marinho</option>
-        <option value="Bege">Bege</option>
-        <option value="Branco">Branco</option>
-        <option value="Caqui">Caqui</option>
-        <option value="Caramelo">Caramelo</option>
-        <option value="Cinza">Cinza</option>
-        <option value="Creme">Creme</option>
-        <option value="Dourado">Dourado</option>
-        <option value="Jeans">Jeans</option>
-        <option value="Jeans escuro">Jeans escuro</option>
-        <option value="Laranja">Laranja</option>
-        <option value="Lilás">Lilás</option>
-        <option value="Marrom">Marrom</option>
-        <option value="Off-white">Off-white</option>
-        <option value="Prata">Prata</option>
-        <option value="Preto">Preto</option>
-        <option value="Rosa">Rosa</option>
-        <option value="Roxo">Roxo</option>
-        <option value="Verde">Verde</option>
-        <option value="Verde-oliva">Verde-oliva</option>
-        <option value="Vermelho">Vermelho</option>
-        <option value="Vinho">Vinho</option>
-        <option value="Amarelo">Amarelo</option>
-    </select>
-</div>
-      <!-- Estoque ou metragem -->
-<input
-    class="campoEstoque"
-    name="var_estoque[]"
-    type="number"
-    placeholder="Estoque"
-    min="1"
-    step="1"
-    required>
-
-      <!-- Upload de imagens -->
-      <input
-        name="variation_images[__IDX__][]"
-        type="file"
-        multiple
-        accept="image/*"
-        required>
+            id="imagens__IDX__"
+            name="variation_images[__IDX__][]"
+            type="file"
+            multiple
+            accept="image/*"
+            required>
         <div class="preview-imagens"></div>
+      </div>
 
+      <div class="variation-details">
+        <div class="variation-fields">
+          <div class="color-field">
+            <label class="variation-field-label" for="buscarCor__IDX__">Cor</label>
+            <div class="autocomplete">
+              <input
+                  type="text"
+                  id="buscarCor__IDX__"
+                  class="buscarCor"
+                  placeholder="Digite ou selecione uma cor..."
+                  autocomplete="off"
+                  required
+              >
+              <div class="autocomplete-list"></div>
+            </div>
+
+            <select name="var_cor[]" style="display:none;">
+              <option value="">Selecione a cor</option>
+              <option value="Azul">Azul</option>
+              <option value="Azul-claro">Azul-claro</option>
+              <option value="Azul-marinho">Azul-marinho</option>
+              <option value="Bege">Bege</option>
+              <option value="Branco">Branco</option>
+              <option value="Caqui">Caqui</option>
+              <option value="Caramelo">Caramelo</option>
+              <option value="Cinza">Cinza</option>
+              <option value="Creme">Creme</option>
+              <option value="Dourado">Dourado</option>
+              <option value="Jeans">Jeans</option>
+              <option value="Jeans escuro">Jeans escuro</option>
+              <option value="Laranja">Laranja</option>
+              <option value="Lilás">Lilás</option>
+              <option value="Marrom">Marrom</option>
+              <option value="Off-white">Off-white</option>
+              <option value="Prata">Prata</option>
+              <option value="Preto">Preto</option>
+              <option value="Rosa">Rosa</option>
+              <option value="Roxo">Roxo</option>
+              <option value="Verde">Verde</option>
+              <option value="Verde-oliva">Verde-oliva</option>
+              <option value="Vermelho">Vermelho</option>
+              <option value="Vinho">Vinho</option>
+              <option value="Amarelo">Amarelo</option>
+            </select>
+          </div>
+
+          <div class="variation-stock-field">
+            <label class="variation-field-label variation-stock-label" for="estoque__IDX__">Estoque</label>
+            <input
+                id="estoque__IDX__"
+                class="campoEstoque"
+                name="var_estoque[]"
+                type="number"
+                placeholder="Estoque"
+                min="1"
+                step="1"
+                required>
+          </div>
+
+          <button type="button" class="removeBtn" aria-label="Remover variação">&times;</button>
+        </div>
+
+        <div class="variation-size-area">
+          <strong>Tamanhos:</strong>
+          <div class="size-options">
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="PP"> PP</label>
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="P"> P</label>
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="M"> M</label>
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="G"> G</label>
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="GG"> GG</label>
+            <label><input type="checkbox" name="var_tamanho[__IDX__][]" value="XG"> XG</label>
+          </div>
+
+          <div class="size-numeric" style="display:none;">
+            <label>Digite os tamanhos separados por vírgula</label>
+            <input type="text" name="var_tamanho_num[__IDX__]" placeholder="Ex.: 2, 4, 6, 8">
+            <small class="size-limit"></small>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <!-- Área dos tamanhos -->
-    <div class="variation-size-area">
-    <strong>Tamanhos:</strong>
-
-    <div class="size-options">
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="PP">
-            PP
-        </label>
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="P">
-            P
-        </label>
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="M">
-            M
-        </label>
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="G">
-            G
-        </label>
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="GG">
-            GG
-        </label>
-        <label>
-            <input type="checkbox" name="var_tamanho[__IDX__][]" value="XG">
-            XG
-        </label>
-    </div>
-
-    <div class="size-numeric" style="display:none;">
-        <label>Digite os tamanhos separados por vírgula</label>
-        <input type="text" name="var_tamanho_num[__IDX__]" placeholder="Ex.: 2, 4, 6, 8">
-        <small class="size-limit"></small>
-    </div>
-
-    <button
-        type="button"
-        class="removeBtn"
-        aria-label="Remover variação">
-        X
-    </button>
-</div>
 
   </div>
 
@@ -500,6 +485,7 @@ function atualizarTamanhos() {
         const campo = numerico.querySelector('input');
         const limite = numerico.querySelector('.size-limit');
         const estoque = block.querySelector('.campoEstoque');
+        const rotuloEstoque = block.querySelector('.variation-stock-label');
 
         if (tipo === 'tecido') {
             areaTamanho.hidden = true;
@@ -508,12 +494,14 @@ function atualizarTamanhos() {
             campo.required = false;
 
             estoque.placeholder = 'Metragem (m)';
+            rotuloEstoque.textContent = 'Metragem (m)';
             estoque.step = '1';
             return;
         }
 
         areaTamanho.hidden = false;
         estoque.placeholder = 'Estoque';
+        rotuloEstoque.textContent = 'Estoque';
 
         if (tipo === 'normal') {
             normal.style.display = '';

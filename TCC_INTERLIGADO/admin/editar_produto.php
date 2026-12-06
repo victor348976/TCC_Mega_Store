@@ -11,6 +11,33 @@ if (empty($_SESSION['admin_variation_delete_token'])) {
 $variationDeleteToken = $_SESSION['admin_variation_delete_token'];
 
 $erroCarregamento = '';
+$coresDisponiveis = [
+    'Azul',
+    'Azul-claro',
+    'Azul-marinho',
+    'Bege',
+    'Branco',
+    'Caqui',
+    'Caramelo',
+    'Cinza',
+    'Creme',
+    'Dourado',
+    'Jeans',
+    'Jeans escuro',
+    'Laranja',
+    'Lilás',
+    'Marrom',
+    'Off-white',
+    'Prata',
+    'Preto',
+    'Rosa',
+    'Roxo',
+    'Verde',
+    'Verde-oliva',
+    'Vermelho',
+    'Vinho',
+    'Amarelo',
+];
 $filtrosTipo = [
     'masculino' => "g.nome_genero = 'Masculino'",
     'feminino' => "g.nome_genero = 'Feminino'",
@@ -23,33 +50,122 @@ $tipoFiltro = is_string($tipoRecebido) && isset($filtrosTipo[$tipoRecebido])
     ? $tipoRecebido
     : '';
 
+$buscaRecebida = $_GET['busca'] ?? '';
+$busca = is_string($buscaRecebida) ? trim($buscaRecebida) : '';
+$categoriaRecebida = $_GET['categoria'] ?? '';
+$categoriaFiltro = is_scalar($categoriaRecebida) ? (int) $categoriaRecebida : 0;
+$idProdutoFiltroRecebido = $_GET['id_produto'] ?? '';
+$idProdutoFiltro = is_scalar($idProdutoFiltroRecebido) ? trim((string) $idProdutoFiltroRecebido) : '';
+$idProdutoFiltroValido = is_scalar($idProdutoFiltroRecebido)
+    && ($idProdutoFiltro === '' || ctype_digit($idProdutoFiltro) && (int) $idProdutoFiltro > 0);
+$idProdutoFiltroConsulta = $idProdutoFiltroValido && $idProdutoFiltro !== '' ? (int) $idProdutoFiltro : 0;
+$statusRecebido = $_GET['status'] ?? '';
+$statusFiltro = is_string($statusRecebido) && in_array($statusRecebido, ['ativo', 'inativo'], true)
+    ? $statusRecebido
+    : '';
+$parametrosFiltroUrl = [
+    'tipo' => $tipoFiltro,
+    'busca' => $busca,
+    'categoria' => $categoriaFiltro > 0 ? $categoriaFiltro : '',
+    'id_produto' => $idProdutoFiltro,
+    'status' => $statusFiltro,
+];
+$filtrosAtivos = count(array_filter([
+    $tipoFiltro !== '',
+    $categoriaFiltro > 0,
+    $idProdutoFiltroConsulta > 0,
+    $statusFiltro !== '',
+]));
+$queryFiltros = http_build_query(array_filter($parametrosFiltroUrl, static function ($valor) {
+    return $valor !== '' && $valor !== 0;
+}));
+$temFiltrosLista = $queryFiltros !== '';
+
+if (!$idProdutoFiltroValido) {
+    $erroCarregamento = 'Informe um ID de produto válido.';
+}
+
 $categoriasSql = mysqli_query($con, 'SELECT id_categoria, nome_categoria FROM tb_categoria ORDER BY nome_categoria');
 $categorias = [];
 if ($categoriasSql) {
     $categorias = mysqli_fetch_all($categoriasSql, MYSQLI_ASSOC);
-} else {
+} elseif ($erroCarregamento === '') {
     $erroCarregamento = 'Não foi possível carregar as categorias.';
 }
 
 $consultaProdutos = 'SELECT p.id_produto, p.nome_produto
                      FROM tb_produto p
-                     INNER JOIN tb_genero g ON g.id_genero = p.id_genero
-                     INNER JOIN tb_categoria c ON c.id_categoria = p.id_categoria';
+                     LEFT JOIN tb_genero g ON g.id_genero = p.id_genero
+                     LEFT JOIN tb_categoria c ON c.id_categoria = p.id_categoria
+                     WHERE 1 = 1';
+$tiposParametros = '';
+$parametros = [];
 if ($tipoFiltro !== '') {
-    $consultaProdutos .= ' WHERE ' . $filtrosTipo[$tipoFiltro];
+    $consultaProdutos .= ' AND ' . $filtrosTipo[$tipoFiltro];
+}
+$adicionarParametro = static function (string $condicao, string $tipo, $valor) use (&$consultaProdutos, &$tiposParametros, &$parametros): void {
+    $consultaProdutos .= $condicao;
+    $tiposParametros .= $tipo;
+    $parametros[] = $valor;
+};
+if ($busca !== '') {
+    $adicionarParametro(' AND p.nome_produto LIKE ?', 's', '%' . $busca . '%');
+}
+if ($categoriaFiltro > 0) {
+    $adicionarParametro(' AND p.id_categoria = ?', 'i', $categoriaFiltro);
+}
+if ($idProdutoFiltroConsulta > 0) {
+    $adicionarParametro(' AND p.id_produto = ?', 'i', $idProdutoFiltroConsulta);
+}
+if ($statusFiltro !== '') {
+    $adicionarParametro(' AND p.ativo = ?', 'i', $statusFiltro === 'ativo' ? 1 : 0);
 }
 $consultaProdutos .= ' ORDER BY p.id_produto DESC';
-$produtosSql = mysqli_query($con, $consultaProdutos);
+
 $produtos = [];
-if ($produtosSql) {
-    $produtos = mysqli_fetch_all($produtosSql, MYSQLI_ASSOC);
-} else {
-    $erroCarregamento = 'Não foi possível carregar os produtos.';
+if ($erroCarregamento === '') {
+    $produtosStmt = mysqli_prepare($con, $consultaProdutos);
+    if (!$produtosStmt) {
+        $erroCarregamento = 'Não foi possível preparar a consulta dos produtos.';
+    } else {
+        $parametrosVinculados = true;
+        if ($parametros) {
+            $bind = [$produtosStmt, $tiposParametros];
+            foreach ($parametros as $indice => $valor) {
+                $bind[] = &$parametros[$indice];
+            }
+            $parametrosVinculados = call_user_func_array('mysqli_stmt_bind_param', $bind);
+        }
+
+        if (!$parametrosVinculados) {
+            $erroCarregamento = 'Não foi possível aplicar os filtros informados.';
+        } elseif (!mysqli_stmt_execute($produtosStmt)) {
+            $erroCarregamento = 'Não foi possível carregar os produtos.';
+        } else {
+            $produtosSql = mysqli_stmt_get_result($produtosStmt);
+            if ($produtosSql) {
+                $produtos = mysqli_fetch_all($produtosSql, MYSQLI_ASSOC);
+            } else {
+                $erroCarregamento = 'Não foi possível ler os produtos.';
+            }
+        }
+        mysqli_stmt_close($produtosStmt);
+    }
 }
 
 $idProduto = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($idProduto < 1 && $produtos) {
     $idProduto = (int) $produtos[0]['id_produto'];
+}
+if ($idProduto > 0) {
+    foreach ($produtos as $indice => $item) {
+        if ((int) $item['id_produto'] === $idProduto) {
+            $produtoSelecionado = $produtos[$indice];
+            array_splice($produtos, $indice, 1);
+            array_unshift($produtos, $produtoSelecionado);
+            break;
+        }
+    }
 }
 $produtosVisiveis = array_slice($produtos, 0, 5);
 $produtosRestantes = array_slice($produtos, 5);
@@ -63,13 +179,41 @@ foreach ($produtosRestantes as $item) {
 
 $produto = null;
 if ($idProduto > 0) {
-    $produtoSql = mysqli_query($con, "SELECT * FROM tb_produto WHERE id_produto = $idProduto LIMIT 1");
+    $produtoSql = mysqli_query(
+        $con,
+        "SELECT p.*, c.nome_categoria AS nome_categoria, g.nome_genero AS nome_genero
+         FROM tb_produto p
+         LEFT JOIN tb_categoria c ON c.id_categoria = p.id_categoria
+         LEFT JOIN tb_genero g ON g.id_genero = p.id_genero
+         WHERE p.id_produto = $idProduto
+         LIMIT 1"
+    );
     if ($produtoSql) {
         $produto = mysqli_fetch_assoc($produtoSql);
     } else {
         $erroCarregamento = 'Não foi possível carregar os dados do produto.';
     }
 }
+
+$tipoTamanhoProduto = 'normal';
+if ($produto) {
+    $nomeCategoriaProduto = strtolower((string) ($produto['nome_categoria'] ?? ''));
+    $nomeGeneroProduto = strtolower((string) ($produto['nome_genero'] ?? ''));
+    if (strpos($nomeCategoriaProduto, 'tecido') !== false) {
+        $tipoTamanhoProduto = 'tecido';
+    } elseif (strpos($nomeGeneroProduto, 'infantil') !== false) {
+        $tipoTamanhoProduto = 'infantil';
+    } elseif (
+        strpos($nomeCategoriaProduto, 'calçado') !== false ||
+        strpos($nomeCategoriaProduto, 'calcado') !== false ||
+        strpos($nomeCategoriaProduto, 'sapato') !== false
+    ) {
+        $tipoTamanhoProduto = 'calcado';
+    }
+}
+$generoProdutoEdicao = $tipoTamanhoProduto === 'tecido'
+    ? 4
+    : (int) ($produto['id_genero'] ?? 0);
 
 $variacoes = [];
 if ($produto) {
@@ -88,6 +232,7 @@ if ($produto) {
     }
 }
 $variacoesRestantes = array_slice($variacoes, 1);
+$tamanhosDisponiveis = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 
 $mensagem = '';
 $tipoMensagem = '';
@@ -130,27 +275,77 @@ if (isset($_GET['sucesso'])) {
       <div class="product-error" role="alert"><?= htmlspecialchars($erroCarregamento, ENT_QUOTES, 'UTF-8') ?></div>
     <?php endif; ?>
 
-    <section class="card product-card product-selection">
+    <section class="card product-card product-selection admin-catalog">
       <span class="product-section-label">Catálogo</span>
       <h2>Escolha um produto</h2>
-      <form class="product-filter" method="get" action="editar_produto.php">
-        <div class="f">
-          <label for="tipo">Filtrar por tipo</label>
-          <select id="tipo" name="tipo">
-            <option value="" <?= $tipoFiltro === '' ? 'selected' : '' ?>>Todos os produtos</option>
-            <option value="masculino" <?= $tipoFiltro === 'masculino' ? 'selected' : '' ?>>Masculino</option>
-            <option value="feminino" <?= $tipoFiltro === 'feminino' ? 'selected' : '' ?>>Feminino</option>
-            <option value="acessorio" <?= $tipoFiltro === 'acessorio' ? 'selected' : '' ?>>Acessórios</option>
-            <option value="calcados" <?= $tipoFiltro === 'calcados' ? 'selected' : '' ?>>Calçados</option>
-            <option value="infantil" <?= $tipoFiltro === 'infantil' ? 'selected' : '' ?>>Infantil</option>
-          </select>
+      <form method="get" action="editar_produto.php" class="filter-row" novalidate>
+        <div class="filter-search">
+          <input type="text" name="busca" placeholder="Buscar produto..." value="<?= htmlspecialchars($busca, ENT_QUOTES, 'UTF-8') ?>" aria-label="Buscar produto">
         </div>
-        <button class="btn" type="submit">Filtrar</button>
+        <button type="submit" class="filter-button">Pesquisar</button>
+        <button type="button" class="filter-button filter-open" id="abrirFiltrosEdicao" aria-controls="painelFiltrosEdicao" aria-expanded="false">
+          <?= $filtrosAtivos > 0 ? 'Filtros (' . $filtrosAtivos . ')' : '+ Adicionar filtros' ?>
+        </button>
+        <a href="editar_produto.php" class="filter-clear" title="Limpar filtros" aria-label="Limpar filtros">&times;</a>
+
+        <div class="filter-overlay" id="painelFiltrosEdicao" hidden>
+          <div class="filter-dialog" role="dialog" aria-modal="true" aria-labelledby="tituloFiltrosEdicao">
+            <div class="filter-dialog-header">
+              <div>
+                <span class="label">Personalize sua busca</span>
+                <h2 id="tituloFiltrosEdicao">Filtros</h2>
+              </div>
+              <button type="button" class="filter-close" id="fecharFiltrosEdicao" aria-label="Fechar filtros">&times;</button>
+            </div>
+
+            <div class="filter-fields">
+              <div class="filter-field">
+                <label for="filtro_categoria">Categoria</label>
+                <select id="filtro_categoria" name="categoria">
+                  <option value="">Todas as categorias</option>
+                  <?php foreach ($categorias as $item): ?>
+                    <option value="<?= (int) $item['id_categoria'] ?>" <?= $categoriaFiltro === (int) $item['id_categoria'] ? 'selected' : '' ?>>
+                      <?= htmlspecialchars($item['nome_categoria'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filtro_id_produto">ID do produto</label>
+                <input id="filtro_id_produto" type="number" name="id_produto" min="1" step="1" value="<?= htmlspecialchars($idProdutoFiltro, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ex.: 123">
+              </div>
+              <div class="filter-field">
+                <label for="filtro_status">Status</label>
+                <select id="filtro_status" name="status">
+                  <option value="">Ativos e inativos</option>
+                  <option value="ativo" <?= $statusFiltro === 'ativo' ? 'selected' : '' ?>>Ativos</option>
+                  <option value="inativo" <?= $statusFiltro === 'inativo' ? 'selected' : '' ?>>Inativos</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filtro_tipo">Tipo</label>
+                <select id="filtro_tipo" name="tipo">
+                  <option value="" <?= $tipoFiltro === '' ? 'selected' : '' ?>>Todos os tipos</option>
+                  <option value="masculino" <?= $tipoFiltro === 'masculino' ? 'selected' : '' ?>>Masculino</option>
+                  <option value="feminino" <?= $tipoFiltro === 'feminino' ? 'selected' : '' ?>>Feminino</option>
+                  <option value="acessorio" <?= $tipoFiltro === 'acessorio' ? 'selected' : '' ?>>Acessórios</option>
+                  <option value="calcados" <?= $tipoFiltro === 'calcados' ? 'selected' : '' ?>>Calçados</option>
+                  <option value="infantil" <?= $tipoFiltro === 'infantil' ? 'selected' : '' ?>>Infantil</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-dialog-footer">
+              <a href="editar_produto.php" class="filter-reset">Limpar filtros</a>
+              <button type="submit" class="filter-button">Aplicar filtros</button>
+            </div>
+          </div>
+        </div>
       </form>
       <?php if ($produtos): ?>
         <div class="product-edit-list">
           <?php foreach ($produtosVisiveis as $item): ?>
-            <a class="product-edit-item <?= (int) $item['id_produto'] === $idProduto ? 'is-active' : '' ?>" href="editar_produto.php?id=<?= (int) $item['id_produto'] ?>&amp;tipo=<?= urlencode($tipoFiltro) ?>">
+            <a class="product-edit-item <?= (int) $item['id_produto'] === $idProduto ? 'is-active' : '' ?>" href="editar_produto.php?id=<?= (int) $item['id_produto'] ?><?= $queryFiltros !== '' ? '&amp;' . htmlspecialchars($queryFiltros, ENT_QUOTES, 'UTF-8') : '' ?>">
               #<?= (int) $item['id_produto'] ?> · <?= htmlspecialchars($item['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
             </a>
           <?php endforeach; ?>
@@ -160,15 +355,15 @@ if (isset($_GET['sucesso'])) {
             <summary>Visualizar os produtos restantes (<?= count($produtosRestantes) ?>)</summary>
             <div class="product-edit-list">
               <?php foreach ($produtosRestantes as $item): ?>
-                <a class="product-edit-item <?= (int) $item['id_produto'] === $idProduto ? 'is-active' : '' ?>" href="editar_produto.php?id=<?= (int) $item['id_produto'] ?>&amp;tipo=<?= urlencode($tipoFiltro) ?>">
+                <a class="product-edit-item <?= (int) $item['id_produto'] === $idProduto ? 'is-active' : '' ?>" href="editar_produto.php?id=<?= (int) $item['id_produto'] ?><?= $queryFiltros !== '' ? '&amp;' . htmlspecialchars($queryFiltros, ENT_QUOTES, 'UTF-8') : '' ?>">
                   #<?= (int) $item['id_produto'] ?> · <?= htmlspecialchars($item['nome_produto'], ENT_QUOTES, 'UTF-8') ?>
                 </a>
               <?php endforeach; ?>
             </div>
           </details>
         <?php endif; ?>
-      <?php elseif ($tipoFiltro !== ''): ?>
-        <p class="variation-help">Nenhum produto encontrado para este tipo.</p>
+      <?php elseif ($temFiltrosLista): ?>
+        <p class="variation-help">Nenhum produto encontrado com esses filtros.</p>
       <?php else: ?>
         <p class="variation-help">Ainda não há produtos cadastrados para editar.</p>
       <?php endif; ?>
@@ -199,19 +394,19 @@ if (isset($_GET['sucesso'])) {
                 <?php endforeach; ?>
               </select>
             </div>
-            <div class="f">
+            <div class="f" id="generoField" <?= $tipoTamanhoProduto === 'tecido' ? 'hidden' : '' ?>>
               <label for="genero">Gênero</label>
               <select id="genero" name="genero" required>
-                <option value="1" <?= (int) $produto['id_genero'] === 1 ? 'selected' : '' ?>>Masculino</option>
-                <option value="2" <?= (int) $produto['id_genero'] === 2 ? 'selected' : '' ?>>Feminino</option>
-                <option value="3" <?= (int) $produto['id_genero'] === 3 ? 'selected' : '' ?>>Infantil</option>
-                <option value="4" <?= (int) $produto['id_genero'] === 4 ? 'selected' : '' ?>>Unissex</option>
+                <option value="1" <?= $generoProdutoEdicao === 1 ? 'selected' : '' ?>>Masculino</option>
+                <option value="2" <?= $generoProdutoEdicao === 2 ? 'selected' : '' ?>>Feminino</option>
+                <option value="3" <?= $generoProdutoEdicao === 3 ? 'selected' : '' ?>>Infantil</option>
+                <option value="4" <?= $generoProdutoEdicao === 4 ? 'selected' : '' ?>>Unissex</option>
               </select>
             </div>
           </div>
 
           <div class="f">
-            <label for="preco">Preço (R$)</label>
+            <label for="preco" id="precoLabel"><?= $tipoTamanhoProduto === 'tecido' ? 'Preço Por Metro (R$)' : 'Preço (R$)' ?></label>
             <input id="preco" name="preco" type="number" step="0.01" min="0" value="<?= number_format((float) $produto['preco'], 2, '.', '') ?>" required>
           </div>
 
@@ -244,53 +439,92 @@ if (isset($_GET['sucesso'])) {
                 <?php endif; ?>
               <?php
               $idVariacao = (int) $variacao['id_variacao'];
+              $corAtual = (string) $variacao['cor'];
               $tamanhoAtual = (string) $variacao['tamanho'];
               $imagemAtual = (string) ($variacao['caminho_imagem'] ?? '');
-              $tamanhosDisponiveis = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+              $tamanhoNumericoMaximo = $tipoTamanhoProduto === 'infantil' ? 20 : 50;
               ?>
-              <section class="edit-variation" data-variation>
-                <h3>Variação #<?= $idVariacao ?></h3>
+              <section class="var-block edit-variation" data-variation>
+                <h3>Variação #<?= $idVariacao ?> · <span data-size-heading><?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?></span></h3>
                 <input type="hidden" name="variacoes[<?= $idVariacao ?>][id_variacao]" value="<?= $idVariacao ?>">
-                <div class="row">
-                  <div class="f">
-                    <label for="cor-<?= $idVariacao ?>">Cor</label>
-                    <input id="cor-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][cor]" maxlength="55" value="<?= htmlspecialchars($variacao['cor'], ENT_QUOTES, 'UTF-8') ?>" required>
+                <div class="variation-layout edit-variation-layout">
+                  <div class="variation-image-field edit-variation-image f">
+                    <label class="variation-field-label" for="imagem-<?= $idVariacao ?>">Imagem da variação (opcional)</label>
+                    <input id="imagem-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][imagem]" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input>
+                    <?php if ($imagemAtual !== ''): ?>
+                      <img class="edit-image-preview" src="../produtos/uploads/<?= htmlspecialchars(basename($imagemAtual), ENT_QUOTES, 'UTF-8') ?>" alt="Imagem atual: <?= htmlspecialchars($variacao['cor'] . ' ' . $tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" data-image-preview>
+                    <?php else: ?>
+                      <img class="edit-image-preview" alt="Prévia da nova imagem" data-image-preview hidden>
+                    <?php endif; ?>
                   </div>
-                  <div class="f">
-                    <label for="tamanho-<?= $idVariacao ?>">Tamanho</label>
-                    <select id="tamanho-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][tamanho]" required>
-                      <?php foreach ($tamanhosDisponiveis as $tamanho): ?>
-                        <option value="<?= $tamanho ?>" <?= $tamanhoAtual === $tamanho ? 'selected' : '' ?>><?= $tamanho ?></option>
-                      <?php endforeach; ?>
-                      <?php if (!in_array($tamanhoAtual, $tamanhosDisponiveis, true)): ?>
-                        <option value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?></option>
-                      <?php endif; ?>
-                    </select>
+
+                  <div class="variation-details edit-variation-details">
+                    <div class="variation-fields edit-variation-fields">
+                      <div class="f">
+                        <label class="variation-field-label" for="cor-<?= $idVariacao ?>">Cor</label>
+                        <select id="cor-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][cor]" data-cor-input required>
+                          <option value="">Selecione a cor</option>
+                          <?php foreach ($coresDisponiveis as $cor): ?>
+                            <option value="<?= htmlspecialchars($cor, ENT_QUOTES, 'UTF-8') ?>" <?= $corAtual === $cor ? 'selected' : '' ?>><?= htmlspecialchars($cor, ENT_QUOTES, 'UTF-8') ?></option>
+                          <?php endforeach; ?>
+                          <?php if (!in_array($corAtual, $coresDisponiveis, true)): ?>
+                            <option value="<?= htmlspecialchars($corAtual, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($corAtual, ENT_QUOTES, 'UTF-8') ?></option>
+                          <?php endif; ?>
+                        </select>
+                      </div>
+                      <div class="variation-stock-field f">
+                        <label class="variation-field-label variation-stock-label" for="estoque-<?= $idVariacao ?>" data-stock-label><?= $tipoTamanhoProduto === 'tecido' ? 'Metragem (m)' : 'Estoque' ?></label>
+                        <input id="estoque-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][estoque]" type="number" min="0" value="<?= (int) $variacao['estoque'] ?>" data-stock-input required>
+                      </div>
+                      <button
+                        class="removeBtn"
+                        type="button"
+                        aria-label="Remover variação"
+                        title="Remover variação"
+                        data-delete-variation
+                        data-product-id="<?= (int) $produto['id_produto'] ?>"
+                        data-variation-id="<?= $idVariacao ?>"
+                        data-csrf-token="<?= htmlspecialchars($variationDeleteToken, ENT_QUOTES, 'UTF-8') ?>">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                    </div>
+                    <div class="variation-size-area edit-variation-size-area" data-size-area <?= $tipoTamanhoProduto === 'tecido' ? 'hidden' : '' ?>>
+                      <strong>Tamanhos:</strong>
+                      <div class="edit-variation-size-controls">
+                        <div class="f edit-variation-size-field" data-size-kind="letter" <?= $tipoTamanhoProduto !== 'normal' ? 'hidden' : '' ?>>
+                          <label class="variation-field-label" for="tamanho-letra-<?= $idVariacao ?>">Tamanhos</label>
+                          <select id="tamanho-letra-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][tamanho]" data-size-select required hidden <?= $tipoTamanhoProduto !== 'normal' ? 'disabled' : '' ?>>
+                            <?php foreach ($tamanhosDisponiveis as $tamanho): ?>
+                              <option value="<?= $tamanho ?>" <?= $tamanhoAtual === $tamanho ? 'selected' : '' ?>><?= $tamanho ?></option>
+                            <?php endforeach; ?>
+                            <?php if (!in_array($tamanhoAtual, $tamanhosDisponiveis, true) && $tipoTamanhoProduto === 'normal'): ?>
+                              <option value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endif; ?>
+                          </select>
+                          <div class="size-options" data-size-options>
+                            <?php foreach ($tamanhosDisponiveis as $tamanho): ?>
+                              <label>
+                                <input type="checkbox" data-size-option value="<?= htmlspecialchars($tamanho, ENT_QUOTES, 'UTF-8') ?>" <?= $tamanhoAtual === $tamanho ? 'checked' : '' ?>>
+                                <?= htmlspecialchars($tamanho, ENT_QUOTES, 'UTF-8') ?>
+                              </label>
+                            <?php endforeach; ?>
+                            <?php if (!in_array($tamanhoAtual, $tamanhosDisponiveis, true) && $tipoTamanhoProduto === 'normal'): ?>
+                              <label>
+                                <input type="checkbox" data-size-option value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" checked>
+                                <?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>
+                              </label>
+                            <?php endif; ?>
+                          </div>
+                        </div>
+                        <div class="f edit-variation-size-field" data-size-kind="numeric" <?= !in_array($tipoTamanhoProduto, ['infantil', 'calcado'], true) ? 'hidden' : '' ?>>
+                          <label class="variation-field-label" for="tamanho-numero-<?= $idVariacao ?>">Tamanho</label>
+                          <input id="tamanho-numero-<?= $idVariacao ?>" type="number" name="variacoes[<?= $idVariacao ?>][tamanho]" data-size-number min="1" max="<?= $tamanhoNumericoMaximo ?>" step="1" value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ex.: <?= $tipoTamanhoProduto === 'infantil' ? '2' : '35' ?>" required <?= !in_array($tipoTamanhoProduto, ['infantil', 'calcado'], true) ? 'disabled' : '' ?>>
+                          <small data-size-limit><?= $tipoTamanhoProduto === 'infantil' ? 'Tamanhos de 1 a 20.' : 'Tamanhos de 1 a 50.' ?></small>
+                        </div>
+                        <input type="hidden" name="variacoes[<?= $idVariacao ?>][tamanho]" value="N/A" data-size-fabric <?= $tipoTamanhoProduto !== 'tecido' ? 'disabled' : '' ?>>
+                      </div>
+                    </div>
                   </div>
-                  <div class="f">
-                    <label for="estoque-<?= $idVariacao ?>">Estoque</label>
-                    <input id="estoque-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][estoque]" type="number" min="0" value="<?= (int) $variacao['estoque'] ?>" required>
-                  </div>
-                </div>
-                <div class="f">
-                  <label for="imagem-<?= $idVariacao ?>">Imagem da variação (opcional)</label>
-                  <input id="imagem-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][imagem]" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input>
-                  <?php if ($imagemAtual !== ''): ?>
-                    <img class="edit-image-preview" src="../produtos/uploads/<?= htmlspecialchars(basename($imagemAtual), ENT_QUOTES, 'UTF-8') ?>" alt="Imagem atual: <?= htmlspecialchars($variacao['cor'] . ' ' . $tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" data-image-preview>
-                  <?php else: ?>
-                    <img class="edit-image-preview" alt="Prévia da nova imagem" data-image-preview hidden>
-                  <?php endif; ?>
-                </div>
-                <div class="edit-variation-actions">
-                  <button
-                    class="btn btn--d"
-                    type="button"
-                    data-delete-variation
-                    data-product-id="<?= (int) $produto['id_produto'] ?>"
-                    data-variation-id="<?= $idVariacao ?>"
-                    data-csrf-token="<?= htmlspecialchars($variationDeleteToken, ENT_QUOTES, 'UTF-8') ?>">
-                    Remover variação
-                  </button>
                 </div>
               </section>
               <?php endforeach; ?>
@@ -315,34 +549,129 @@ if (isset($_GET['sucesso'])) {
   </main>
 
   <template id="modelo-nova-variacao">
-    <section class="edit-variation" data-variation>
-      <h3>Nova variação</h3>
-      <div class="row">
-        <div class="f">
-          <label data-cor-label>Cor</label>
-          <input type="text" data-cor-input maxlength="55" required>
+    <section class="var-block edit-variation" data-variation>
+      <h3>Nova variação · <span data-size-heading>PP</span></h3>
+      <div class="variation-layout edit-variation-layout">
+        <div class="variation-image-field edit-variation-image f">
+          <label class="variation-field-label" data-image-label>Imagem da variação (opcional)</label>
+          <input type="file" data-image-input accept="image/jpeg,image/png,image/webp,image/gif">
+          <img class="edit-image-preview" alt="Prévia da imagem" data-image-preview hidden>
         </div>
-        <div class="f">
-          <label data-tamanho-label>Tamanho</label>
-          <select data-tamanho-input required>
-            <option value="">Selecione</option>
-            <option value="PP">PP</option><option value="P">P</option><option value="M">M</option>
-            <option value="G">G</option><option value="GG">GG</option><option value="XG">XG</option>
-          </select>
-        </div>
-        <div class="f">
-          <label data-estoque-label>Estoque</label>
-          <input type="number" data-estoque-input min="0" value="0" required>
+
+        <div class="variation-details edit-variation-details">
+          <div class="variation-fields edit-variation-fields">
+            <div class="color-field">
+              <label class="variation-field-label" data-cor-label>Cor</label>
+              <select data-cor-input required>
+                <option value="">Selecione a cor</option>
+                <?php foreach ($coresDisponiveis as $cor): ?>
+                  <option value="<?= htmlspecialchars($cor, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($cor, ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="variation-stock-field f">
+              <label class="variation-field-label variation-stock-label" data-stock-label>Estoque</label>
+              <input type="number" data-stock-input min="0" value="0" required>
+            </div>
+            <button type="button" class="removeBtn" data-remove-variation aria-label="Remover variação" title="Remover variação">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="variation-size-area edit-variation-size-area" data-size-area>
+            <strong>Tamanhos:</strong>
+            <div class="edit-variation-size-controls">
+              <div class="f edit-variation-size-field" data-size-kind="letter">
+                <label class="variation-field-label" data-tamanho-label>Tamanhos</label>
+                <select data-size-select required hidden>
+                  <option value="PP">PP</option><option value="P">P</option><option value="M">M</option>
+                  <option value="G">G</option><option value="GG">GG</option><option value="XG">XG</option>
+                </select>
+                <div class="size-options" data-size-options>
+                  <label><input type="checkbox" data-size-option value="PP" checked> PP</label>
+                  <label><input type="checkbox" data-size-option value="P"> P</label>
+                  <label><input type="checkbox" data-size-option value="M"> M</label>
+                  <label><input type="checkbox" data-size-option value="G"> G</label>
+                  <label><input type="checkbox" data-size-option value="GG"> GG</label>
+                  <label><input type="checkbox" data-size-option value="XG"> XG</label>
+                </div>
+              </div>
+              <div class="f edit-variation-size-field" data-size-kind="numeric" hidden>
+                <label class="variation-field-label" data-tamanho-numerico-label>Tamanho</label>
+                <input type="number" data-size-number min="1" max="50" step="1" placeholder="Ex.: 35" required disabled>
+                <small data-size-limit></small>
+              </div>
+              <input type="hidden" data-size-fabric value="N/A" disabled>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="f">
-        <label data-imagem-label>Imagem da variação (opcional)</label>
-        <input type="file" data-imagem-input accept="image/jpeg,image/png,image/webp,image/gif" data-image-input>
-        <img class="edit-image-preview" alt="Prévia da imagem" data-image-preview hidden>
-      </div>
-      <button type="button" class="btn btn--d" data-remove-variation>Remover variação</button>
     </section>
   </template>
+
+  <script>
+    (() => {
+      const painelFiltros = document.getElementById('painelFiltrosEdicao');
+      const abrirFiltros = document.getElementById('abrirFiltrosEdicao');
+      const fecharFiltros = document.getElementById('fecharFiltrosEdicao');
+      const formularioFiltros = abrirFiltros && abrirFiltros.closest('form');
+      const dialogoFiltros = painelFiltros && painelFiltros.querySelector('.filter-dialog');
+
+      if (!painelFiltros || !abrirFiltros || !fecharFiltros || !formularioFiltros || !dialogoFiltros) {
+        return;
+      }
+
+      function abrirPainel() {
+        painelFiltros.hidden = false;
+        abrirFiltros.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('no-scroll');
+        fecharFiltros.focus();
+      }
+
+      function fecharPainel() {
+        painelFiltros.hidden = true;
+        abrirFiltros.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+        abrirFiltros.focus();
+      }
+
+      abrirFiltros.addEventListener('click', abrirPainel);
+      fecharFiltros.addEventListener('click', fecharPainel);
+      painelFiltros.addEventListener('click', function(evento) {
+        if (evento.target === painelFiltros) {
+          fecharPainel();
+        }
+      });
+      document.addEventListener('keydown', function(evento) {
+        if (evento.key === 'Escape' && !painelFiltros.hidden) {
+          fecharPainel();
+          return;
+        }
+
+        if (evento.key === 'Tab' && !painelFiltros.hidden) {
+          const focaveis = dialogoFiltros.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])');
+          const primeiro = focaveis[0];
+          const ultimo = focaveis[focaveis.length - 1];
+
+          if (evento.shiftKey && document.activeElement === primeiro) {
+            evento.preventDefault();
+            ultimo.focus();
+          } else if (!evento.shiftKey && document.activeElement === ultimo) {
+            evento.preventDefault();
+            primeiro.focus();
+          }
+        }
+      });
+      formularioFiltros.addEventListener('submit', function(evento) {
+        if (!formularioFiltros.checkValidity()) {
+          evento.preventDefault();
+          if (painelFiltros.hidden) {
+            abrirPainel();
+          }
+          formularioFiltros.reportValidity();
+        }
+      });
+    })();
+  </script>
 
   <script>
     (() => {
@@ -353,6 +682,159 @@ if (isset($_GET['sucesso'])) {
       if (!form || !list || !template || !addButton) return;
 
       let nextIndex = 0;
+      const genero = document.getElementById('genero');
+      const campoGenero = document.getElementById('generoField');
+      let tipoTamanhoAnterior = null;
+      let generoAnteriorAoTecido = genero.value;
+
+      function getSizeType() {
+        const categoria = document.getElementById('categoria');
+        const genero = document.getElementById('genero');
+        const nomeCategoria = categoria.options[categoria.selectedIndex].text.toLowerCase();
+        const nomeGenero = genero.options[genero.selectedIndex].text.toLowerCase();
+
+        if (nomeCategoria.includes('tecido')) return 'tecido';
+        if (nomeGenero.includes('infantil')) return 'infantil';
+        if (nomeCategoria.includes('calçado') || nomeCategoria.includes('calcado') || nomeCategoria.includes('sapato')) {
+          return 'calcado';
+        }
+        return 'normal';
+      }
+
+      function updateVariationControls(card, tipoTamanho = getSizeType()) {
+        const tamanhoAtivo = tipoTamanho === 'tecido'
+          ? 'fabric'
+          : tipoTamanho === 'normal'
+            ? 'letter'
+            : 'numeric';
+
+        const areaTamanho = card.querySelector('[data-size-area]');
+        if (areaTamanho) {
+          areaTamanho.hidden = tipoTamanho === 'tecido';
+        }
+
+        const tamanhoFixo = card.querySelector('[data-size-fixed]');
+        if (tamanhoFixo) {
+          tamanhoFixo.disabled = tipoTamanho !== 'normal';
+        }
+
+        const tamanhoLetra = card.querySelector('[data-size-select]');
+        if (tipoTamanho === 'normal' && tamanhoLetra) {
+          const tamanhosPadrao = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+          const valorSelecionado = tamanhoLetra.value;
+          const opcaoLegada = Array.from(tamanhoLetra.options).find((opcao) =>
+            opcao.value === valorSelecionado && !tamanhosPadrao.includes(opcao.value)
+          );
+          while (tamanhoLetra.firstChild) {
+            tamanhoLetra.removeChild(tamanhoLetra.firstChild);
+          }
+          tamanhosPadrao.forEach((tamanho) => {
+            tamanhoLetra.add(new Option(tamanho, tamanho));
+          });
+          if (opcaoLegada) {
+            tamanhoLetra.add(new Option(opcaoLegada.textContent, opcaoLegada.value));
+          }
+          tamanhoLetra.value = tamanhosPadrao.includes(valorSelecionado) || opcaoLegada
+            ? valorSelecionado
+            : '';
+        }
+
+        card.querySelectorAll('[data-size-kind]').forEach((campo) => {
+          const ativo = campo.dataset.sizeKind === tamanhoAtivo;
+          campo.hidden = !ativo;
+          campo.querySelectorAll('input, select').forEach((controle) => {
+            controle.disabled = !ativo;
+          });
+        });
+
+        const tamanhoTecido = card.querySelector('[data-size-fabric]');
+        if (tamanhoTecido) {
+          tamanhoTecido.value = 'N/A';
+          tamanhoTecido.disabled = tamanhoAtivo !== 'fabric';
+        }
+
+        const tamanhoNumerico = card.querySelector('[data-size-number]');
+        if (tamanhoNumerico) {
+          const limite = tipoTamanho === 'infantil' ? 20 : 50;
+          tamanhoNumerico.max = limite;
+          tamanhoNumerico.placeholder = tipoTamanho === 'infantil' ? 'Ex.: 2' : 'Ex.: 35';
+          const textoLimite = card.querySelector('[data-size-limit]');
+          if (textoLimite) {
+            textoLimite.textContent = `Tamanhos de 1 a ${limite}.`;
+          }
+        }
+
+        const rotuloEstoque = card.querySelector('[data-stock-label]');
+        const campoEstoque = card.querySelector('[data-stock-input]');
+        if (rotuloEstoque && campoEstoque) {
+          const eTecido = tipoTamanho === 'tecido';
+          rotuloEstoque.textContent = eTecido ? 'Metragem (m)' : 'Estoque';
+          campoEstoque.placeholder = eTecido ? 'Metragem (m)' : 'Estoque';
+        }
+
+        if (tipoTamanho === 'normal') {
+          syncSizeOptions(card);
+        }
+      }
+
+      function syncSizeOptions(card) {
+        if (getSizeType() !== 'normal') return;
+        const sizeSelect = card.querySelector('[data-size-select]');
+        if (!sizeSelect) return;
+
+        const selectedSize = sizeSelect.value;
+        card.querySelectorAll('[data-size-option]').forEach((option) => {
+          option.checked = option.value === selectedSize;
+        });
+        const sizeHeading = card.querySelector('[data-size-heading]');
+        if (sizeHeading) sizeHeading.textContent = selectedSize;
+      }
+
+      function bindSizeOptions(card) {
+        const sizeSelect = card.querySelector('[data-size-select]');
+        if (!sizeSelect || card.dataset.sizeOptionsBound) return;
+
+        card.querySelectorAll('[data-size-option]').forEach((option) => {
+          option.addEventListener('change', () => {
+            if (!option.checked) {
+              option.checked = true;
+              return;
+            }
+            card.querySelectorAll('[data-size-option]').forEach((otherOption) => {
+              otherOption.checked = otherOption === option;
+            });
+            sizeSelect.value = option.value;
+            syncSizeOptions(card);
+          });
+        });
+        card.dataset.sizeOptionsBound = 'true';
+        syncSizeOptions(card);
+      }
+
+      function updateProductControls() {
+        let tipoTamanho = getSizeType();
+        if (tipoTamanho === 'tecido') {
+          if (tipoTamanhoAnterior !== 'tecido') {
+            generoAnteriorAoTecido = genero.value;
+          }
+          genero.value = '4';
+          campoGenero.hidden = true;
+        } else {
+          campoGenero.hidden = false;
+          if (tipoTamanhoAnterior === 'tecido') {
+            genero.value = generoAnteriorAoTecido;
+            tipoTamanho = getSizeType();
+          }
+        }
+
+        tipoTamanhoAnterior = tipoTamanho;
+        document.getElementById('precoLabel').textContent = tipoTamanho === 'tecido'
+          ? 'Preço Por Metro (R$)'
+          : 'Preço (R$)';
+        list.querySelectorAll('[data-variation]').forEach((card) => {
+          updateVariationControls(card, tipoTamanho);
+        });
+      }
 
       function watchImage(card) {
         const input = card.querySelector('[data-image-input]');
@@ -423,7 +905,8 @@ if (isset($_GET['sucesso'])) {
             showVariationActionMessage(resultado.message, true);
           } catch (erro) {
             button.disabled = false;
-            button.textContent = 'Remover variação';
+            button.textContent = '×';
+            button.setAttribute('aria-label', 'Remover variação');
             showVariationActionMessage(erro.message || 'Falha ao remover a variação.', false);
           }
         });
@@ -432,15 +915,18 @@ if (isset($_GET['sucesso'])) {
       list.querySelectorAll('[data-variation]').forEach((card) => {
         watchImage(card);
         watchDeleteVariation(card);
+        bindSizeOptions(card);
       });
+      document.getElementById('categoria').addEventListener('change', updateProductControls);
+      genero.addEventListener('change', updateProductControls);
+      updateProductControls();
       addButton.addEventListener('click', () => {
         const card = template.content.firstElementChild.cloneNode(true);
         const index = nextIndex++;
         const fields = [
           ['[data-cor-input]', `novas_variacoes[${index}][cor]`, '[data-cor-label]', `nova-cor-${index}`],
-          ['[data-tamanho-input]', `novas_variacoes[${index}][tamanho]`, '[data-tamanho-label]', `novo-tamanho-${index}`],
-          ['[data-estoque-input]', `novas_variacoes[${index}][estoque]`, '[data-estoque-label]', `novo-estoque-${index}`],
-          ['[data-imagem-input]', `novas_variacoes[${index}][imagem]`, '[data-imagem-label]', `nova-imagem-${index}`]
+          ['[data-stock-input]', `novas_variacoes[${index}][estoque]`, '[data-stock-label]', `novo-estoque-${index}`],
+          ['[data-image-input]', `novas_variacoes[${index}][imagem]`, '[data-image-label]', `nova-imagem-${index}`]
         ];
         fields.forEach(([selector, name, labelSelector, id]) => {
           const input = card.querySelector(selector);
@@ -448,6 +934,21 @@ if (isset($_GET['sucesso'])) {
           input.id = id;
           card.querySelector(labelSelector).htmlFor = id;
         });
+        const sizeName = `novas_variacoes[${index}][tamanho]`;
+        const sizeSelect = card.querySelector('[data-size-select]');
+        const numericSize = card.querySelector('[data-size-number]');
+        const fabricSize = card.querySelector('[data-size-fabric]');
+        const selectSizeLabel = card.querySelector('[data-tamanho-label]');
+        const numericSizeLabel = card.querySelector('[data-tamanho-numerico-label]');
+        sizeSelect.name = sizeName;
+        sizeSelect.id = `novo-tamanho-${index}`;
+        selectSizeLabel.htmlFor = sizeSelect.id;
+        numericSize.name = sizeName;
+        numericSize.id = `novo-tamanho-numero-${index}`;
+        numericSizeLabel.htmlFor = numericSize.id;
+        fabricSize.name = sizeName;
+        updateVariationControls(card);
+        bindSizeOptions(card);
         card.querySelector('[data-remove-variation]').addEventListener('click', () => card.remove());
         watchImage(card);
         list.appendChild(card);
@@ -457,7 +958,10 @@ if (isset($_GET['sucesso'])) {
         const combinations = new Set();
         for (const card of list.querySelectorAll('[data-variation]')) {
           const color = card.querySelector('[name$="[cor]"]').value.trim().toLocaleLowerCase('pt-BR');
-          const size = card.querySelector('[name$="[tamanho]"]').value;
+          const campoTamanho = card.querySelector(
+            '[data-size-fixed]:not(:disabled), [data-size-select]:not(:disabled), [data-size-number]:not(:disabled), [data-size-fabric]:not(:disabled)'
+          );
+          const size = campoTamanho ? campoTamanho.value : '';
           if (!color || !size) continue;
           const key = JSON.stringify([color, size]);
           if (combinations.has(key)) {

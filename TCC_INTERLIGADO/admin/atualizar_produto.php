@@ -57,7 +57,7 @@ if (
 $stmtProduto = mysqli_prepare($con, 'SELECT id_produto FROM tb_produto WHERE id_produto = ?');
 $stmtCategoria = mysqli_prepare($con, 'SELECT id_categoria FROM tb_categoria WHERE id_categoria = ?');
 $stmtGenero = mysqli_prepare($con, 'SELECT id_genero FROM tb_genero WHERE id_genero = ?');
-$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao FROM tb_variacao_produto WHERE id_produto = ?');
+$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao, tamanho FROM tb_variacao_produto WHERE id_produto = ?');
 
 if (!$stmtProduto || !$stmtCategoria || !$stmtGenero || !$stmtVariacoes) {
     error_log('Falha ao preparar consultas de validação do produto.');
@@ -81,10 +81,12 @@ $generoExiste = mysqli_stmt_num_rows($stmtGenero) === 1;
 
 mysqli_stmt_bind_param($stmtVariacoes, 'i', $idProduto);
 mysqli_stmt_execute($stmtVariacoes);
-mysqli_stmt_bind_result($stmtVariacoes, $idVariacaoBanco);
+$tamanhosVariacoesExistentes = [];
+mysqli_stmt_bind_result($stmtVariacoes, $idVariacaoBanco, $tamanhoBanco);
 $idsVariacoesExistentes = [];
 while (mysqli_stmt_fetch($stmtVariacoes)) {
     $idsVariacoesExistentes[(int) $idVariacaoBanco] = true;
+    $tamanhosVariacoesExistentes[(int) $idVariacaoBanco] = trim((string) $tamanhoBanco);
 }
 
 if (
@@ -96,6 +98,59 @@ if (
 ) {
     $redirecionar($idProduto, 'erro');
 }
+
+$stmtTipoProduto = mysqli_prepare(
+    $con,
+    'SELECT c.nome_categoria, g.nome_genero
+     FROM tb_categoria c
+     CROSS JOIN tb_genero g
+     WHERE c.id_categoria = ? AND g.id_genero = ?
+     LIMIT 1'
+);
+if (
+    !$stmtTipoProduto ||
+    !mysqli_stmt_bind_param($stmtTipoProduto, 'ii', $categoria, $genero) ||
+    !mysqli_stmt_execute($stmtTipoProduto)
+) {
+    error_log('Falha ao identificar o tipo do produto durante a atualização.');
+    $redirecionar($idProduto, 'erro');
+}
+$tipoProdutoResult = mysqli_stmt_get_result($stmtTipoProduto);
+$tipoProdutoRow = $tipoProdutoResult ? mysqli_fetch_assoc($tipoProdutoResult) : null;
+mysqli_stmt_close($stmtTipoProduto);
+if (!$tipoProdutoRow) {
+    $redirecionar($idProduto, 'erro');
+}
+
+$nomeCategoriaProduto = strtolower((string) $tipoProdutoRow['nome_categoria']);
+$nomeGeneroProduto = strtolower((string) $tipoProdutoRow['nome_genero']);
+if (strpos($nomeCategoriaProduto, 'tecido') !== false) {
+    $tipoTamanhoProduto = 'tecido';
+} elseif (strpos($nomeGeneroProduto, 'infantil') !== false) {
+    $tipoTamanhoProduto = 'infantil';
+} elseif (
+    strpos($nomeCategoriaProduto, 'calçado') !== false ||
+    strpos($nomeCategoriaProduto, 'calcado') !== false ||
+    strpos($nomeCategoriaProduto, 'sapato') !== false
+) {
+    $tipoTamanhoProduto = 'calcado';
+} else {
+    $tipoTamanhoProduto = 'normal';
+}
+
+$tamanhosPermitidos = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+$tamanhoValido = static function (string $tamanho, ?string $tamanhoOriginal = null) use ($tipoTamanhoProduto, $tamanhosPermitidos): bool {
+    if ($tipoTamanhoProduto === 'tecido') {
+        return $tamanho === 'N/A';
+    }
+    if ($tipoTamanhoProduto === 'normal') {
+        return in_array($tamanho, $tamanhosPermitidos, true)
+            || $tamanhoOriginal !== null && $tamanho === $tamanhoOriginal;
+    }
+
+    $limite = $tipoTamanhoProduto === 'infantil' ? 20 : 50;
+    return ctype_digit($tamanho) && (int) $tamanho >= 1 && (int) $tamanho <= $limite;
+};
 
 $variacoesValidadas = [];
 $combinacoes = [];
@@ -112,6 +167,11 @@ foreach ($variacoesRecebidas as $idRecebido => $variacao) {
 
     $cor = isset($variacao['cor']) && is_string($variacao['cor']) ? trim($variacao['cor']) : '';
     $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
+    $tamanhoOriginal = $tamanhosVariacoesExistentes[$idVariacao] ?? null;
+    $tamanhoLegadoPreservado = $tipoTamanhoProduto === 'normal'
+        && $tamanhoOriginal !== null
+        && $tamanho === $tamanhoOriginal;
+    $tamanhoDentroDoLimite = mb_strlen($tamanho, 'UTF-8') <= 5 || $tamanhoLegadoPreservado;
     $estoque = filter_var($variacao['estoque'] ?? null, FILTER_VALIDATE_INT);
     $chave = json_encode([mb_strtolower($cor, 'UTF-8'), mb_strtolower($tamanho, 'UTF-8')]);
 
@@ -119,7 +179,8 @@ foreach ($variacoesRecebidas as $idRecebido => $variacao) {
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
         $tamanho === '' ||
-        mb_strlen($tamanho, 'UTF-8') > 5 ||
+        !$tamanhoDentroDoLimite ||
+        !$tamanhoValido($tamanho, $tamanhoOriginal) ||
         $estoque === false ||
         $estoque < 0 ||
         isset($combinacoes[$chave])
@@ -137,7 +198,6 @@ foreach ($variacoesRecebidas as $idRecebido => $variacao) {
     ];
 }
 
-$tamanhosPermitidos = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 foreach ($novasVariacoesRecebidas as $indice => $variacao) {
     if (!is_array($variacao)) {
         $redirecionar($idProduto, 'erro');
@@ -151,7 +211,7 @@ foreach ($novasVariacoesRecebidas as $indice => $variacao) {
     if (
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
-        !in_array($tamanho, $tamanhosPermitidos, true) ||
+        !$tamanhoValido($tamanho) ||
         $estoque === false ||
         $estoque < 0 ||
         isset($combinacoes[$chave])
