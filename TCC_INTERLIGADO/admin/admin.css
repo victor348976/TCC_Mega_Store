@@ -597,12 +597,14 @@ textarea:focus {
 
 .product-page .variation-list {
     gap: 14px;
+    
 }
 
 .var-block {
     padding: 20px;
     border: 1px solid var(--line);
     background: var(--bg);
+    margin-bottom: 20px;
 }
 
 .variation-layout {
@@ -1148,6 +1150,7 @@ textarea:focus {
     .var-block,
     .edit-variation {
         padding: 14px;
+        
     }
 }
 .variation-size-area[hidden] {
