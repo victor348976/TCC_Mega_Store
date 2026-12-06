@@ -160,6 +160,41 @@ if (Carrinho) {
 
 
 
+// POPUP DE FAVORITOS
+const popupFavorito = document.getElementById('popupFavorito');
+const popupFavoritoTitulo = document.getElementById('popupFavoritoTitulo');
+const popupFavoritoMensagem = document.getElementById('popupFavoritoMensagem');
+const popupFavoritoIcone = document.getElementById('popupFavoritoIcone');
+const fecharPopupFavorito = document.getElementById('fecharPopupFavorito');
+
+function mostrarPopupFavorito(titulo, mensagem, icone = '!') {
+    popupFavoritoTitulo.textContent = titulo;
+    popupFavoritoMensagem.textContent = mensagem;
+    popupFavoritoIcone.textContent = icone;
+
+    popupFavorito.classList.add('ativo');
+    document.body.style.overflow = 'hidden';
+}
+
+function fecharModalFavorito() {
+    popupFavorito.classList.remove('ativo');
+    document.body.style.overflow = '';
+}
+
+fecharPopupFavorito.addEventListener('click', fecharModalFavorito);
+
+popupFavorito.addEventListener('click', function(e) {
+    if (e.target === popupFavorito) {
+        fecharModalFavorito();
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && popupFavorito.classList.contains('ativo')) {
+        fecharModalFavorito();
+    }
+});
+
 document.querySelectorAll('.salvar-produto').forEach(botao => {
 
     botao.addEventListener('click', async function(e) {
@@ -185,25 +220,45 @@ document.querySelectorAll('.salvar-produto').forEach(botao => {
             if (!resultado.sucesso) {
 
                 if (resultado.login === false) {
-                    window.location.href = '../auth/Cadastro_mega_store.php?modo=login';
+                    mostrarPopupFavorito(
+                        'Entre na sua conta',
+                        'Para adicionar produtos aos favoritos, você precisa estar logado na Mega Store.'
+                    );
                     return;
                 }
 
-                alert(resultado.mensagem || 'Não foi possível salvar o produto.');
+                mostrarPopupFavorito(
+                    'Não foi possível',
+                    resultado.mensagem || 'Não foi possível salvar o produto.'
+                );
                 return;
             }
 
             this.dataset.salvo = resultado.salvo ? '1' : '0';
+
             this.setAttribute(
                 'aria-label',
                 resultado.salvo ? 'Remover dos salvos' : 'Salvar produto'
             );
 
+            mostrarPopupFavorito(
+                resultado.salvo ? 'Produto salvo!' : 'Produto removido',
+                resultado.salvo
+                    ? 'O produto foi adicionado à sua lista de favoritos.'
+                    : 'O produto foi removido da sua lista de favoritos.',
+                resultado.salvo ? '♥' : '✓'
+            );
+
         } catch (erro) {
             console.error(erro);
-            alert('Ocorreu um erro ao tentar salvar o produto.');
+
+            mostrarPopupFavorito(
+                'Ops! Algo deu errado',
+                'Ocorreu um erro ao tentar atualizar seus favoritos.'
+            );
         }
 
     });
 
 });
+
