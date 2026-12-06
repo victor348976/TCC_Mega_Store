@@ -900,20 +900,20 @@ textarea:focus {
 }
 
 .edit-variation .size-options {
-    align-items: stretch;
     gap: 8px;
 }
 
 .edit-variation .size-options label {
-    min-height: 40px;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .edit-variation .size-options input[type="checkbox"] {
-    width: 16px;
-    min-height: 16px;
-    padding: 0;
+    width: auto;
+    min-height: 46px;
+    padding: 11px 13px;
     margin: 0;
-    flex: 0 0 16px;
+    flex: 0 0 auto;
 }
 
 .edit-variation-more {
