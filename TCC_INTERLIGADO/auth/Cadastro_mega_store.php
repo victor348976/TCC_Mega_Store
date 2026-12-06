@@ -173,7 +173,8 @@ if (!isset($_POST['aceito_termos_login'])) {
                             $alerta['tipo'] = 'sucesso';
                             $alerta['texto'] = 'Login realizado com sucesso!';
                             if($usuario['tipo'] == 1){
-                                header("Location: ../admin/gerenciar_pedidos.php");
+                                header("Location: ../admin/index.php");
+                                exit;
                             }else{
                                 header("Location: ../home/Tl_principal.php");
                                 exit;
