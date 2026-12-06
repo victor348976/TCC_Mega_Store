@@ -57,7 +57,7 @@ if (
 $stmtProduto = mysqli_prepare($con, 'SELECT id_produto FROM tb_produto WHERE id_produto = ?');
 $stmtCategoria = mysqli_prepare($con, 'SELECT id_categoria FROM tb_categoria WHERE id_categoria = ?');
 $stmtGenero = mysqli_prepare($con, 'SELECT id_genero FROM tb_genero WHERE id_genero = ?');
-$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao, tamanho FROM tb_variacao_produto WHERE id_produto = ?');
+$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao, cor, tamanho FROM tb_variacao_produto WHERE id_produto = ?');
 
 if (!$stmtProduto || !$stmtCategoria || !$stmtGenero || !$stmtVariacoes) {
     error_log('Falha ao preparar consultas de validação do produto.');
@@ -82,11 +82,16 @@ $generoExiste = mysqli_stmt_num_rows($stmtGenero) === 1;
 mysqli_stmt_bind_param($stmtVariacoes, 'i', $idProduto);
 mysqli_stmt_execute($stmtVariacoes);
 $tamanhosVariacoesExistentes = [];
-mysqli_stmt_bind_result($stmtVariacoes, $idVariacaoBanco, $tamanhoBanco);
+$tamanhosVariacoesExistentesPorCor = [];
+$tamanhosVariacoesExistentesPorId = [];
+mysqli_stmt_bind_result($stmtVariacoes, $idVariacaoBanco, $corBanco, $tamanhoBanco);
 $idsVariacoesExistentes = [];
 while (mysqli_stmt_fetch($stmtVariacoes)) {
     $idsVariacoesExistentes[(int) $idVariacaoBanco] = true;
     $tamanhosVariacoesExistentes[(int) $idVariacaoBanco] = trim((string) $tamanhoBanco);
+    $tamanhosVariacoesExistentesPorId[(int) $idVariacaoBanco] = trim((string) $tamanhoBanco);
+    $chaveCor = mb_strtolower(trim((string) $corBanco), 'UTF-8');
+    $tamanhosVariacoesExistentesPorCor[$chaveCor][] = trim((string) $tamanhoBanco);
 }
 
 if (
@@ -166,33 +171,40 @@ foreach ($variacoesRecebidas as $idRecebido => $variacao) {
     }
 
     $cor = isset($variacao['cor']) && is_string($variacao['cor']) ? trim($variacao['cor']) : '';
-    $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
+    $tamanhosRecebidos = $variacao['tamanhos'] ?? null;
+    if (is_array($tamanhosRecebidos)) {
+        $tamanhos = array_values(array_unique(array_filter(array_map(
+            static fn ($item) => is_string($item) ? trim($item) : '',
+            $tamanhosRecebidos
+        ), static fn ($item) => $item !== '')));
+    } else {
+        $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
+        $tamanhos = $tamanho !== '' ? [$tamanho] : [];
+    }
+    if (count($tamanhos) === 0) {
+        $redirecionar($idProduto, 'erro');
+    }
+    $tamanho = $tamanhos[0];
     $tamanhoOriginal = $tamanhosVariacoesExistentes[$idVariacao] ?? null;
-    $tamanhoLegadoPreservado = $tipoTamanhoProduto === 'normal'
-        && $tamanhoOriginal !== null
-        && $tamanho === $tamanhoOriginal;
-    $tamanhoDentroDoLimite = mb_strlen($tamanho, 'UTF-8') <= 5 || $tamanhoLegadoPreservado;
+    $tamanhosInvalidos = array_filter($tamanhos, static function ($item) use ($tamanhoValido, $tamanhoOriginal) {
+        return mb_strlen($item, 'UTF-8') > 5 || !$tamanhoValido($item, $tamanhoOriginal);
+    });
     $estoque = filter_var($variacao['estoque'] ?? null, FILTER_VALIDATE_INT);
-    $chave = json_encode([mb_strtolower($cor, 'UTF-8'), mb_strtolower($tamanho, 'UTF-8')]);
 
     if (
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
-        $tamanho === '' ||
-        !$tamanhoDentroDoLimite ||
-        !$tamanhoValido($tamanho, $tamanhoOriginal) ||
+        count($tamanhosInvalidos) > 0 ||
         $estoque === false ||
-        $estoque < 0 ||
-        isset($combinacoes[$chave])
+        $estoque < 0
     ) {
         $redirecionar($idProduto, 'erro');
     }
-
-    $combinacoes[$chave] = true;
     $variacoesValidadas[$idVariacao] = [
         'id_variacao' => $idVariacao,
         'cor' => $cor,
         'tamanho' => $tamanho,
+        'tamanhos' => $tamanhos,
         'estoque' => $estoque,
         'imagem' => null,
     ];
@@ -204,27 +216,38 @@ foreach ($novasVariacoesRecebidas as $indice => $variacao) {
     }
 
     $cor = isset($variacao['cor']) && is_string($variacao['cor']) ? trim($variacao['cor']) : '';
-    $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
+    $tamanhosRecebidos = $variacao['tamanhos'] ?? null;
+    if (is_array($tamanhosRecebidos)) {
+        $tamanhos = array_values(array_unique(array_filter(array_map(
+            static fn ($item) => is_string($item) ? trim($item) : '',
+            $tamanhosRecebidos
+        ), static fn ($item) => $item !== '')));
+    } else {
+        $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
+        $tamanhos = $tamanho !== '' ? [$tamanho] : [];
+    }
+    if (count($tamanhos) === 0) {
+        $redirecionar($idProduto, 'erro');
+    }
+    $tamanho = $tamanhos[0];
     $estoque = filter_var($variacao['estoque'] ?? null, FILTER_VALIDATE_INT);
-    $chave = json_encode([mb_strtolower($cor, 'UTF-8'), mb_strtolower($tamanho, 'UTF-8')]);
+    $tamanhosInvalidos = array_filter($tamanhos, static fn ($item) => !$tamanhoValido($item));
 
     if (
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
-        !$tamanhoValido($tamanho) ||
+        count($tamanhosInvalidos) > 0 ||
         $estoque === false ||
-        $estoque < 0 ||
-        isset($combinacoes[$chave])
+        $estoque < 0
     ) {
         $redirecionar($idProduto, 'erro');
     }
-
-    $combinacoes[$chave] = true;
     $variacoesValidadas['nova-' . $indice] = [
         'id_variacao' => null,
         'indice_upload' => $indice,
         'cor' => $cor,
         'tamanho' => $tamanho,
+        'tamanhos' => $tamanhos,
         'estoque' => $estoque,
         'imagem' => null,
     ];
@@ -364,8 +387,12 @@ foreach ($variacoesValidadas as $variacao) {
     }
 
     $cor = $variacao['cor'];
-    $tamanho = $variacao['tamanho'];
+    $tamanhos = $variacao['tamanhos'];
     $estoque = $variacao['estoque'];
+    $chaveCor = mb_strtolower($cor, 'UTF-8');
+    $tamanho = in_array($tamanhosVariacoesExistentesPorId[$variacao['id_variacao']] ?? null, $tamanhos, true)
+        ? $tamanhosVariacoesExistentesPorId[$variacao['id_variacao']]
+        : $tamanhos[0];
     if ($variacao['id_variacao'] !== null) {
         $idVariacao = $variacao['id_variacao'];
         $salvou = mysqli_stmt_bind_param(
@@ -377,16 +404,67 @@ foreach ($variacoesValidadas as $variacao) {
             $idVariacao,
             $idProduto
         ) && mysqli_stmt_execute($stmtAtualizarVariacao);
+
+        if ($salvou) {
+            foreach ($tamanhos as $tamanhoExtra) {
+                $tamanhosExistentesCor = $tamanhosVariacoesExistentesPorCor[$chaveCor] ?? [];
+                if ($tamanhoExtra === $tamanho || in_array($tamanhoExtra, $tamanhosExistentesCor, true)) {
+                    continue;
+                }
+                $salvou = mysqli_stmt_bind_param(
+                    $stmtInserirVariacao,
+                    'issi',
+                    $idProduto,
+                    $tamanhoExtra,
+                    $cor,
+                    $estoque
+                ) && mysqli_stmt_execute($stmtInserirVariacao);
+                if (!$salvou) {
+                    break;
+                }
+                $idVariacaoExtra = mysqli_insert_id($con);
+                $tamanhosVariacoesExistentesPorCor[$chaveCor][] = $tamanhoExtra;
+
+                if ($variacao['imagem'] !== null) {
+                    mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVariacaoExtra, $variacao['imagem']);
+                    $salvou = mysqli_stmt_execute($stmtInserirImagem);
+                    if (!$salvou) {
+                        break;
+                    }
+                }
+            }
+        }
     } else {
-        $salvou = mysqli_stmt_bind_param(
-            $stmtInserirVariacao,
-            'issi',
-            $idProduto,
-            $tamanho,
-            $cor,
-            $estoque
-        ) && mysqli_stmt_execute($stmtInserirVariacao);
-        $idVariacao = $salvou ? mysqli_insert_id($con) : 0;
+        $idVariacao = 0;
+        foreach ($tamanhos as $tamanhoNovo) {
+            $tamanhosExistentesCor = $tamanhosVariacoesExistentesPorCor[$chaveCor] ?? [];
+            if (in_array($tamanhoNovo, $tamanhosExistentesCor, true)) {
+                continue;
+            }
+            $salvou = mysqli_stmt_bind_param(
+                $stmtInserirVariacao,
+                'issi',
+                $idProduto,
+                $tamanhoNovo,
+                $cor,
+                $estoque
+            ) && mysqli_stmt_execute($stmtInserirVariacao);
+            if (!$salvou) {
+                break;
+            }
+            $idVariacaoNovo = mysqli_insert_id($con);
+            $tamanhosVariacoesExistentesPorCor[$chaveCor][] = $tamanhoNovo;
+            if ($idVariacao === 0) {
+                $idVariacao = $idVariacaoNovo;
+            }
+            if ($variacao['imagem'] !== null) {
+                mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVariacaoNovo, $variacao['imagem']);
+                $salvou = mysqli_stmt_execute($stmtInserirImagem);
+                if (!$salvou) {
+                    break;
+                }
+            }
+        }
     }
 
     if ($salvou && $variacao['imagem'] !== null) {

@@ -463,6 +463,26 @@ textarea:focus {
   white-space: nowrap;
 }
 
+.role-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 250px;
+}
+
+.role-form select {
+  flex: 1;
+  min-width: 130px;
+  min-height: 38px;
+  padding: 7px 9px;
+}
+
+.role-form .btn {
+  min-height: 38px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
 .search-form {
   display: flex;
   gap: 10px;
@@ -797,7 +817,7 @@ textarea:focus {
 
 .edit-variation-layout {
     display: grid;
-    grid-template-columns: minmax(230px, .9fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
     align-items: start;
     gap: 24px;
 }
@@ -806,20 +826,50 @@ textarea:focus {
     min-width: 0;
 }
 
+.edit-variation-image .edit-image-preview {
+    max-width: 100%;
+}
+
+.edit-variation-details {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 18px;
+}
+
 .edit-variation-image input[type="file"] {
     width: 100%;
 }
 
 .edit-variation-fields {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(130px, .65fr) 42px;
-    align-items: start;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, .45fr);
+    align-items: end;
+    gap: 16px;
 }
 
 .edit-variation-fields .f {
     min-width: 0;
     margin-bottom: 0;
+}
+
+.edit-variation > .removeBtn {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin: 14px 0 0 auto;
+    border: 1px solid var(--bad);
+    background: transparent;
+    color: var(--bad);
+    cursor: pointer;
+    font: 400 24px/1 'Inter', sans-serif;
+    transition: color .2s ease, background .2s ease;
+}
+
+.edit-variation > .removeBtn:hover {
+    background: var(--bad);
+    color: var(--bg);
 }
 
 .edit-variation-size-field[hidden] {
@@ -845,6 +895,23 @@ textarea:focus {
 
 .edit-variation-size-controls .f {
     margin-bottom: 0;
+}
+
+.edit-variation .size-options {
+    align-items: stretch;
+    gap: 8px;
+}
+
+.edit-variation .size-options label {
+    min-height: 40px;
+}
+
+.edit-variation .size-options input[type="checkbox"] {
+    width: 16px;
+    min-height: 16px;
+    padding: 0;
+    margin: 0;
+    flex: 0 0 16px;
 }
 
 .edit-variation-more {

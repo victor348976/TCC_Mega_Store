@@ -1,12 +1,69 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 mysqli_report(MYSQLI_REPORT_OFF);
 include __DIR__ . '/../geral/conexao.php';
+
+$idUsuarioSessao = (int) ($_SESSION['id_usuario'] ?? 0);
+if ($idUsuarioSessao < 1) {
+    header('Location: ../auth/Cadastro_mega_store.php?modo=login');
+    exit;
+}
+if (!$con) {
+    error_log('Falha de conexão ao validar acesso ao painel de usuários.');
+    http_response_code(500);
+    exit('Não foi possível validar o acesso ao painel.');
+}
+
+$stmtAdmin = mysqli_prepare($con, 'SELECT tipo FROM tb_usuario WHERE id_usuario = ? LIMIT 1');
+if (
+    !$stmtAdmin ||
+    !mysqli_stmt_bind_param($stmtAdmin, 'i', $idUsuarioSessao) ||
+    !mysqli_stmt_execute($stmtAdmin)
+) {
+    error_log('Falha ao validar acesso ao painel de usuários.');
+    http_response_code(500);
+    exit('Não foi possível validar o acesso ao painel.');
+}
+$adminResult = mysqli_stmt_get_result($stmtAdmin);
+if (!$adminResult) {
+    mysqli_stmt_close($stmtAdmin);
+    error_log('Falha ao carregar o perfil do usuário no painel administrativo.');
+    http_response_code(500);
+    exit('Não foi possível validar o acesso ao painel.');
+}
+$usuarioSessao = mysqli_fetch_assoc($adminResult);
+mysqli_stmt_close($stmtAdmin);
+if ((int) ($usuarioSessao['tipo'] ?? 0) !== 1) {
+    header('Location: ../auth/Cadastro_mega_store.php?modo=login');
+    exit;
+}
+
+if (empty($_SESSION['admin_user_type_token'])) {
+    $_SESSION['admin_user_type_token'] = bin2hex(random_bytes(32));
+}
+$tokenTipoUsuario = $_SESSION['admin_user_type_token'];
 
 $usuarios = [];
 $pedidos = [];
 $erroUsuarios = '';
 $erroPedidos = '';
 $sucessoPedidos = isset($_GET['sucesso']);
+$mensagensTipoUsuario = [
+    'sucesso' => ['Tipo de usuário atualizado com sucesso.', 'success'],
+    'erro' => ['Não foi possível alterar o tipo do usuário.', 'error'],
+    'invalido' => ['Os dados enviados são inválidos.', 'error'],
+    'expirado' => ['A solicitação expirou. Atualize a página e tente novamente.', 'error'],
+    'propria_conta' => ['Você não pode rebaixar sua própria conta.', 'error'],
+    'ultimo_admin' => ['O último administrador não pode ser rebaixado.', 'error'],
+    'nao_encontrado' => ['Usuário não encontrado.', 'error'],
+];
+$tipoUsuarioStatus = isset($_GET['tipo_status']) && is_string($_GET['tipo_status'])
+    ? ($_GET['tipo_status'])
+    : '';
+$mensagemTipoUsuario = $mensagensTipoUsuario[$tipoUsuarioStatus] ?? null;
 $statusPermitidos = [
     'Pendente',
     'Aguardando pagamento',
@@ -45,7 +102,12 @@ $pedidosSql = mysqli_query(
 
 if ($usuariosSql) {
     $usuarios = mysqli_fetch_all($usuariosSql, MYSQLI_ASSOC);
+    $totalAdministradores = count(array_filter(
+        $usuarios,
+        static fn ($usuario) => (int) $usuario['tipo'] === 1
+    ));
 } else {
+    $totalAdministradores = 0;
     $erroUsuarios = 'Não foi possível carregar os usuários.';
     error_log('Falha ao consultar usuários no painel administrativo.');
 }
@@ -137,6 +199,11 @@ if ($pedidosSql) {
 
     <section class="card">
       <h2>Usuários cadastrados</h2>
+      <?php if ($mensagemTipoUsuario !== null): ?>
+        <div class="alert-box <?= htmlspecialchars($mensagemTipoUsuario[1], ENT_QUOTES, 'UTF-8') ?>" role="<?= $mensagemTipoUsuario[1] === 'error' ? 'alert' : 'status' ?>">
+          <?= htmlspecialchars($mensagemTipoUsuario[0], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+      <?php endif; ?>
       <?php if ($erroUsuarios !== ''): ?>
         <div class="alert-box error" role="alert"><?= htmlspecialchars($erroUsuarios, ENT_QUOTES, 'UTF-8') ?></div>
       <?php elseif ($usuarios): ?>
@@ -149,6 +216,7 @@ if ($pedidosSql) {
                 <th>E-mail</th>
                 <th>Telefone</th>
                 <th>Tipo</th>
+                <th>Alterar tipo</th>
                 <th>Cadastro</th>
               </tr>
             </thead>
@@ -159,7 +227,23 @@ if ($pedidosSql) {
                   <td><?= htmlspecialchars((string) $usuario['nome_usuario'], ENT_QUOTES, 'UTF-8') ?></td>
                   <td><?= htmlspecialchars((string) $usuario['email'], ENT_QUOTES, 'UTF-8') ?></td>
                   <td><?= htmlspecialchars((string) $usuario['numero'], ENT_QUOTES, 'UTF-8') ?></td>
-                  <td><?= (int) $usuario['tipo'] === 1 ? 'Admin' : 'Cliente' ?></td>
+                  <?php $tipoAtual = (int) $usuario['tipo']; ?>
+                  <td><?= $tipoAtual === 1 ? 'Admin' : 'Cliente' ?></td>
+                  <td>
+                    <?php if ((int) $usuario['id_usuario'] === $idUsuarioSessao): ?>
+                      <span class="muted">Sua conta</span>
+                    <?php else: ?>
+                      <form class="role-form" action="atualizar_tipo_usuario.php" method="post">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($tokenTipoUsuario, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="id_usuario" value="<?= (int) $usuario['id_usuario'] ?>">
+                        <select name="tipo" aria-label="Tipo de <?= htmlspecialchars((string) $usuario['nome_usuario'], ENT_QUOTES, 'UTF-8') ?>">
+                          <option value="0"<?= $tipoAtual === 0 ? ' selected' : '' ?><?= $tipoAtual === 1 && $totalAdministradores <= 1 ? ' disabled' : '' ?>>Usuário comum</option>
+                          <option value="1"<?= $tipoAtual === 1 ? ' selected' : '' ?>>Administrador</option>
+                        </select>
+                        <button class="btn btn--o" type="submit">Salvar</button>
+                      </form>
+                    <?php endif; ?>
+                  </td>
                   <td><?= !empty($usuario['data_cadastro']) ? date('d/m/Y', strtotime($usuario['data_cadastro'])) : '—' ?></td>
                 </tr>
               <?php endforeach; ?>
