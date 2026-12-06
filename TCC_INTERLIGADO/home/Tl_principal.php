@@ -1,24 +1,5 @@
-<!DOCTYPE html>
-<html lang='pt-BR'>
-<head>
-    <meta charset='UTF-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <meta name='description' content='Mega Store — Alta costura, tecidos finos e roupas exclusivas. Descubra a arte da trama e a elegância do vestir.'>
-    <title>Mega Store | Alta Costura & Tecidos Finos</title>
 
-    <!-- Google Fonts -->
-    <link rel='preconnect' href='https://fonts.googleapis.com'>
-    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
-    <link href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@200;300;400;500;600&display=swap' rel='stylesheet'>
-
-    <link rel='stylesheet' href='Tl_princip.css'>
-    <link rel='stylesheet' href='../geral/css/cabecalho.css'>
-    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
-    <link rel='stylesheet' href='../geral/css/footer.css'>
-    
-</head>
-<body>
-   <?php
+<?php 
 include('../geral/conexao.php');
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -118,6 +99,28 @@ $sql = "SELECT
 
 $r = mysqli_query($con, $sql);
 ?>
+
+<!DOCTYPE html>
+<html lang='pt-BR'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta name='description' content='Mega Store — Alta costura, tecidos finos e roupas exclusivas. Descubra a arte da trama e a elegância do vestir.'>
+    <title>Mega Store | Alta Costura & Tecidos Finos</title>
+
+    <!-- Google Fonts -->
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@200;300;400;500;600&display=swap' rel='stylesheet'>
+
+    <link rel='stylesheet' href='Tl_princip.css'>
+    <link rel='stylesheet' href='../geral/css/cabecalho.css'>
+    <link rel="icon" href="../imagens_design/megastore_icon.png" type="image/png">
+    <link rel='stylesheet' href='../geral/css/footer.css'>
+    
+</head>
+<body>
+   
 
     <!-- ═══════════════ HEADER / NAVBAR ═══════════════ -->
     <?php include('../geral/head.php'); ?>
@@ -261,7 +264,22 @@ $r = mysqli_query($con, $sql);
         </div>
     </section>
 
-   
+ <!-- POPUP DE FAVORITOS -->
+<div class="popup-favorito" id="popupFavorito">
+    <div class="popup-favorito__conteudo">
+        <div class="popup-favorito__icone" id="popupFavoritoIcone">
+            !
+        </div>
+
+        <h3 id="popupFavoritoTitulo">Atenção</h3>
+
+        <p id="popupFavoritoMensagem"></p>
+
+        <button type="button" id="fecharPopupFavorito">
+            Entendi
+        </button>
+    </div>
+</div> 
     <?php
         include('../geral/footer.php');
     ?>
