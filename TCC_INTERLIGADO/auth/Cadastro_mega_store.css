@@ -443,4 +443,427 @@ body {
     font-size: 0.9rem;
   }
 }
-    
+    /* Concordância com os termos */
+.termos-aceite {
+    width: 100%;
+    margin: 12px 0 18px;
+    text-align: left;
+}
+
+.termos-aceite label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #777;
+    cursor: pointer;
+}
+
+.termos-aceite input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    margin: 2px 0 0;
+    accent-color: #222;
+    cursor: pointer;
+}
+
+.termos-aceite a {
+    color: #222;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.termos-aceite a:hover {
+    opacity: 0.65;
+}
+
+
+/* BOTÃO PARA ABRIR OS TERMOS */
+.btn-termos {
+    background: transparent;
+    border: 1px solid #999;
+    color: #333;
+    padding: 10px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.btn-termos:hover {
+    background: #222;
+    color: #fff;
+    border-color: #222;
+}
+
+.termos-aceite {
+    width: 100%;
+    margin: 12px 0 16px;
+    font-size: 12px;
+    color: #555;
+}
+
+#statusTermos {
+    display: block;
+    margin-top: 7px;
+    font-size: 11px;
+    color: #777;
+}
+
+#statusTermos.aceito {
+    color: #315d3b;
+}
+
+/* FUNDO DO MODAL */
+.modal-termos {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .72);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-termos.ativo {
+    display: flex;
+}
+
+/* CONTEÚDO */
+.modal-termos-conteudo {
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    background: #fff;
+    color: #222;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .3);
+    font-family: 'Inter', sans-serif;
+}
+
+.modal-termos-cabecalho {
+    padding: 22px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.modal-termos-cabecalho h2 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.modal-termos-cabecalho p {
+    font-size: 11px;
+    color: #888;
+    margin: 5px 0 0;
+}
+
+.modal-termos-cabecalho button {
+    border: none;
+    background: transparent;
+    color: #555;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* TEXTO COM ROLAGEM */
+.modal-termos-texto {
+    padding: 22px 25px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 180px;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.modal-termos-texto h3 {
+    font-size: 14px;
+    margin: 22px 0 8px;
+    font-weight: 600;
+}
+
+.modal-termos-texto h3:first-child {
+    margin-top: 0;
+}
+
+.modal-termos-texto p {
+    color: #555;
+    margin: 0 0 12px;
+    text-align: justify;
+}
+
+.termos-final {
+    font-weight: 600;
+    text-align: center !important;
+    margin-top: 25px !important;
+}
+
+/* RODAPÉ DO MODAL */
+.modal-termos-rodape {
+    padding: 18px 25px;
+    border-top: 1px solid #e5e5e5;
+    background: #fafafa;
+}
+
+.modal-termos-rodape > p {
+    font-size: 11px;
+    color: #888;
+    margin: 0 0 12px;
+}
+
+.checkbox-termos {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #333;
+}
+
+.checkbox-termos input {
+    width: 16px;
+    height: 16px;
+    accent-color: #222;
+    cursor: pointer;
+}
+
+.checkbox-termos input:disabled {
+    cursor: not-allowed;
+}
+
+.modal-termos-rodape button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    background: #222;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.modal-termos-rodape button:disabled {
+    background: #ccc;
+    color: #777;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .modal-termos {
+        padding: 10px;
+    }
+
+    .modal-termos-conteudo {
+        max-height: 90vh;
+    }
+
+    .modal-termos-cabecalho,
+    .modal-termos-texto,
+    .modal-termos-rodape {
+        padding: 16px;
+    }
+}
+/* POP-UP DOS TERMOS */
+.modal-termos {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999999;
+    background: rgba(0, 0, 0, 0.75);
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-termos.ativo {
+    display: flex;
+}
+
+/* Caixa principal */
+.modal-termos-conteudo {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 88vh;
+    max-height: 900px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.35);
+    animation: aparecerTermos 0.25s ease;
+}
+
+/* Animação */
+@keyframes aparecerTermos {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Cabeçalho */
+.modal-termos-cabecalho {
+    flex-shrink: 0;
+    padding: 25px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fff;
+}
+
+.modal-termos-cabecalho h2 {
+    font-size: 23px;
+    color: #171717;
+    margin: 0 0 5px;
+}
+
+.modal-termos-cabecalho p {
+    font-size: 13px;
+    color: #777;
+    margin: 0;
+}
+
+.modal-termos-cabecalho button {
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: #555;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.modal-termos-cabecalho button:hover {
+    color: #000;
+}
+
+/* Área de leitura */
+.modal-termos-texto {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 30px 40px;
+
+    color: #444;
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: justify;
+}
+
+.modal-termos-texto h3 {
+    color: #171717;
+    font-size: 16px;
+    margin: 22px 0 8px;
+}
+
+.modal-termos-texto h3:first-child {
+    margin-top: 0;
+}
+
+.modal-termos-texto p {
+    margin: 0 0 15px;
+}
+
+.modal-termos-texto .termos-final {
+    text-align: center;
+    font-weight: 600;
+    margin-top: 30px;
+}
+
+/* Rodapé */
+.modal-termos-rodape {
+    flex-shrink: 0;
+    padding: 18px 35px;
+    border-top: 1px solid #e5e5e5;
+    background: #fafafa;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.modal-termos-rodape p {
+    font-size: 12px;
+    color: #777;
+    margin: 0;
+}
+
+.modal-termos-rodape button {
+    background: #171717;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 12px 25px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.modal-termos-rodape button:hover {
+    background: #444;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .modal-termos {
+        padding: 10px;
+    }
+
+    .modal-termos-conteudo {
+        height: 92vh;
+        border-radius: 8px;
+    }
+
+    .modal-termos-cabecalho {
+        padding: 18px 20px;
+    }
+
+    .modal-termos-cabecalho h2 {
+        font-size: 19px;
+    }
+
+    .modal-termos-texto {
+        padding: 22px 20px;
+        font-size: 13px;
+    }
+
+    .modal-termos-rodape {
+        padding: 15px 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .modal-termos-rodape button {
+        width: 100%;
+    }
+}
