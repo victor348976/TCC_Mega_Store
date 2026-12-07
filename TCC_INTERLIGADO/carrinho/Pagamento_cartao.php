@@ -746,7 +746,12 @@ foreach ($itensResumo as $item) {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
+            gap: 12px;
             margin-top: 28px;
+        }
+
+        .cartao-dado {
+            min-width: 0;
         }
 
         .cartao-dado small {
@@ -767,7 +772,7 @@ foreach ($itensResumo as $item) {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            max-width: 230px;
+            max-width: 100%;
         }
 
         .cartao-validade {
@@ -881,35 +886,58 @@ foreach ($itensResumo as $item) {
 
         @media(max-width: 480px) {
             .pagamento {
-                padding: 40px 6%;
+                padding: 30px 16px;
+            }
+
+            .pagamento-container {
+                gap: 36px;
+            }
+
+            .voltar {
+                margin-bottom: 24px;
             }
 
             .titulo {
-                font-size: 30px;
+                font-size: 28px;
             }
 
             .cartao-frente,
             .cartao-verso {
-                padding: 22px;
+                padding: 20px;
             }
 
             .numero-cartao {
-                font-size: 16px;
+                font-size: 15px;
                 letter-spacing: 2px;
             }
 
             .cartao-inferior {
-                margin-top: 22px;
+                margin-top: 20px;
             }
 
             .faixa {
-                width: calc(100% + 44px);
-                margin-left: -22px;
-                margin-right: -22px;
+                width: calc(100% + 40px);
+                margin-left: -20px;
+                margin-right: -20px;
             }
 
             .campos-duplos {
-                gap: 20px;
+                gap: 16px;
+            }
+
+            .campo {
+                min-width: 0;
+            }
+
+            .resumo-parcela-principal strong {
+                font-size: 24px;
+            }
+        }
+
+        @media(max-width: 360px) {
+            .campos-duplos {
+                grid-template-columns: 1fr;
+                gap: 0;
             }
         }
 

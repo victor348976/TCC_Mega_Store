@@ -121,14 +121,16 @@ $sobreHref = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'Tl_principal.php'
         <span></span><span></span><span></span>
     </button>
 </div>
+</div>
 
         <!-- Mobile Nav Overlay -->
         <div class='mobile-nav' id='mobile-nav' aria-hidden='true'>
             <ul class='mobile-nav__list'>
                 <li><a href='../mega-store' class='mobile-nav__link'>Coleções</a></li>
                 <li><a href='../mega-store/tecidos.php' class='mobile-nav__link'>Tecidos</a></li>
-                <li><a href='<?= $sobreHref ?>' class='mobile-nav__link'>Sobre</a></li>
-                <li><a href='#contato' class='mobile-nav__link'>Contato</a></li>
+                <li><a href='../SOBRENOS/sobre_nos.php' class='mobile-nav__link'>Sobre</a></li>
+                <li><a href='../mega-store/contato.php' class='mobile-nav__link'>Contato</a></li>
+                <li><a href="<?= !empty($_SESSION['id_usuario']) ? '../mega-store/favoritos.php' : '../auth/Cadastro_mega_store.php?modo=login' ?>" class="mobile-nav__link">Favoritos</a></li>
                 <?php if (!empty($_SESSION['id_usuario'])) { ?>
                     <li><a href="../mega-store/perfil.php" class="mobile-nav__link">Meu perfil</a></li>
                 <?php } else { ?>

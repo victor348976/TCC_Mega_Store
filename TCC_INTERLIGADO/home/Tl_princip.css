@@ -146,7 +146,7 @@ button {
     left: 0;
     right: 0;
     padding: 0 var(--side-pad) clamp(60px, 10vh, 120px);
-    color: var(--white);
+    color: #FFFFFF;
     max-width: 900px;
 }
 
@@ -181,16 +181,16 @@ button {
     font-weight: 400;
     letter-spacing: 3px;
     text-transform: uppercase;
-    color: var(--white);
+    color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.6);
     padding: 16px 40px;
     transition: all 0.4s var(--ease-silk);
 }
 
 .hero__cta:hover {
-    background: var(--white);
-    color: var(--black);
-    border-color: var(--white);
+    background: #FFFFFF;
+    color: #000000;
+    border-color: #FFFFFF;
 }
 
 
@@ -242,7 +242,7 @@ button {
     left: 0;
     right: 0;
     padding: 40px;
-    color: var(--white);
+    color: #FFFFFF;
     z-index: 2;
     background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 100%);
     padding-top: 80px;
@@ -765,8 +765,31 @@ button {
         gap: 32px;
     }
 
+    .hero {
+        height: 88vh;
+        height: 88svh;
+        min-height: 500px;
+    }
+
     .hero__content {
         padding-bottom: 48px;
+    }
+
+    .hero__cta {
+        padding: 14px 28px;
+    }
+
+    .category-card__content {
+        padding: 60px 24px 24px;
+    }
+
+    .category-card__link {
+        opacity: 1;
+        transform: none;
+    }
+
+    .story__accent-line {
+        display: none;
     }
 
     .newsletter__input-wrapper {

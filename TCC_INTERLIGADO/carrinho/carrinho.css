@@ -239,9 +239,6 @@ img {
   color: var(--gray);
   margin-top: 4px;
 }
-.mobile-nav {
-  display: none;
-}
 main {
   min-height: 40vh;
 }
@@ -1024,30 +1021,6 @@ main {
   }
   .header-tools .account-link {
     display: none;
-  }
-  .mobile-nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: #fff;
-    padding: 0 6%;
-    max-height: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transition: max-height 0.35s ease;
-  }
-  .mobile-nav.open {
-    max-height: 320px;
-    border-bottom: 1px solid #ddd;
-    padding-block: 9px 15px;
-  }
-  .mobile-nav a {
-    padding: 15px 0;
-    border-bottom: 1px solid #eee;
-    font-size: 10px;
-    letter-spacing: 0.14em;
   }
   .search-results {
     grid-template-columns: repeat(2, 1fr);

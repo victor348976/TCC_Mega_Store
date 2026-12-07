@@ -1279,6 +1279,9 @@ foreach ($itens as $item) {
     @media (max-width: 800px) {
         .checkout {
             grid-template-columns: 1fr;
+            gap: 20px;
+            margin: 20px auto;
+            padding: 16px;
         }
 
         .resumo {
@@ -1286,13 +1289,30 @@ foreach ($itens as $item) {
         }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 560px) {
+        .checkout-section {
+            padding: 18px 16px;
+        }
+
+        .pagamento-opcoes {
+            grid-template-columns: 1fr;
+        }
+
         .form-grid {
             grid-template-columns: 1fr;
         }
 
         .campo.completo {
             grid-column: auto;
+        }
+
+        .confirmacao-acoes {
+            flex-direction: column;
+        }
+
+        .confirmacao-acoes a {
+            width: 100%;
+            text-align: center;
         }
     }
     /* Ícone de pagamento aprovado */
@@ -1890,6 +1910,18 @@ $dataFormatada = date(
 
                 .boleto-item {
                     grid-template-columns: 1fr;
+                }
+
+                .linha-digitavel-boleto {
+                    font-size: 13px;
+                }
+
+                .boleto-acoes {
+                    flex-direction: column;
+                }
+
+                .boleto-acoes button {
+                    width: 100%;
                 }
             }
 

@@ -214,7 +214,7 @@ body{
 .about-end{
     padding:75px 20px;
     text-align:center;
-    background: #0c0c0c;0;
+    background: #0c0c0c;
     color:white;
 }
 
@@ -307,6 +307,28 @@ body{
 
     .about-end{
         padding:85px 25px;
+    }
+}
+
+@media(max-width:420px){
+    .hero-content{
+        padding:20px;
+    }
+
+    .hero-content h1{
+        font-size:2.3rem;
+    }
+
+    .about-image img{
+        height:280px;
+    }
+
+    .about-text{
+        padding:42px 20px;
+    }
+
+    .about-content p{
+        text-align:left;
     }
 }
 </style>

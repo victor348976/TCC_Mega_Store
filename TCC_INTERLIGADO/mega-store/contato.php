@@ -41,7 +41,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
         .contact-heading h1 {
             margin: 0;
-            font: 400 clamp(56px, 7vw, 78px)/1.1 var(--serif);
+            font: 400 clamp(38px, 7vw, 78px)/1.1 var(--serif);
         }
 
         .contact-heading::after {

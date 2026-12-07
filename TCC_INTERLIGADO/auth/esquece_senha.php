@@ -484,12 +484,20 @@ $mostrarPopup = true;
         }
 
         @media (max-width: 500px) {
+            body {
+                padding: 20px 14px;
+            }
+
             .recuperacao-container {
-                padding: 38px 25px;
+                padding: 32px 20px;
             }
 
             .conteudo h2 {
-                font-size: 25px;
+                font-size: 24px;
+            }
+
+            .popup-recuperacao {
+                padding: 30px 20px;
             }
         }
         /* Popup de confirmação */

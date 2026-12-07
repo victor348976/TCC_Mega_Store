@@ -237,6 +237,14 @@ if ($stmtFavoritos) {
             .favorite-card__name {
                 min-height: 0;
             }
+
+            .favorites-empty {
+                padding: 32px 20px;
+            }
+
+            .favorites-empty h2 {
+                font-size: 26px;
+            }
         }
     </style>
 </head>

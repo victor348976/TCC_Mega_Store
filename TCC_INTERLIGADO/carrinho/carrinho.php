@@ -568,7 +568,7 @@ while ($x = mysqli_fetch_assoc($resultado)) {
     }
 }
 
-.cart-color {
+        .cart-color {
             display: inline-flex;
             align-items: center;
             gap: 7px;
@@ -581,6 +581,70 @@ while ($x = mysqli_fetch_assoc($resultado)) {
             border: 1px solid rgba(0, 0, 0, 0.18);
             border-radius: 50%;
             box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .cart-card__name {
+            padding-right: 36px;
+        }
+
+        .cart-card__remove {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        @media (max-width: 860px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .cart-container {
+                padding: 28px 16px;
+            }
+
+            .cart-card {
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 14px;
+                padding: 14px;
+            }
+
+            .cart-card__select {
+                margin-top: 4px;
+            }
+
+            .cart-card__image {
+                width: 84px;
+                height: 108px;
+            }
+
+            .cart-card__info {
+                flex: 1 1 160px;
+            }
+
+            .cart-card__quantity {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .cart-summary {
+                padding: 20px 16px;
+            }
         }
     </style>
     <link rel="stylesheet" href="../geral/css/footer.css">
@@ -692,7 +756,6 @@ while ($x = mysqli_fetch_assoc($resultado)) {
         data-product-name="<?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?>"
         aria-label="Remover <?= htmlspecialchars($x['nome_produto'], ENT_QUOTES, 'UTF-8') ?> do carrinho"
         title="Remover do carrinho"
-        style="float: right; width: 34px; height: 34px; margin-top: -42px; border: 0; background: transparent; cursor: pointer;"
     >
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 6h18"></path>

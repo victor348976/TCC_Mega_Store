@@ -424,14 +424,30 @@ body {
   }
 
   .carousel-container {
-    height: 35vh;
-    min-height: 250px;
+    height: 30vh;
+    min-height: 220px;
     order: -1;
   }
 
   .form-container {
     height: auto;
     min-height: 0;
+    padding: 36px 20px 48px;
+  }
+
+  .forms-wrapper {
+    height: auto;
+  }
+
+  .account-form {
+    position: relative;
+    top: auto;
+    transform: none !important;
+  }
+
+  .container:not(.sign-in-mode) .sign-in-form,
+  .container.sign-in-mode .sign-up-form {
+    display: none;
   }
 
   .container.sign-in-mode .form-container,
@@ -444,6 +460,37 @@ body {
   }
 
   .carousel-text p {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .carousel-container {
+    height: 200px;
+    min-height: 190px;
+  }
+
+  .carousel-text {
+    bottom: 14%;
+    left: 7%;
+    right: 7%;
+  }
+
+  .carousel-text h2 {
+    font-size: 1.65rem;
+    margin-bottom: 8px;
+  }
+
+  .form-container {
+    padding: 28px 16px 40px;
+  }
+
+  .title {
+    font-size: 1.75rem;
+  }
+
+  .subtitle {
+    margin-bottom: 20px;
     font-size: 0.9rem;
   }
 }

@@ -1046,6 +1046,12 @@ textarea:focus {
     margin-top: 10px;
 }
 
+@media (max-width: 1050px) {
+  .theme-toggle + .admin-profile-link {
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 900px) {
   .nav {
     gap: 10px 12px;
@@ -1068,9 +1074,14 @@ textarea:focus {
     order: 1;
   }
 
-  .header__inner .user {
+  .header__inner .theme-toggle {
     order: 2;
     margin-left: auto;
+  }
+
+  .header__inner .user {
+    order: 2;
+    margin-left: 0;
   }
 
   .header__inner .nav {
@@ -1151,6 +1162,31 @@ textarea:focus {
     .edit-variation {
         padding: 14px;
         
+    }
+
+    .admin-catalog .filter-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-catalog .filter-dialog {
+        padding: 14px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .variation-fields,
+    .edit-variation-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .variation-fields > .removeBtn {
+        grid-column: auto;
+        justify-self: end;
+    }
+
+    .status-form,
+    .role-form {
+        min-width: 210px;
     }
 }
 .variation-size-area[hidden] {

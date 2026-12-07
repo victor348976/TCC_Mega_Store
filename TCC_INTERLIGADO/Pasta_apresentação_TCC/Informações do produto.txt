@@ -14,5 +14,6 @@ Masculino
 Categoria:
 Camisa
 
-Cor:
-PRETO
+variação 1:                     variação 2:
+
+Cor:Preto                       Cor:Branco

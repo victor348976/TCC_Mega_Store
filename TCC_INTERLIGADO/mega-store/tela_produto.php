@@ -404,16 +404,24 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
     transform: translate(30px, 60px);
 }
 
+@media (max-width: 960px) {
+    .product-details {
+        transform: none;
+    }
+}
+
 @media (max-width: 768px) {
     .product-page {
         grid-template-columns: 1fr;
-        gap: 30px;
-        margin: 30px auto;
+        gap: 24px;
+        margin: 20px auto;
+        padding: 0 16px 48px;
     }
 
     .product-gallery,
     .product-details {
         max-width: 100%;
+        transform: none;
     }
 
     .product-card__image-wrapper {
@@ -757,6 +765,23 @@ if ($imagemInicial === '' && !empty($coresDisponiveis)) {
 }
 
 @media (max-width: 480px) {
+    .product-title-area h1 {
+        font-size: clamp(26px, 7vw, 34px);
+    }
+
+    .notificacao-carrinho {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        padding: 14px;
+    }
+
+    .modal-login-conteudo {
+        padding: 26px 20px;
+    }
+
     .modal-login-acoes {
         flex-direction: column;
     }

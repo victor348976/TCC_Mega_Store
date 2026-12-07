@@ -127,7 +127,9 @@ $urlVoltarPagamento = $urlVoltarPagamento ?? 'javascript:history.back()';
     }
 
     .header-pagamento__inner {
-        padding: 0 18px;
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+        padding: 0 14px;
     }
 
     .header-pagamento__voltar {
@@ -140,7 +142,8 @@ $urlVoltarPagamento = $urlVoltarPagamento ?? 'javascript:history.back()';
     }
 
     .header-pagamento__titulo {
-        font-size: 15px;
+        font-size: 14px;
+        line-height: 1.25;
     }
 
     .header-pagamento__logo-text {
