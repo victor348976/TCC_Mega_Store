@@ -231,19 +231,43 @@ if ($produto) {
         $erroCarregamento = 'Não foi possível carregar as variações do produto.';
     }
 }
-$variacoesRestantes = array_slice($variacoes, 1);
 $tamanhosDisponiveis = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
-$tamanhosPorCor = [];
+
+// Cada COR é uma variação: agrupa as linhas (cor x tamanho) do banco por cor.
+$gruposVariacao = [];
 foreach ($variacoes as $variacaoExistente) {
     $chaveCorExistente = mb_strtolower(trim((string) $variacaoExistente['cor']), 'UTF-8');
-    $tamanhosPorCor[$chaveCorExistente][(string) $variacaoExistente['tamanho']] = true;
+    $idLinha = (int) $variacaoExistente['id_variacao'];
+    if (!isset($gruposVariacao[$chaveCorExistente])) {
+        $gruposVariacao[$chaveCorExistente] = [
+            'id_variacao' => $idLinha,
+            'cor' => (string) $variacaoExistente['cor'],
+            'estoque' => (int) $variacaoExistente['estoque'],
+            'caminho_imagem' => '',
+            'tamanhos' => [],
+        ];
+    }
+    if ($idLinha < $gruposVariacao[$chaveCorExistente]['id_variacao']) {
+        $gruposVariacao[$chaveCorExistente]['id_variacao'] = $idLinha;
+        $gruposVariacao[$chaveCorExistente]['cor'] = (string) $variacaoExistente['cor'];
+        $gruposVariacao[$chaveCorExistente]['estoque'] = (int) $variacaoExistente['estoque'];
+    }
+    if ($gruposVariacao[$chaveCorExistente]['caminho_imagem'] === '' && !empty($variacaoExistente['caminho_imagem'])) {
+        $gruposVariacao[$chaveCorExistente]['caminho_imagem'] = (string) $variacaoExistente['caminho_imagem'];
+    }
+    $gruposVariacao[$chaveCorExistente]['tamanhos'][(string) $variacaoExistente['tamanho']] = true;
 }
+$gruposVariacao = array_values($gruposVariacao);
+$variacoesRestantes = array_slice($gruposVariacao, 1);
 
 $mensagem = '';
 $tipoMensagem = '';
 if (isset($_GET['sucesso'])) {
     $mensagem = 'Produto atualizado com sucesso.';
     $tipoMensagem = 'product-result';
+} elseif (isset($_GET['erro_vinculo'])) {
+    $mensagem = 'Não foi possível desmarcar um tamanho que já está em carrinho ou pedido. Mantenha o tamanho marcado e zere o estoque para retirá-lo da venda.';
+    $tipoMensagem = 'product-error';
 } elseif (isset($_GET['erro'])) {
     $mensagem = 'Não foi possível atualizar o produto. Confira os dados e tente novamente.';
     $tipoMensagem = 'product-error';
@@ -429,13 +453,13 @@ if (isset($_GET['sucesso'])) {
         <section class="card product-card">
           <span class="product-section-label">02 / Opções</span>
           <h2>Variações do produto</h2>
-          <p class="variation-help">Edite cor, tamanho, estoque e imagem. Para retirar uma opção de venda sem afetar pedidos anteriores, deixe o estoque em zero.</p>
+          <p class="variation-help">Cada cor é uma variação: edite a cor, os tamanhos disponíveis, o estoque (aplicado a cada tamanho) e a imagem. Para retirar uma opção de venda sem afetar pedidos anteriores, deixe o estoque em zero.</p>
           <div id="variation-action-message" class="product-error" role="status" hidden></div>
 
           <div id="variacoes-existentes">
-            <?php if ($variacoes): ?>
+            <?php if ($gruposVariacao): ?>
               <div class="edit-variation-list">
-              <?php foreach ($variacoes as $indiceVariacao => $variacao): ?>
+              <?php foreach ($gruposVariacao as $indiceVariacao => $variacao): ?>
                 <?php if ($indiceVariacao === 1): ?>
                   </div>
                   <details class="edit-variation-more">
@@ -445,10 +469,16 @@ if (isset($_GET['sucesso'])) {
               <?php
               $idVariacao = (int) $variacao['id_variacao'];
               $corAtual = (string) $variacao['cor'];
-              $tamanhoAtual = (string) $variacao['tamanho'];
               $imagemAtual = (string) ($variacao['caminho_imagem'] ?? '');
               $tamanhoNumericoMaximo = $tipoTamanhoProduto === 'infantil' ? 20 : 50;
-              $tamanhosDaCor = $tamanhosPorCor[mb_strtolower($corAtual, 'UTF-8')] ?? [];
+              $tamanhosDaCor = $variacao['tamanhos'];
+              $listaTamanhosDaCor = array_map('strval', array_keys($tamanhosDaCor));
+              $tamanhosLegados = $tipoTamanhoProduto === 'normal'
+                  ? array_values(array_diff($listaTamanhosDaCor, $tamanhosDisponiveis))
+                  : [];
+              $tamanhosNumericosTexto = $listaTamanhosDaCor;
+              sort($tamanhosNumericosTexto, SORT_NATURAL);
+              $tamanhosNumericosTexto = implode(', ', $tamanhosNumericosTexto);
               ?>
               <section class="var-block edit-variation" data-variation>
                 <h3>Variação #<?= $idVariacao ?></h3>
@@ -458,7 +488,7 @@ if (isset($_GET['sucesso'])) {
                     <label class="variation-field-label" for="imagem-<?= $idVariacao ?>">Imagem da variação (opcional)</label>
                     <input id="imagem-<?= $idVariacao ?>" name="variacoes[<?= $idVariacao ?>][imagem]" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input>
                     <?php if ($imagemAtual !== ''): ?>
-                      <img class="edit-image-preview" src="../produtos/uploads/<?= htmlspecialchars(basename($imagemAtual), ENT_QUOTES, 'UTF-8') ?>" alt="Imagem atual: <?= htmlspecialchars($variacao['cor'] . ' ' . $tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" data-image-preview>
+                      <img class="edit-image-preview" src="../produtos/uploads/<?= htmlspecialchars(basename($imagemAtual), ENT_QUOTES, 'UTF-8') ?>" alt="Imagem atual: <?= htmlspecialchars($corAtual, ENT_QUOTES, 'UTF-8') ?>" data-image-preview>
                     <?php else: ?>
                       <img class="edit-image-preview" alt="Prévia da nova imagem" data-image-preview hidden>
                     <?php endif; ?>
@@ -486,15 +516,7 @@ if (isset($_GET['sucesso'])) {
                     <div class="variation-size-area edit-variation-size-area" data-size-area <?= $tipoTamanhoProduto === 'tecido' ? 'hidden' : '' ?>>
                       <div class="edit-variation-size-controls">
                         <div class="f edit-variation-size-field" data-size-kind="letter" <?= $tipoTamanhoProduto !== 'normal' ? 'hidden' : '' ?>>
-                          <label class="variation-field-label" for="tamanho-letra-<?= $idVariacao ?>">Tamanho(s):</label>
-                          <select id="tamanho-letra-<?= $idVariacao ?>" data-size-select required hidden <?= $tipoTamanhoProduto !== 'normal' ? 'disabled' : '' ?>>
-                            <?php foreach ($tamanhosDisponiveis as $tamanho): ?>
-                              <option value="<?= $tamanho ?>" <?= $tamanhoAtual === $tamanho ? 'selected' : '' ?>><?= $tamanho ?></option>
-                            <?php endforeach; ?>
-                            <?php if (!in_array($tamanhoAtual, $tamanhosDisponiveis, true) && $tipoTamanhoProduto === 'normal'): ?>
-                              <option value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endif; ?>
-                          </select>
+                          <label class="variation-field-label">Tamanho(s):</label>
                           <div class="size-options" data-size-options>
                             <?php foreach ($tamanhosDisponiveis as $tamanho): ?>
                               <label>
@@ -502,18 +524,18 @@ if (isset($_GET['sucesso'])) {
                                 <?= htmlspecialchars($tamanho, ENT_QUOTES, 'UTF-8') ?>
                               </label>
                             <?php endforeach; ?>
-                            <?php if (!in_array($tamanhoAtual, $tamanhosDisponiveis, true) && $tipoTamanhoProduto === 'normal'): ?>
+                            <?php foreach ($tamanhosLegados as $tamanhoLegado): ?>
                               <label>
-                                <input type="checkbox" name="variacoes[<?= $idVariacao ?>][tamanhos][]" data-size-option value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" <?= isset($tamanhosDaCor[$tamanhoAtual]) ? 'checked' : '' ?>>
-                                <?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>
+                                <input type="checkbox" name="variacoes[<?= $idVariacao ?>][tamanhos][]" data-size-option value="<?= htmlspecialchars($tamanhoLegado, ENT_QUOTES, 'UTF-8') ?>" checked>
+                                <?= htmlspecialchars($tamanhoLegado, ENT_QUOTES, 'UTF-8') ?>
                               </label>
-                            <?php endif; ?>
+                            <?php endforeach; ?>
                           </div>
                         </div>
                         <div class="f edit-variation-size-field" data-size-kind="numeric" <?= !in_array($tipoTamanhoProduto, ['infantil', 'calcado'], true) ? 'hidden' : '' ?>>
                           <label class="variation-field-label" for="tamanho-numero-<?= $idVariacao ?>">Tamanho(s):</label>
-                          <input id="tamanho-numero-<?= $idVariacao ?>" type="number" name="variacoes[<?= $idVariacao ?>][tamanho]" data-size-number min="1" max="<?= $tamanhoNumericoMaximo ?>" step="1" value="<?= htmlspecialchars($tamanhoAtual, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ex.: <?= $tipoTamanhoProduto === 'infantil' ? '2' : '35' ?>" required <?= !in_array($tipoTamanhoProduto, ['infantil', 'calcado'], true) ? 'disabled' : '' ?>>
-                          <small data-size-limit><?= $tipoTamanhoProduto === 'infantil' ? 'Tamanhos de 1 a 20.' : 'Tamanhos de 1 a 50.' ?></small>
+                          <input id="tamanho-numero-<?= $idVariacao ?>" type="text" inputmode="numeric" name="variacoes[<?= $idVariacao ?>][tamanho_num]" data-size-number value="<?= htmlspecialchars($tamanhosNumericosTexto, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ex.: <?= $tipoTamanhoProduto === 'infantil' ? '2, 4, 6' : '35, 36, 37' ?>" required <?= !in_array($tipoTamanhoProduto, ['infantil', 'calcado'], true) ? 'disabled' : '' ?>>
+                          <small data-size-limit><?= $tipoTamanhoProduto === 'infantil' ? 'Tamanhos de 1 a 20, separados por vírgula.' : 'Tamanhos de 1 a 50, separados por vírgula.' ?></small>
                         </div>
                         <input type="hidden" name="variacoes[<?= $idVariacao ?>][tamanho]" value="N/A" data-size-fabric <?= $tipoTamanhoProduto !== 'tecido' ? 'disabled' : '' ?>>
                       </div>
@@ -582,11 +604,7 @@ if (isset($_GET['sucesso'])) {
           <div class="variation-size-area edit-variation-size-area" data-size-area>
             <div class="edit-variation-size-controls">
               <div class="f edit-variation-size-field" data-size-kind="letter">
-                <label class="variation-field-label" data-tamanho-label>Tamanho(s):</label>
-                <select data-size-select required hidden>
-                  <option value="PP">PP</option><option value="P">P</option><option value="M">M</option>
-                  <option value="G">G</option><option value="GG">GG</option><option value="XG">XG</option>
-                </select>
+                <label class="variation-field-label">Tamanho(s):</label>
                 <div class="size-options" data-size-options>
                   <label><input type="checkbox" data-size-option value="PP" checked> PP</label>
                   <label><input type="checkbox" data-size-option value="P"> P</label>
@@ -598,7 +616,7 @@ if (isset($_GET['sucesso'])) {
               </div>
               <div class="f edit-variation-size-field" data-size-kind="numeric" hidden>
                 <label class="variation-field-label" data-tamanho-numerico-label>Tamanho(s):</label>
-                <input type="number" data-size-number min="1" max="50" step="1" placeholder="Ex.: 35" required disabled>
+                <input type="text" inputmode="numeric" data-size-number placeholder="Ex.: 35, 36, 37" required disabled>
                 <small data-size-limit></small>
               </div>
               <input type="hidden" data-size-fabric value="N/A" disabled>
@@ -761,10 +779,10 @@ if (isset($_GET['sucesso'])) {
         if (tamanhoNumerico) {
           const limite = tipoTamanho === 'infantil' ? 20 : 50;
           tamanhoNumerico.max = limite;
-          tamanhoNumerico.placeholder = tipoTamanho === 'infantil' ? 'Ex.: 2' : 'Ex.: 35';
+          tamanhoNumerico.placeholder = tipoTamanho === 'infantil' ? 'Ex.: 2, 4, 6' : 'Ex.: 35, 36, 37';
           const textoLimite = card.querySelector('[data-size-limit]');
           if (textoLimite) {
-            textoLimite.textContent = `Tamanhos de 1 a ${limite}.`;
+            textoLimite.textContent = `Tamanhos de 1 a ${limite}, separados por vírgula.`;
           }
         }
 
@@ -873,7 +891,7 @@ if (isset($_GET['sucesso'])) {
         if (!button) return;
 
         button.addEventListener('click', async () => {
-          if (!window.confirm('Remover permanentemente esta variação?')) return;
+          if (!window.confirm('Remover permanentemente esta cor e todos os seus tamanhos?')) return;
 
           button.disabled = true;
           button.textContent = 'Removendo...';
@@ -925,18 +943,13 @@ if (isset($_GET['sucesso'])) {
           input.id = id;
           card.querySelector(labelSelector).htmlFor = id;
         });
-        const sizeName = `novas_variacoes[${index}][tamanho]`;
-        const sizeSelect = card.querySelector('[data-size-select]');
         const numericSize = card.querySelector('[data-size-number]');
         const fabricSize = card.querySelector('[data-size-fabric]');
-        const selectSizeLabel = card.querySelector('[data-tamanho-label]');
         const numericSizeLabel = card.querySelector('[data-tamanho-numerico-label]');
-        sizeSelect.id = `novo-tamanho-${index}`;
-        selectSizeLabel.htmlFor = sizeSelect.id;
-        numericSize.name = sizeName;
+        numericSize.name = `novas_variacoes[${index}][tamanho_num]`;
         numericSize.id = `novo-tamanho-numero-${index}`;
         numericSizeLabel.htmlFor = numericSize.id;
-        fabricSize.name = sizeName;
+        fabricSize.name = `novas_variacoes[${index}][tamanho]`;
         card.querySelectorAll('[data-size-option]').forEach((option) => {
           option.name = `novas_variacoes[${index}][tamanhos][]`;
         });
@@ -948,30 +961,30 @@ if (isset($_GET['sucesso'])) {
       });
 
       form.addEventListener('submit', (event) => {
-        const combinations = new Set();
+        const cores = new Set();
         for (const card of list.querySelectorAll('[data-variation]')) {
-          const color = card.querySelector('[name$="[cor]"]').value.trim().toLocaleLowerCase('pt-BR');
-          const sizes = Array.from(card.querySelectorAll('[data-size-option]:checked')).map((option) => option.value);
-          if (sizes.length === 0 && card.querySelector('[data-size-number]:not(:disabled)')) {
-            sizes.push(card.querySelector('[data-size-number]:not(:disabled)').value);
+          const letras = card.querySelector('[data-size-kind="letter"]');
+          const campoNumerico = card.querySelector('[data-size-number]:not(:disabled)');
+          let tamanhosOk = true;
+          if (letras && !letras.hidden) {
+            tamanhosOk = card.querySelectorAll('[data-size-option]:checked').length > 0;
+          } else if (campoNumerico) {
+            tamanhosOk = /^\s*\d+(\s*,\s*\d+)*\s*,?\s*$/.test(campoNumerico.value);
           }
-          if (sizes.length === 0 && card.querySelector('[data-size-fabric]:not(:disabled)')) {
-            sizes.push('N/A');
-          }
-          if (!color || sizes.length === 0) continue;
-          for (const size of sizes) {
-            const key = JSON.stringify([color, size]);
-            if (combinations.has(key)) continue;
-            combinations.add(key);
-          }
-        }
-        for (const card of list.querySelectorAll('[data-variation]')) {
-          const activeSizeField = card.querySelector('[data-size-number]:not(:disabled), [data-size-fabric]:not(:disabled)');
-          if (activeSizeField && activeSizeField.value === '') {
+          if (!tamanhosOk) {
             event.preventDefault();
-            window.alert('Selecione pelo menos um tamanho para a variação.');
+            window.alert('Selecione pelo menos um tamanho válido para cada variação.');
             return;
           }
+
+          const cor = card.querySelector('[data-cor-input]').value.trim().toLocaleLowerCase('pt-BR');
+          if (!cor) continue;
+          if (cores.has(cor)) {
+            event.preventDefault();
+            window.alert('Cada cor só pode aparecer em uma variação. Use os tamanhos para escolher as grades disponíveis.');
+            return;
+          }
+          cores.add(cor);
         }
       });
     })();

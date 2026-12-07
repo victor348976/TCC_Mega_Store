@@ -50,7 +50,7 @@ if (!mysqli_begin_transaction($con)) {
 
 $stmtVariacao = mysqli_prepare(
     $con,
-    'SELECT id_variacao FROM tb_variacao_produto WHERE id_variacao = ? AND id_produto = ? FOR UPDATE'
+    'SELECT cor FROM tb_variacao_produto WHERE id_variacao = ? AND id_produto = ? FOR UPDATE'
 );
 if (
     !$stmtVariacao ||
@@ -64,32 +64,59 @@ if (
 
 mysqli_stmt_store_result($stmtVariacao);
 $variacaoExiste = mysqli_stmt_num_rows($stmtVariacao) === 1;
+$corVariacao = '';
+if ($variacaoExiste) {
+    mysqli_stmt_bind_result($stmtVariacao, $corBanco);
+    mysqli_stmt_fetch($stmtVariacao);
+    $corVariacao = mb_strtolower(trim((string) $corBanco), 'UTF-8');
+}
 mysqli_stmt_close($stmtVariacao);
 if (!$variacaoExiste) {
     mysqli_rollback($con);
     $responder(404, false, 'A variação não foi encontrada para este produto.');
 }
 
-$stmtReferencias = mysqli_prepare(
+// Na edição, cada cor é uma variação: remove todas as linhas (tamanhos) dessa cor.
+$stmtLinhas = mysqli_prepare(
     $con,
-    'SELECT
-        EXISTS(SELECT 1 FROM tb_carrinho WHERE id_variacao = ?) AS no_carrinho,
-        EXISTS(SELECT 1 FROM tb_produto_venda WHERE id_variacao = ?) AS em_pedido'
+    'SELECT id_variacao FROM tb_variacao_produto WHERE id_produto = ? AND LOWER(TRIM(cor)) = ? FOR UPDATE'
 );
 if (
-    !$stmtReferencias ||
-    !mysqli_stmt_bind_param($stmtReferencias, 'ii', $idVariacao, $idVariacao) ||
-    !mysqli_stmt_execute($stmtReferencias)
+    !$stmtLinhas ||
+    !mysqli_stmt_bind_param($stmtLinhas, 'is', $idProduto, $corVariacao) ||
+    !mysqli_stmt_execute($stmtLinhas)
 ) {
+    mysqli_rollback($con);
+    error_log('Falha ao localizar os tamanhos da variação.');
+    $responder(500, false, 'Não foi possível remover a variação.');
+}
+mysqli_stmt_bind_result($stmtLinhas, $idLinhaBanco);
+$idsLinhas = [];
+while (mysqli_stmt_fetch($stmtLinhas)) {
+    $idsLinhas[] = (int) $idLinhaBanco;
+}
+mysqli_stmt_close($stmtLinhas);
+if (!$idsLinhas) {
+    mysqli_rollback($con);
+    $responder(404, false, 'A variação não foi encontrada para este produto.');
+}
+// IDs vindos do banco e convertidos para inteiro: seguros para usar no IN().
+$listaIds = implode(',', $idsLinhas);
+
+$resultadoReferencias = mysqli_query(
+    $con,
+    "SELECT
+        EXISTS(SELECT 1 FROM tb_carrinho WHERE id_variacao IN ($listaIds)) AS no_carrinho,
+        EXISTS(SELECT 1 FROM tb_produto_venda WHERE id_variacao IN ($listaIds)) AS em_pedido"
+);
+if (!$resultadoReferencias) {
     mysqli_rollback($con);
     error_log('Falha ao verificar vínculos da variação antes da remoção.');
     $responder(500, false, 'Não foi possível verificar se a variação pode ser removida.');
 }
-
-mysqli_stmt_bind_result($stmtReferencias, $noCarrinho, $emPedido);
-mysqli_stmt_fetch($stmtReferencias);
-mysqli_stmt_close($stmtReferencias);
-if ($noCarrinho || $emPedido) {
+$referencias = mysqli_fetch_assoc($resultadoReferencias);
+mysqli_free_result($resultadoReferencias);
+if (!empty($referencias['no_carrinho']) || !empty($referencias['em_pedido'])) {
     mysqli_rollback($con);
     $responder(
         409,
@@ -98,28 +125,15 @@ if ($noCarrinho || $emPedido) {
     );
 }
 
-$stmtImagens = mysqli_prepare($con, 'DELETE FROM tb_imagem_produto WHERE id_variacao = ?');
-if (
-    !$stmtImagens ||
-    !mysqli_stmt_bind_param($stmtImagens, 'i', $idVariacao) ||
-    !mysqli_stmt_execute($stmtImagens)
-) {
+if (!mysqli_query($con, "DELETE FROM tb_imagem_produto WHERE id_variacao IN ($listaIds)")) {
     mysqli_rollback($con);
     error_log('Falha ao remover as imagens vinculadas à variação.');
     $responder(500, false, 'Não foi possível remover as imagens da variação.');
 }
-mysqli_stmt_close($stmtImagens);
 
-$stmtRemover = mysqli_prepare(
-    $con,
-    'DELETE FROM tb_variacao_produto WHERE id_variacao = ? AND id_produto = ?'
-);
-if (
-    !$stmtRemover ||
-    !mysqli_stmt_bind_param($stmtRemover, 'ii', $idVariacao, $idProduto) ||
-    !mysqli_stmt_execute($stmtRemover)
-) {
-    $erroBanco = $stmtRemover ? mysqli_stmt_errno($stmtRemover) : 0;
+
+if (!mysqli_query($con, "DELETE FROM tb_variacao_produto WHERE id_produto = $idProduto AND id_variacao IN ($listaIds)")) {
+    $erroBanco = mysqli_errno($con);
     mysqli_rollback($con);
     if ($erroBanco === 1451) {
         $responder(
@@ -132,12 +146,10 @@ if (
     $responder(500, false, 'Não foi possível remover a variação.');
 }
 
-if (mysqli_stmt_affected_rows($stmtRemover) !== 1) {
-    mysqli_stmt_close($stmtRemover);
+if (mysqli_affected_rows($con) !== count($idsLinhas)) {
     mysqli_rollback($con);
     $responder(404, false, 'A variação já não está disponível para remoção.');
 }
-mysqli_stmt_close($stmtRemover);
 
 if (!mysqli_commit($con)) {
     mysqli_rollback($con);

@@ -57,7 +57,7 @@ if (
 $stmtProduto = mysqli_prepare($con, 'SELECT id_produto FROM tb_produto WHERE id_produto = ?');
 $stmtCategoria = mysqli_prepare($con, 'SELECT id_categoria FROM tb_categoria WHERE id_categoria = ?');
 $stmtGenero = mysqli_prepare($con, 'SELECT id_genero FROM tb_genero WHERE id_genero = ?');
-$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao, cor, tamanho FROM tb_variacao_produto WHERE id_produto = ?');
+$stmtVariacoes = mysqli_prepare($con, 'SELECT id_variacao, cor, tamanho FROM tb_variacao_produto WHERE id_produto = ? ORDER BY id_variacao');
 
 if (!$stmtProduto || !$stmtCategoria || !$stmtGenero || !$stmtVariacoes) {
     error_log('Falha ao preparar consultas de validação do produto.');
@@ -79,26 +79,33 @@ mysqli_stmt_execute($stmtGenero);
 mysqli_stmt_store_result($stmtGenero);
 $generoExiste = mysqli_stmt_num_rows($stmtGenero) === 1;
 
+// No banco existe uma linha por cor x tamanho. Na edição, cada COR é uma variação:
+// agrupamos as linhas por cor e identificamos o grupo pelo menor id_variacao.
 mysqli_stmt_bind_param($stmtVariacoes, 'i', $idProduto);
 mysqli_stmt_execute($stmtVariacoes);
-$tamanhosVariacoesExistentes = [];
-$tamanhosVariacoesExistentesPorCor = [];
-$tamanhosVariacoesExistentesPorId = [];
 mysqli_stmt_bind_result($stmtVariacoes, $idVariacaoBanco, $corBanco, $tamanhoBanco);
-$idsVariacoesExistentes = [];
+$gruposExistentes = [];
 while (mysqli_stmt_fetch($stmtVariacoes)) {
-    $idsVariacoesExistentes[(int) $idVariacaoBanco] = true;
-    $tamanhosVariacoesExistentes[(int) $idVariacaoBanco] = trim((string) $tamanhoBanco);
-    $tamanhosVariacoesExistentesPorId[(int) $idVariacaoBanco] = trim((string) $tamanhoBanco);
+    $idLinha = (int) $idVariacaoBanco;
     $chaveCor = mb_strtolower(trim((string) $corBanco), 'UTF-8');
-    $tamanhosVariacoesExistentesPorCor[$chaveCor][] = trim((string) $tamanhoBanco);
+    if (!isset($gruposExistentes[$chaveCor])) {
+        $gruposExistentes[$chaveCor] = ['id_principal' => $idLinha, 'linhas' => []];
+    }
+    if ($idLinha < $gruposExistentes[$chaveCor]['id_principal']) {
+        $gruposExistentes[$chaveCor]['id_principal'] = $idLinha;
+    }
+    $gruposExistentes[$chaveCor]['linhas'][$idLinha] = trim((string) $tamanhoBanco);
+}
+$gruposPorPrincipal = [];
+foreach ($gruposExistentes as $grupoExistente) {
+    $gruposPorPrincipal[$grupoExistente['id_principal']] = $grupoExistente;
 }
 
 if (
     !$produtoExiste ||
     !$categoriaExiste ||
     !$generoExiste ||
-    count($variacoesRecebidas) !== count($idsVariacoesExistentes) ||
+    count($variacoesRecebidas) !== count($gruposPorPrincipal) ||
     count($novasVariacoesRecebidas) > 100
 ) {
     $redirecionar($idProduto, 'erro');
@@ -144,26 +151,47 @@ if (strpos($nomeCategoriaProduto, 'tecido') !== false) {
 }
 
 $tamanhosPermitidos = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
-$tamanhoValido = static function (string $tamanho, ?string $tamanhoOriginal = null) use ($tipoTamanhoProduto, $tamanhosPermitidos): bool {
+$tamanhoValido = static function (string $tamanho, array $tamanhosOriginais = []) use ($tipoTamanhoProduto, $tamanhosPermitidos): bool {
     if ($tipoTamanhoProduto === 'tecido') {
         return $tamanho === 'N/A';
     }
     if ($tipoTamanhoProduto === 'normal') {
         return in_array($tamanho, $tamanhosPermitidos, true)
-            || $tamanhoOriginal !== null && $tamanho === $tamanhoOriginal;
+            || in_array($tamanho, $tamanhosOriginais, true);
     }
 
     $limite = $tipoTamanhoProduto === 'infantil' ? 20 : 50;
     return ctype_digit($tamanho) && (int) $tamanho >= 1 && (int) $tamanho <= $limite;
 };
 
+// Lê os tamanhos enviados: checkboxes (letras), lista separada por vírgula (numéricos) ou N/A (tecido).
+$extrairTamanhos = static function (array $variacao) use ($tipoTamanhoProduto): array {
+    if ($tipoTamanhoProduto === 'tecido') {
+        return ['N/A'];
+    }
+    if ($tipoTamanhoProduto === 'normal') {
+        $bruto = $variacao['tamanhos'] ?? [];
+        $lista = is_array($bruto) ? $bruto : [];
+    } else {
+        $texto = $variacao['tamanho_num'] ?? '';
+        $lista = is_string($texto) ? explode(',', $texto) : [];
+    }
+
+    $lista = array_map(static fn ($item) => is_string($item) ? trim($item) : '', $lista);
+    $lista = array_filter($lista, static fn ($item) => $item !== '');
+    if ($tipoTamanhoProduto !== 'normal') {
+        $lista = array_map(static fn ($item) => ctype_digit($item) ? (string) (int) $item : $item, $lista);
+    }
+    return array_values(array_unique($lista));
+};
+
 $variacoesValidadas = [];
-$combinacoes = [];
+$coresUsadas = [];
 foreach ($variacoesRecebidas as $idRecebido => $variacao) {
     $idVariacao = filter_var($idRecebido, FILTER_VALIDATE_INT);
     if (
         $idVariacao === false ||
-        !isset($idsVariacoesExistentes[$idVariacao]) ||
+        !isset($gruposPorPrincipal[$idVariacao]) ||
         !is_array($variacao) ||
         (int) ($variacao['id_variacao'] ?? 0) !== $idVariacao
     ) {
@@ -171,39 +199,29 @@ foreach ($variacoesRecebidas as $idRecebido => $variacao) {
     }
 
     $cor = isset($variacao['cor']) && is_string($variacao['cor']) ? trim($variacao['cor']) : '';
-    $tamanhosRecebidos = $variacao['tamanhos'] ?? null;
-    if (is_array($tamanhosRecebidos)) {
-        $tamanhos = array_values(array_unique(array_filter(array_map(
-            static fn ($item) => is_string($item) ? trim($item) : '',
-            $tamanhosRecebidos
-        ), static fn ($item) => $item !== '')));
-    } else {
-        $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
-        $tamanhos = $tamanho !== '' ? [$tamanho] : [];
-    }
-    if (count($tamanhos) === 0) {
-        $redirecionar($idProduto, 'erro');
-    }
-    $tamanho = $tamanhos[0];
-    $tamanhoOriginal = $tamanhosVariacoesExistentes[$idVariacao] ?? null;
-    $tamanhosInvalidos = array_filter($tamanhos, static function ($item) use ($tamanhoValido, $tamanhoOriginal) {
-        return mb_strlen($item, 'UTF-8') > 5 || !$tamanhoValido($item, $tamanhoOriginal);
+    $tamanhos = $extrairTamanhos($variacao);
+    $tamanhosOriginais = array_values($gruposPorPrincipal[$idVariacao]['linhas']);
+    $tamanhosInvalidos = array_filter($tamanhos, static function ($item) use ($tamanhoValido, $tamanhosOriginais) {
+        return mb_strlen($item, 'UTF-8') > 5 || !$tamanhoValido($item, $tamanhosOriginais);
     });
     $estoque = filter_var($variacao['estoque'] ?? null, FILTER_VALIDATE_INT);
+    $chaveCor = mb_strtolower($cor, 'UTF-8');
 
     if (
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
+        count($tamanhos) === 0 ||
         count($tamanhosInvalidos) > 0 ||
         $estoque === false ||
-        $estoque < 0
+        $estoque < 0 ||
+        isset($coresUsadas[$chaveCor])
     ) {
         $redirecionar($idProduto, 'erro');
     }
+    $coresUsadas[$chaveCor] = true;
     $variacoesValidadas[$idVariacao] = [
         'id_variacao' => $idVariacao,
         'cor' => $cor,
-        'tamanho' => $tamanho,
         'tamanhos' => $tamanhos,
         'estoque' => $estoque,
         'imagem' => null,
@@ -216,37 +234,28 @@ foreach ($novasVariacoesRecebidas as $indice => $variacao) {
     }
 
     $cor = isset($variacao['cor']) && is_string($variacao['cor']) ? trim($variacao['cor']) : '';
-    $tamanhosRecebidos = $variacao['tamanhos'] ?? null;
-    if (is_array($tamanhosRecebidos)) {
-        $tamanhos = array_values(array_unique(array_filter(array_map(
-            static fn ($item) => is_string($item) ? trim($item) : '',
-            $tamanhosRecebidos
-        ), static fn ($item) => $item !== '')));
-    } else {
-        $tamanho = isset($variacao['tamanho']) && is_string($variacao['tamanho']) ? trim($variacao['tamanho']) : '';
-        $tamanhos = $tamanho !== '' ? [$tamanho] : [];
-    }
-    if (count($tamanhos) === 0) {
-        $redirecionar($idProduto, 'erro');
-    }
-    $tamanho = $tamanhos[0];
+    $tamanhos = $extrairTamanhos($variacao);
     $estoque = filter_var($variacao['estoque'] ?? null, FILTER_VALIDATE_INT);
-    $tamanhosInvalidos = array_filter($tamanhos, static fn ($item) => !$tamanhoValido($item));
+    $tamanhosInvalidos = array_filter($tamanhos, static fn ($item) => mb_strlen($item, 'UTF-8') > 5 || !$tamanhoValido($item));
+    $chaveCor = mb_strtolower($cor, 'UTF-8');
 
+    // Uma cor só pode existir uma vez no produto (inclusive entre as já cadastradas).
     if (
         $cor === '' ||
         mb_strlen($cor, 'UTF-8') > 55 ||
+        count($tamanhos) === 0 ||
         count($tamanhosInvalidos) > 0 ||
         $estoque === false ||
-        $estoque < 0
+        $estoque < 0 ||
+        isset($coresUsadas[$chaveCor])
     ) {
         $redirecionar($idProduto, 'erro');
     }
+    $coresUsadas[$chaveCor] = true;
     $variacoesValidadas['nova-' . $indice] = [
         'id_variacao' => null,
         'indice_upload' => $indice,
         'cor' => $cor,
-        'tamanho' => $tamanho,
         'tamanhos' => $tamanhos,
         'estoque' => $estoque,
         'imagem' => null,
@@ -308,7 +317,8 @@ $salvarImagem = static function ($arquivo) use ($diretorioUploads, &$imagensCria
         return false;
     }
 
-    $caminho = 'uploads/' . $nomeArquivo;
+    // Mesmo padrão do cadastro: grava só o nome do arquivo (as telas já acrescentam ../produtos/uploads/).
+    $caminho = $nomeArquivo;
     $imagensCriadas[] = $caminho;
     return $caminho;
 };
@@ -337,9 +347,24 @@ $stmtInserirVariacao = mysqli_prepare(
     $con,
     'INSERT INTO tb_variacao_produto (id_produto, tamanho, cor, estoque) VALUES (?, ?, ?, ?)'
 );
+$stmtExcluirVariacao = mysqli_prepare(
+    $con,
+    'DELETE FROM tb_variacao_produto WHERE id_variacao = ? AND id_produto = ?'
+);
+$stmtExcluirImagens = mysqli_prepare($con, 'DELETE FROM tb_imagem_produto WHERE id_variacao = ?');
+$stmtReferencias = mysqli_prepare(
+    $con,
+    'SELECT
+        EXISTS(SELECT 1 FROM tb_carrinho WHERE id_variacao = ?) AS no_carrinho,
+        EXISTS(SELECT 1 FROM tb_produto_venda WHERE id_variacao = ?) AS em_pedido'
+);
 $stmtSelecionarImagem = mysqli_prepare(
     $con,
     'SELECT id_imagem FROM tb_imagem_produto WHERE id_variacao = ? ORDER BY id_imagem LIMIT 1'
+);
+$stmtSelecionarCaminho = mysqli_prepare(
+    $con,
+    'SELECT caminho_imagem FROM tb_imagem_produto WHERE id_variacao = ? ORDER BY id_imagem LIMIT 1'
 );
 $stmtAtualizarImagem = mysqli_prepare(
     $con,
@@ -354,7 +379,11 @@ if (
     !$stmtAtualizarProduto ||
     !$stmtAtualizarVariacao ||
     !$stmtInserirVariacao ||
+    !$stmtExcluirVariacao ||
+    !$stmtExcluirImagens ||
+    !$stmtReferencias ||
     !$stmtSelecionarImagem ||
+    !$stmtSelecionarCaminho ||
     !$stmtAtualizarImagem ||
     !$stmtInserirImagem
 ) {
@@ -362,6 +391,58 @@ if (
     error_log('Falha ao preparar as consultas para atualizar o produto.');
     $redirecionar($idProduto, 'erro');
 }
+
+// Retorna a imagem principal já gravada para a variação (ou null).
+$buscarImagem = static function (int $idVar) use ($stmtSelecionarCaminho): ?string {
+    if (
+        !mysqli_stmt_bind_param($stmtSelecionarCaminho, 'i', $idVar) ||
+        !mysqli_stmt_execute($stmtSelecionarCaminho)
+    ) {
+        return null;
+    }
+    mysqli_stmt_store_result($stmtSelecionarCaminho);
+    mysqli_stmt_bind_result($stmtSelecionarCaminho, $caminhoBanco);
+    $caminho = mysqli_stmt_fetch($stmtSelecionarCaminho) ? basename((string) $caminhoBanco) : null;
+    mysqli_stmt_free_result($stmtSelecionarCaminho);
+    return $caminho;
+};
+
+// Atualiza a primeira imagem da linha ou cria uma nova.
+$gravarImagem = static function (int $idVar, string $caminho) use ($stmtSelecionarImagem, $stmtAtualizarImagem, $stmtInserirImagem): bool {
+    $caminho = basename($caminho);
+    if (
+        !mysqli_stmt_bind_param($stmtSelecionarImagem, 'i', $idVar) ||
+        !mysqli_stmt_execute($stmtSelecionarImagem)
+    ) {
+        return false;
+    }
+    mysqli_stmt_store_result($stmtSelecionarImagem);
+    mysqli_stmt_bind_result($stmtSelecionarImagem, $idImagem);
+    $temImagem = mysqli_stmt_fetch($stmtSelecionarImagem);
+    mysqli_stmt_free_result($stmtSelecionarImagem);
+
+    if ($temImagem) {
+        return mysqli_stmt_bind_param($stmtAtualizarImagem, 'si', $caminho, $idImagem)
+            && mysqli_stmt_execute($stmtAtualizarImagem);
+    }
+    return mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVar, $caminho)
+        && mysqli_stmt_execute($stmtInserirImagem);
+};
+
+// true/false se a linha está em carrinho ou pedido; null em caso de falha.
+$linhaVinculada = static function (int $idVar) use ($stmtReferencias): ?bool {
+    if (
+        !mysqli_stmt_bind_param($stmtReferencias, 'ii', $idVar, $idVar) ||
+        !mysqli_stmt_execute($stmtReferencias)
+    ) {
+        return null;
+    }
+    mysqli_stmt_store_result($stmtReferencias);
+    mysqli_stmt_bind_result($stmtReferencias, $noCarrinho, $emPedido);
+    mysqli_stmt_fetch($stmtReferencias);
+    mysqli_stmt_free_result($stmtReferencias);
+    return (bool) ($noCarrinho || $emPedido);
+};
 
 if (!mysqli_begin_transaction($con)) {
     $removerImagensCriadas();
@@ -381,6 +462,8 @@ $salvou = mysqli_stmt_bind_param(
     $idProduto
 ) && mysqli_stmt_execute($stmtAtualizarProduto);
 
+$erroVinculo = false;
+
 foreach ($variacoesValidadas as $variacao) {
     if (!$salvou) {
         break;
@@ -389,58 +472,58 @@ foreach ($variacoesValidadas as $variacao) {
     $cor = $variacao['cor'];
     $tamanhos = $variacao['tamanhos'];
     $estoque = $variacao['estoque'];
-    $chaveCor = mb_strtolower($cor, 'UTF-8');
-    $tamanho = in_array($tamanhosVariacoesExistentesPorId[$variacao['id_variacao']] ?? null, $tamanhos, true)
-        ? $tamanhosVariacoesExistentesPorId[$variacao['id_variacao']]
-        : $tamanhos[0];
-    if ($variacao['id_variacao'] !== null) {
-        $idVariacao = $variacao['id_variacao'];
-        $salvou = mysqli_stmt_bind_param(
-            $stmtAtualizarVariacao,
-            'ssiii',
-            $cor,
-            $tamanho,
-            $estoque,
-            $idVariacao,
-            $idProduto
-        ) && mysqli_stmt_execute($stmtAtualizarVariacao);
+    $tamanhosAInserir = $tamanhos;
+    $imagemPadrao = null;
+    $idsMantidos = [];
+    $idsNovos = [];
 
-        if ($salvou) {
-            foreach ($tamanhos as $tamanhoExtra) {
-                $tamanhosExistentesCor = $tamanhosVariacoesExistentesPorCor[$chaveCor] ?? [];
-                if ($tamanhoExtra === $tamanho || in_array($tamanhoExtra, $tamanhosExistentesCor, true)) {
-                    continue;
-                }
+    if ($variacao['id_variacao'] !== null) {
+        $linhas = $gruposPorPrincipal[$variacao['id_variacao']]['linhas'];
+        $imagemPadrao = $buscarImagem((int) $variacao['id_variacao']);
+
+        foreach ($linhas as $idLinha => $tamanhoLinha) {
+            $idLinha = (int) $idLinha;
+
+            if (in_array($tamanhoLinha, $tamanhos, true)) {
+                // Tamanho continua marcado: atualiza cor e estoque da linha existente.
                 $salvou = mysqli_stmt_bind_param(
-                    $stmtInserirVariacao,
-                    'issi',
-                    $idProduto,
-                    $tamanhoExtra,
+                    $stmtAtualizarVariacao,
+                    'ssiii',
                     $cor,
-                    $estoque
-                ) && mysqli_stmt_execute($stmtInserirVariacao);
+                    $tamanhoLinha,
+                    $estoque,
+                    $idLinha,
+                    $idProduto
+                ) && mysqli_stmt_execute($stmtAtualizarVariacao);
                 if (!$salvou) {
                     break;
                 }
-                $idVariacaoExtra = mysqli_insert_id($con);
-                $tamanhosVariacoesExistentesPorCor[$chaveCor][] = $tamanhoExtra;
-
-                if ($variacao['imagem'] !== null) {
-                    mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVariacaoExtra, $variacao['imagem']);
-                    $salvou = mysqli_stmt_execute($stmtInserirImagem);
-                    if (!$salvou) {
-                        break;
-                    }
-                }
-            }
-        }
-    } else {
-        $idVariacao = 0;
-        foreach ($tamanhos as $tamanhoNovo) {
-            $tamanhosExistentesCor = $tamanhosVariacoesExistentesPorCor[$chaveCor] ?? [];
-            if (in_array($tamanhoNovo, $tamanhosExistentesCor, true)) {
+                $idsMantidos[] = $idLinha;
                 continue;
             }
+
+            // Tamanho desmarcado: remove a linha, desde que não esteja em carrinho/pedido.
+            $vinculada = $linhaVinculada($idLinha);
+            if ($vinculada !== false) {
+                $erroVinculo = $vinculada === true;
+                $salvou = false;
+                break;
+            }
+            $salvou = mysqli_stmt_bind_param($stmtExcluirImagens, 'i', $idLinha)
+                && mysqli_stmt_execute($stmtExcluirImagens)
+                && mysqli_stmt_bind_param($stmtExcluirVariacao, 'ii', $idLinha, $idProduto)
+                && mysqli_stmt_execute($stmtExcluirVariacao);
+            if (!$salvou) {
+                break;
+            }
+        }
+
+        $tamanhosAInserir = array_values(array_diff($tamanhos, array_values($linhas)));
+    }
+
+    // Tamanhos novos da cor: uma linha por tamanho (mesmo padrão do cadastro).
+    if ($salvou) {
+        foreach ($tamanhosAInserir as $tamanhoNovo) {
             $salvou = mysqli_stmt_bind_param(
                 $stmtInserirVariacao,
                 'issi',
@@ -452,34 +535,25 @@ foreach ($variacoesValidadas as $variacao) {
             if (!$salvou) {
                 break;
             }
-            $idVariacaoNovo = mysqli_insert_id($con);
-            $tamanhosVariacoesExistentesPorCor[$chaveCor][] = $tamanhoNovo;
-            if ($idVariacao === 0) {
-                $idVariacao = $idVariacaoNovo;
-            }
-            if ($variacao['imagem'] !== null) {
-                mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVariacaoNovo, $variacao['imagem']);
-                $salvou = mysqli_stmt_execute($stmtInserirImagem);
-                if (!$salvou) {
-                    break;
-                }
-            }
+            $idsNovos[] = (int) mysqli_insert_id($con);
         }
     }
 
+    // Imagem: a nova imagem vale para todos os tamanhos da cor;
+    // sem nova imagem, os tamanhos novos herdam a imagem atual da cor.
     if ($salvou && $variacao['imagem'] !== null) {
-        mysqli_stmt_bind_param($stmtSelecionarImagem, 'i', $idVariacao);
-        $salvou = mysqli_stmt_execute($stmtSelecionarImagem);
-        if ($salvou) {
-            mysqli_stmt_bind_result($stmtSelecionarImagem, $idImagem);
-            if (mysqli_stmt_fetch($stmtSelecionarImagem)) {
-                mysqli_stmt_bind_param($stmtAtualizarImagem, 'si', $variacao['imagem'], $idImagem);
-                $salvou = mysqli_stmt_execute($stmtAtualizarImagem);
-            } else {
-                mysqli_stmt_bind_param($stmtInserirImagem, 'is', $idVariacao, $variacao['imagem']);
-                $salvou = mysqli_stmt_execute($stmtInserirImagem);
+        foreach (array_merge($idsMantidos, $idsNovos) as $idLinha) {
+            $salvou = $gravarImagem($idLinha, $variacao['imagem']);
+            if (!$salvou) {
+                break;
             }
-            mysqli_stmt_free_result($stmtSelecionarImagem);
+        }
+    } elseif ($salvou && $imagemPadrao !== null) {
+        foreach ($idsNovos as $idLinha) {
+            $salvou = $gravarImagem($idLinha, $imagemPadrao);
+            if (!$salvou) {
+                break;
+            }
         }
     }
 }
@@ -491,4 +565,4 @@ if ($salvou && mysqli_commit($con)) {
 mysqli_rollback($con);
 $removerImagensCriadas();
 error_log('Falha ao salvar as alterações do produto.');
-$redirecionar($idProduto, 'erro');
+$redirecionar($idProduto, $erroVinculo ? 'erro_vinculo' : 'erro');

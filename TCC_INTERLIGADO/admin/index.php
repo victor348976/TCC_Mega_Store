@@ -303,7 +303,7 @@ if (!$con) {
             <a class="admin-product-card" href="editar_produto.php?id=<?= $idProduto ?>" aria-label="Editar <?= htmlspecialchars($nomeProduto, ENT_QUOTES, 'UTF-8') ?>">
               <div class="admin-product-card__image">
                 <?php if ($caminhoImagem !== ''): ?>
-                  <img src="../produtos/uploads/<?= htmlspecialchars($caminhoImagem, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($nomeProduto, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                  <img src="../produtos/uploads/<?= htmlspecialchars(basename($caminhoImagem), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($nomeProduto, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                 <?php else: ?>
                   <span>Imagem indisponível</span>
                 <?php endif; ?>
